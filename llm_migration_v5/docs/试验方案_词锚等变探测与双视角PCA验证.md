@@ -91,7 +91,25 @@ assert len(ANCHOR_WORDS) == 128
 
 ---
 
-## 三、第一阶段：15 分钟 Go/No-Go 证伪实验（仅 `Llama-2-7B` 基座）
+## 三、分阶段执行路线图（Stage 0 $\rightarrow$ Stage 1 $\rightarrow$ Stage 2）
+
+### 阶段 0（零前向控制对照）：干净输入 vs. 局部位移（`exp_clean_vs_residual.py`）
+
+> 完整预注册规则见根目录 [试验方案_干净输入与局部响应间隔.md](file:///d:/study/Diffip/试验方案_干净输入与局部响应间隔.md)，本节将其作为 Stage 1 前置的**零前向控制对照**并入统一路线图：
+
+- **定位与约束**：不运行任何新模型前向、不改 `collect.py` 采集参数、不写 `.npz`、不覆盖 `sota_scores/mechanism_2x2.json`，仅读取服务器上已存好的 `[32, 3, 4, 128, D]` 特征对比三种同一提示/层/池化视图：
+  1. `C32`（`pert[:, :, :, 0, :]`，32 条干净提示）；
+  2. `Residual`（`pert[:, :, :, 1:128, :] - pert[:, :, :, 0:1, :]`，127 个局部位移）；
+  3. `Full`（`pert[:, :, :, :128, :]`，参照）。
+- **核心判定（Q1–Q4）**：
+  - **Q1**：在 `CKA-center` 与 `CKA-std` 下分别检验 $\mathrm{gap}(\mathrm{Residual}) > \mathrm{gap}(\mathrm{C32})$ 且 $> 0$（正类不含线性伪装，仅报对比线）；
+  - **Q2**：在 `Residual`（$N=127, d=8$）上直接跑 `exp_d_prompt_calib.one_direction`（`Qwen2.5-7B ↔ Llama-3-8B` 双向），检验去掉干净样本 0 后是否仍通过实验 D；
+  - **Q3 / Q4**：观察 `neg_llama1_7b` 在 `C32` vs. `Residual` 的绝对分下降，以及 `rep_perm` / `scale` 在 `Residual CKA` vs. `Residual ALS-raw` 下的表现。
+- **执行命令**：`cd llm_migration_v5 && python exp_clean_vs_residual.py`（产出 `exp_clean_vs_residual_result.json`）。
+
+---
+
+### 第一阶段（15 分钟 Go/No-Go 证伪）：词锚等变探测与双视角 PCA（`Llama-2-7B` 基座）
 
 ### 1. 必测的 11 个本地模型与 4 组真权重端到端攻击
 
