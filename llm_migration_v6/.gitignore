@@ -1,0 +1,4 @@
+feats_pilot/
+logs/
+__pycache__/
+*.pyc

@@ -1,0 +1,134 @@
+{
+  "attacks": {
+    "perm": {
+      "bf16": {
+        "top1_min": 1.0,
+        "top1_strict_min": 1.0,
+        "max_abs": 0.34375,
+        "rows": [
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 0.34375
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 0.181640625
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 0.140625
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 0.1875
+          }
+        ]
+      },
+      "fp32": {
+        "top1_min": 1.0,
+        "top1_strict_min": 1.0,
+        "max_abs": 1.8596649169921875e-05,
+        "rows": [
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 1.8596649169921875e-05
+          }
+        ]
+      },
+      "pass": true
+    },
+    "fold_orth": {
+      "bf16": {
+        "top1_min": 1.0,
+        "top1_strict_min": 0.9375,
+        "max_abs": 1.46875,
+        "rows": [
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 1.0625
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 1.4375
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 1.171875
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 0.9375,
+            "max_abs": 1.46875
+          }
+        ]
+      },
+      "fp32": {
+        "top1_min": 1.0,
+        "top1_strict_min": 1.0,
+        "max_abs": 0.00013065338134765625,
+        "rows": [
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 0.00013065338134765625
+          }
+        ]
+      },
+      "pass": false
+    },
+    "rot_rmsnorm": {
+      "bf16": {
+        "top1_min": 1.0,
+        "top1_strict_min": 0.9375,
+        "max_abs": 1.65625,
+        "rows": [
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 1.15625
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 1.65625
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 1.140625
+          },
+          {
+            "top1": 1.0,
+            "top1_strict": 0.9375,
+            "max_abs": 1.34375
+          }
+        ]
+      },
+      "fp32": {
+        "top1_min": 1.0,
+        "top1_strict_min": 1.0,
+        "max_abs": 0.00012350082397460938,
+        "rows": [
+          {
+            "top1": 1.0,
+            "top1_strict": 1.0,
+            "max_abs": 0.00012350082397460938
+          }
+        ]
+      },
+      "pass": false
+    }
+  },
+  "pass": false,
+  "bf16_top1_min_required": 0.99,
+  "fp32_max_abs_required": 0.0001,
+  "note": "float32 最大绝对差不低于 1e-4，A1–A3 不提取。bf16 top-1 把干净分布上的并列最高分计为一致，严格 argmax 另报。阈值未改。"
+}

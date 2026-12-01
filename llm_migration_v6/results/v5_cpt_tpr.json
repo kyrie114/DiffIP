@@ -1,0 +1,23 @@
+{
+  "metric": "exp(-mean layer FVU), centered PCA d=8, even4, N=128",
+  "negatives": [
+    "neg_qwen2_5_7b",
+    "neg_llama3_8b",
+    "neg_llama1_7b",
+    "neg_baichuan_7b",
+    "neg_mpt_7b"
+  ],
+  "self_similarity": 1.0,
+  "fine_tune": {
+    "held_tpr": 1.0,
+    "mean": 0.6349055164568563
+  },
+  "derivative_cn": {
+    "held_tpr": 0.79609375,
+    "mean": 0.5276080367546566
+  },
+  "cpt_codellama": {
+    "held_tpr": 1.0,
+    "mean": 0.4426542075377387
+  }
+}
