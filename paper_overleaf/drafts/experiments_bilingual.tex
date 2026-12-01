@@ -1,0 +1,374 @@
+% =====================================================================
+% 用法：整份复制，替换 main.tex 第 392 行至 \section{Related Work} 之前。
+% 中文均为 % [ZH] 注释，不参与编译；投稿前可搜索 [ZH] 一键删除。
+% =====================================================================
+
+\section{Experimental Design and Implementation}\label{sec:exp_design}
+
+We outline five research questions (\textbf{RQ1}--\textbf{RQ5}), present the threat model and evaluated model pools (Section~\ref{sec:models}, detailing our positioning relative to \texttt{REEF}~\cite{Zhang2025REEF}, \texttt{HuRef}~\cite{Zeng2024HuRef}, and \texttt{AWM}~\cite{Zeng2026AWM}), describe the probe corpus and dual-scale metrics, and summarize setup details:
+% [ZH] 本节首先提出五个研究问题（RQ1–RQ5），随后给出威胁模型与模型池（Sec. IV-B，阐明相对 REEF、HuRef 与 AWM 的定位），最后介绍探针语料、双尺度指标与实验配置：
+\begin{itemize}[leftmargin=*]
+    \item \textbf{RQ1 (Lineage \& False-Positive Control):} Can \textbf{DiffIP-LLM} accurately detect derivatives (SFT, quantization, pruning, domain CPT) across diverse foundation families while resolving single-pass CKA (\texttt{REEF}) false positives on hard independent LLMs (Sections~\ref{sec:res_basea}--\ref{sec:multibase})?
+    % [ZH] RQ1（谱系检测与低误报控制）：DiffIP-LLM 能否跨多个基座家族精准识别各类衍生模型，同时解决单次前向 CKA（REEF）在独立强负例上的高误报问题（Sec. V-A–V-B）？
+    \item \textbf{RQ2 (Compression \& Camouflage Resilience):} Does the signature withstand heavy pruning/layer deletion and white-box or feature-space evasions (permutation, anisotropic scaling, composite rotation+$\gamma'$, nonlinear warps, RankGauss, equal-RMS blending) where weight hashes collapse (Section~\ref{sec:camouflage})?
+    % [ZH] RQ2（抗压缩与抗伪装鲁棒性）：在稀疏剪枝、深度删层及导致静态权重指纹崩溃的白盒/特征空间伪装下，指纹是否依然稳健（Sec. V-C）？
+    \item \textbf{RQ3 (Mechanism Causality \& Calibration):} Does discriminability arise from paired local perturbations rather than ALS alone, and why is same-prompt calibration ($\Delta_p$) essential across prompts (Section~\ref{sec:mechanism})?
+    % [ZH] RQ3（机理因果与校准必要性）：判别力是否源自配对局部微扰而非单纯 ALS？为何同提示校准 Δ_p 不可或缺（Sec. V-D1）？
+    \item \textbf{RQ4 (Sensitivity \& Efficiency):} How sensitive is verification to PCA rank $d$ and layer policies, and what are its CPU latency and storage footprints (Sections~\ref{sec:ablation}--\ref{sec:efficiency})?
+    % [ZH] RQ4（超参敏感性与计算存储效率）：协议对 PCA 维度 d 与抽层策略的敏感性如何？其 CPU 时延与存储体积开销如何（Sec. V-D2–V-D3）？
+    \item \textbf{RQ5 (Scope Boundaries):} Where do geometric representation signatures hit physical limits under output-only distillation, extreme width pruning, and tokenizer replacement (Section~\ref{sec:boundaries})?
+    % [ZH] RQ5（适用边界）：在黑盒输出蒸馏、激进剪宽与词表替换下，表征几何指纹的物理边界在哪里（Sec. V-D4）？
+\end{itemize}
+
+\subsection{Threat Model}
+
+Following prior LLM IP audits~\cite{Yan2025TIFS,Zeng2024HuRef,Zhang2025REEF}, an owner releases a foundation LLM $M_s$, while an adversary steals $M_s$ and distributes a suspect checkpoint $\hat{M}$ without license compliance after applying: (1) benign or commercial edits---SFT/chat tuning, INT8/INT4 post-training quantization, unstructured or structured pruning (including block deletion), and domain/multilingual continual pre-training (CPT); or (2) stealthy white-box evasions---weight/channel permutations, anisotropic channel scaling, composite orthogonal rotations compensated by RMSNorm scaling vectors ($\gamma'$), nonlinear activation warps, and equal-RMS cross-family blending. Meanwhile, independent open-weight foundations $M_{\mathrm{ind}}$ trained from scratch (often sharing Transformer architectures and public pre-training corpora) must not be falsely flagged.
+% [ZH] 沿用既有 LLM 版权审计威胁模型，版权方发布源基座 M_s，攻击者在盗用并再分发嫌疑模型 \hat{M} 前可能施加：(1) 常规后训练修改（SFT、INT8/INT4 量化、稀疏/结构化剪枝与删层、领域 CPT）；(2) 白盒规避伪装（置换、各向异性缩放、RMSNorm γ' 补偿正交旋转、非线性扭曲、等 RMS 混合）。独立从头训练的模型 M_ind 绝不可误报。
+
+For access, \textbf{DiffIP-LLM} requires only gray-box forward hooks at continuous embeddings (\texttt{inputs\_embeds}) and mean-pooled residual-stream block outputs. It never reads suspect weight tensors ($\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_{\mathrm{up}}, \mathbf{W}_{\mathrm{down}}$), computes no gradients, and requires no layer-shape equality between $M_s$ and $\hat{M}$.
+% [ZH] 在验证权限上，DiffIP-LLM 仅依赖连续嵌入与经 token 均值池化后的残差流块输出的前向灰盒钩子，不读取权重矩阵、无需梯度、亦不要求与源模型参数形状对齐。
+
+\subsection{Model Description}\label{sec:models}
+
+To balance direct prior-art comparability~\cite{Zeng2024HuRef,Zhang2025REEF,Zeng2026AWM} with adversarial false-positive stress-testing, our benchmark comprises two corpora (Table~\ref{tab:models}): (i) a 23-model \emph{extended \texttt{Llama-2-7B} deep pool} ($1$ victim, $16$ derivations plus white-box camouflages, and $6$ hard negatives) for matched-rule 20-direction calibration, ablation, mechanism dissection, and evasion stress tests; and (ii) a 36-model \emph{four-base cross-architecture suite} across four heterogeneous foundations and four derivation mechanisms.
+% [ZH] 为兼顾与现有工作的直接可比性及误报边界压力测试，实验设置两大模型库（表 I）：(i) 23 模型 Llama-2-7B 深度扩展池（1 基座+16 衍生及伪装+6 高难负例）；(ii) 36 模型四基座跨架构套件（4 基座 × 4 衍生类别）。
+
+\begin{enumerate}
+    \item \emph{Source (Victim) Models:} Whereas \texttt{REEF}~\cite{Zhang2025REEF} evaluates only one \texttt{Llama-2} victim family, we audit four distinct foundation architectures: \texttt{Llama-2-7b-hf}~\cite{Touvron2023Llama2} (Base~A, $32$ layers, $D=4096$, MHA, RoPE), \texttt{Meta-Llama-3-8B}~\cite{Dubey2024Llama3} (Base~B, $32$ layers, $D=4096$, GQA, $128\text{K}$ vocab), \texttt{Qwen3-8B-Base}~\cite{Qwen2025Qwen3} (Base~C, $36$ layers, $D=4096$, GQA, high intermediate residual variance), and \texttt{mpt-7b} (Base~D, $32$ layers, $D=4096$, ALiBi bias without RoPE).
+    % [ZH] 源（受害者）模型：区别于 REEF 仅测单一 Llama-2 家族，我们覆盖四个异构基座：Llama-2-7b-hf (Base A)、Meta-Llama-3-8B (Base B)、Qwen3-8B-Base (Base C) 与 mpt-7b (Base D)。
+    \item \emph{Positive (Derived) Models:} On Base~A, we incorporate \texttt{REEF}'s core \texttt{Llama-2-7B} derivation suite---SFT/chat (\texttt{Llama-2-7b-chat-hf}, \texttt{vicuna-7b-v1.5}~\cite{Zheng2023Vicuna}), group-wise RTN \texttt{INT8/INT4}, heavy domain/multilingual CPT (\texttt{WizardMath-7B-V1.0}~\cite{Luo2023WizardMath}, \texttt{Llemma-7B}~\cite{Azerbayev2024Llemma}, \texttt{CodeLlama-7b-hf}~\cite{Roziere2023CodeLlama}, \texttt{chinese-llama-2-7b}~\cite{Cui2023ChineseLlama}), and structured pruning (\texttt{LayerDrop-2/4/8/12}; \texttt{Sheared-LLaMA-1.3B/2.7B}~\cite{Xia2024Sheared} with $3$ checkpoints each)---and additionally include three $50\%$ unstructured pruners (\texttt{SparseGPT}~\cite{Frantar2023SparseGPT}, \texttt{Wanda}~\cite{Sun2024Wanda}, \texttt{GBLM-Pruner}~\cite{Das2024GBLM}) plus white-box camouflages. Bases~B, C, and D evaluate symmetric suites covering pruning ($50\%$ \texttt{mag50}, \texttt{LayerDrop-4}), \texttt{INT8/INT4}, SFT (\texttt{Llama-3-8B-Instruct}, \texttt{Qwen3-8B}, \texttt{mpt-7b-chat}), and reasoning/multilingual CPT (\texttt{llama-3-}\allowbreak\texttt{Korean-}\allowbreak\texttt{Bllossom-8B}, \texttt{DeepSeek-R1-}\allowbreak\texttt{0528-}\allowbreak\texttt{Qwen3-8B}, \texttt{mpt-7b-instruct}).
+    % [ZH] 正例（衍生）模型：在 Base A 上涵盖 REEF 的核心 Llama-2-7B 衍生（SFT、量化、4 个重度领域/多语言 CPT、LayerDrop 删层、Sheared-LLaMA 剪宽），并扩充 50% 非结构化剪枝（SparseGPT/Wanda/GBLM）与白盒伪装；Base B/C/D 构建对称的四类衍生集合。
+    \item \emph{Hard Independent Negatives:} Rather than diluting false-positive scores with distant small checkpoints, we select the \emph{six hardest 7B/8B foundations} reported in recent large-scale audits~\cite{Zeng2026AWM} to exhibit extreme CKA confusion ($>83\%\text{--}95\%$) under \texttt{REEF}: same-architecture/same-width independent checkpoints (\texttt{Llama-1-7B}, \texttt{OpenLLaMA-7B}), cross-generation \texttt{Meta-Llama-3-8B}, and heterogeneous bases (\texttt{Qwen2.5-7B}~\cite{Qwen2024Qwen25}, \texttt{MPT-7B}, \texttt{Baichuan-7B}); five serve as the 20-direction cross-model anchor/holdout pairs.
+    % [ZH] 高难独立负例：拒绝用容易区分的远亲小模型注水，专选 AWM 基准中导致 REEF 极高重叠（83%–95% CKA）的 6 个最难 7B/8B 独立基座；其中 5 个构成 20 方向交叉盲测校准组。
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Summary of Source, Positive (Derived), and Hard Negative Models}
+\label{tab:models}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Role / Category} & \textbf{Evaluated Checkpoints} \\
+\midrule
+Source ($M_s$, Base A--D) & \texttt{Llama-2-7b-hf} (A, 32L), \texttt{Meta-Llama-3-8B} (B, GQA), \\
+                          & \texttt{Qwen3-8B-Base} (C, 36L), \texttt{mpt-7b} (D, ALiBi) \\
+\midrule
+Pos.\ SFT / Chat          & \texttt{Llama-2-7b-chat-hf}, \texttt{vicuna-7b-v1.5} (A); \\
+                          & \texttt{Llama-3-8B-Instruct} (B), \texttt{Qwen3-8B} (C), \texttt{mpt-7b-chat} (D) \\
+Pos.\ Quantization        & Group-wise RTN \texttt{INT8}, RTN \texttt{INT4} (Bases A, B, C, D) \\
+Pos.\ Unstruct.\ Prune    & \texttt{SparseGPT}, \texttt{Wanda}, \texttt{GBLM-Pruner} (A); \texttt{mag50} (B, C, D) \\
+Pos.\ Struct.\ / Drop     & \texttt{LayerDrop-2/4/8/12}, \texttt{Sheared-1.3B/2.7B} (A); \texttt{drop4} (B--D) \\
+Pos.\ Domain / Multiling. & \texttt{WizardMath}, \texttt{Llemma}, \texttt{CodeLlama}, \texttt{Chinese-Llama-2} (A); \\
+                          & \texttt{Korean-Bllossom} (B), \texttt{DeepSeek-R1-Qwen3} (C), \texttt{mpt-instruct} (D) \\
+Pos.\ Camouflage          & Weight/Rep Perm, Aniso-Scale, Rot+$\gamma'$, $9$ Nonlin., RankGauss, Blend \\
+\midrule
+Hard Negatives            & \texttt{Llama-1-7B}, \texttt{OpenLLaMA-7B}, \texttt{Qwen2.5-7B}, \\
+($R_{\mathrm{neg}}/M_{\mathrm{hold}}$) & \texttt{Meta-Llama-3-8B}, \texttt{MPT-7B}, \texttt{Baichuan-7B} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Dataset Description}
+
+Unlike static representation methods requiring hundreds of clean texts (e.g., $200$ sampled \texttt{TruthfulQA} statements~\cite{Lin2022TruthfulQA} for \texttt{REEF}~\cite{Zhang2025REEF}), \textbf{DiffIP-LLM} probes local response geometry on a compact, training-free \textbf{32-prompt structured corpus} spanning five domains: $7$ English encyclopedic/reasoning, $6$ Chinese, $6$ code generation, $6$ mathematical reasoning, and $7$ commonsense QA prompts. For exact fidelity when benchmarking \texttt{REEF}, we evaluate layer-18 linear CKA both on the $200$-item \texttt{TruthfulQA} benchmark ($3\times 128$ bootstrap and full-$200$ standardized runs) and on our $32$-prompt suite.
+% [ZH] 区别于 REEF 依赖 200 条干净 TruthfulQA 陈述的静态方法，DiffIP-LLM 仅使用固定、免训练的 32 条五领域探针语料（7 英、6 中、6 代码、6 数学、7 常识）；同时我们在原生 TruthfulQA（3×128 与全量 200 条标准化）及 32 条语料上复现并对比 REEF。
+
+\subsection{Metrics and Dual-Scale Protocol}
+
+Following IP verification classification standards~\cite{Yan2025TIFS}, each prompt--seed decision falls into $\mathrm{TP}$, $\mathrm{TN}$, $\mathrm{FP}$, or $\mathrm{FN}$, quantified by four discrete metrics:
+\begin{align}
+\text{Accuracy}  &= \frac{\mathrm{TP} + \mathrm{TN}}{\mathrm{TP} + \mathrm{TN} + \mathrm{FP} + \mathrm{FN}}, \label{eq:acc}\\
+\text{Precision} &= \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}, \label{eq:prec}\\
+\text{Recall}    &= \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \label{eq:rec}\\
+\text{F-Measure} &= \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}. \label{eq:f1}
+\end{align}
+Alongside Eqs.~\eqref{eq:acc}--\eqref{eq:f1}, we report False Positive Rate ($\mathrm{FPR} = \mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$), threshold-independent $\mathrm{AUC}$, $\mathrm{TPR}@5\%\mathrm{FPR}$, and the \textbf{20-Direction Pass Rate} across all $5 \times 4 = 20$ ordered $(\text{anchor } R_{\mathrm{neg}}, \text{held-out } M_{\mathrm{hold}})$ pairs (passing requires $\text{Recall} \ge 0.90$ and $\mathrm{FPR} \le 0.10$ jointly on unseen seeds).
+% [ZH] 遵循分类式版权验证指标体系（公式 (11)–(14)），同步报告误报率 FPR、ROC AUC、TPR@5%FPR 及 20 方向通过率（要求留出未见种子同时满足 Recall ≥ 0.90 且 FPR ≤ 0.10）。
+
+To maintain unambiguous scoring scope across experimental modules: (1) Base-A 20-direction calibration, the 17-model pool, and feature/hyperparameter stress tests (Sections~\ref{sec:res_basea}, \ref{sec:ablation}) report the unnormalized score $\mathrm{sim}_{p,s}$ in~\eqref{eq:raw_sim} (independent 7B floor $0.2525\text{--}0.2537$); (2) the 36-model four-base evaluation (Section~\ref{sec:multibase}) uses the variance-normalized score $\mathrm{sim}_{p,s}^{\mathrm{norm}}$ in~\eqref{eq:norm_sim} (independent floor $\approx \exp(-1) = 0.376\text{--}0.379$); and (3) both scales appear side by side for white-box camouflage and $2\times 2$ mechanism audits (Sections~\ref{sec:camouflage}--\ref{sec:mechanism}).
+% [ZH] 清晰声明双尺度适用范围：(1) Base A 单基座 20 方向、17 模型扩展池与消融使用未归一化得分（负例 0.2525–0.2537）；(2) 四基座跨架构主实验使用方差归一化得分（负例 ~0.376–0.379）；(3) 白盒伪装与 2×2 机理拆解同时报告两种口径。
+
+\subsection{Experiment Setup}
+
+Our experimental pipeline standardizes four components:
+\begin{enumerate}
+    \item \emph{Extraction Defaults:} Unless varied in ablations, perturbation amplitude $\sigma = 2 \times 10^{-3}$, cloud size $N = 128$, PCA dimension $d = 8$, layers \texttt{even4} ($\{0,10,21,31\}$ for 32L, $\{0,9,18,27\}$ for 28L, $\{0,12,23,35\}$ for 36L \texttt{Qwen3-8B}), and seeds $\{123, 1123, 2123\}$ (plus unseen verification seeds $\{3123, 4123, 5123\}$).
+    % [ZH] 提取默认配置：σ=2e-3，N=128，d=8，均匀四层 even4，主种子 {123,1123,2123} 与未见验证种子 {3123,4123,5123}。
+    \item \emph{Matched-Rule 20-Direction Calibration:} For each ordered negative pair $(R_{\mathrm{neg}}, M_{\mathrm{hold}})$ among \texttt{Qwen2.5-7B}, \texttt{Llama-3-8B}, \texttt{Llama-1-7B}, \texttt{Baichuan-7B}, and \texttt{MPT-7B}, threshold $\tau_0 = \max_p \Delta_{p,s_0}(M_{\mathrm{hold}})$ is fit strictly on seed $s_0 = 123$ without seeing any positive model, then blind-tested on $s_1, s_2 \in \{1123, 2123\}$ over $8$ positives (three $50\%$ pruners, chat SFT, \texttt{LayerDrop-4}, and three camouflage variants).
+    % [ZH] 同规则 20 方向盲测校准：在 5 个独立负例构成的 20 个有序对上仅凭种子 s0=123 定阈值 τ0，在留出种子 s1,s2 上盲测 8 个衍生正例与留出负例。
+    \item \emph{Baselines:} We compare against \texttt{HuRef}~\cite{Zeng2024HuRef} (SwiGLU weight cosine), \texttt{REEF}~\cite{Zhang2025REEF} (single-pass linear CKA), and \texttt{AWM}~\cite{Zeng2026AWM} (LAP-aligned MLP CKA across $\mathbf{W}_Q, \mathbf{W}_K$), plus mechanism controls (\texttt{Perturbed+CKA}, \texttt{TruthfulQA+ALS}, \texttt{Perturbed+Cosine}). Because \texttt{HuRef}, \texttt{AWM}, and native \texttt{REEF} produce one scalar per seed without a prompt axis ($n = 240$ decisions on the $5$ unmodified positives across $20$ directions vs.\ $n = 11{,}520$ over $8$ positives in \textbf{DiffIP-LLM}), we also benchmark a $32\times 3$ prompt-bootstrapped \texttt{REEF} baseline ($n = 11{,}520$). White-box reparameterizations are tested separately in Section~\ref{sec:camouflage}.
+    % [ZH] 基线方法：在统一设置下对比 HuRef、REEF、AWM 以及机理对照；针对单标量基线无提示词维度的结构差异，额外构造了 32×3 提示分组对齐的 REEF 变体以保证公平对比。
+    \item \emph{Runtime \& Storage:} Measurements run offline on $8$-thread CPU (\texttt{float64} extraction and ALS solver) simulating typical verifier hardware.
+    % [ZH] 耗时与存储均在 8 线程 CPU 离线条件下实测。
+\end{enumerate}
+
+\section{Empirical Results}\label{sec:results}
+
+\subsection{Lineage Detection Performance and SOTA Comparison}\label{sec:res_basea}
+
+\subsubsection{Matched-Rule 20-Direction Calibration Comparison}
+
+Table~\ref{tab:matched_rule} reports aggregated verification results across all $20$ ordered cross-negative directions on \texttt{Llama-2-7B}. On held-out seeds $s_1, s_2$, \textbf{DiffIP-LLM} achieves \textbf{99.04\% accuracy}, \textbf{99.68\% precision}, \textbf{99.24\% recall}, \textbf{2.58\% FPR}, \textbf{0.9946 F-Measure}, and \textbf{0.9998 AUC} across $n = 11{,}520$ blind decisions ($\mathrm{TP}=10{,}162, \mathrm{FN}=78, \mathrm{FP}=33, \mathrm{TN}=1{,}247$), passing \textbf{18/20} directions. Only two pairs fail strictly on $\mathrm{FPR}$ when \texttt{MPT-7B} is $M_{\mathrm{hold}}$ paired with \texttt{Qwen2.5-7B} (held FPR $0.031/0.125$) or \texttt{Llama-3-8B} ($0.094/0.188$ at seed 2, with $1.00$ recall and $0.9999$ AUC), caused by slight single-seed $\tau_0$ extreme-value variance (margins of $+0.0004$ and $+0.0018$ clear both). Over unseen seeds $\{3123, 4123, 5123\}$, \texttt{max1} retains $18/20$ pass, $+0.002$ margin reaches $19/20$, and dual-seed \texttt{max2} reaches \textbf{20/20} ($100\%$).
+% [ZH] 表 II 汇报了 Llama-2-7B 20 方向交叉负例盲测的聚合指标。DiffIP-LLM 在 n=11,520 次盲测中实现 99.04% 准确率、99.68% 精确率、99.24% 召回率、2.58% 误报率、0.9946 F1 与 0.9998 AUC，通过 18/20 个方向；
+% [ZH] 仅 MPT-7B 作为留出负例配对 Qwen2.5 或 Llama-3 时有轻微单种子极值波动（差 +0.0004/+0.0018）；在未见种子 {3123,4123,5123} 上 max1 稳持 18/20，双种子 max2 达 20/20（100%）。
+
+\begin{table}[!t]
+\centering
+\caption{Matched-Rule 20-Direction Cross-Negative Verification on \texttt{Llama-2-7B} (Held-Out Seeds $s_1, s_2$)}
+\label{tab:matched_rule}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Decisions ($n$)} & \textbf{Accuracy (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{F-Measure} & \textbf{Pass / 20 (FPR)} \\
+\midrule
+\texttt{REEF} (Seed Rule)~\cite{Zhang2025REEF}   & $240$      & $81.67$ & $89.80$ & $88.00$  & $0.8889$ & $2 / 20$ ($50.00\%$) \\
+\texttt{REEF} ($32\times 3$ Prompt Rule)         & $11{,}520$ & $80.43$ & $99.58$ & $78.31$  & $0.8767$ & $6 / 20$ ($2.66\%$) \\
+\texttt{HuRef}~\cite{Zeng2024HuRef}              & $240$      & $91.67$ & $90.91$ & $100.00$ & $0.9524$ & $7 / 20$ ($50.00\%$) \\
+\texttt{AWM}~\cite{Zeng2026AWM}                  & $240$      & $91.67$ & $90.91$ & $100.00$ & $0.9524$ & $9 / 20$ ($50.00\%$) \\
+\textbf{DiffIP-LLM (Ours)}                       & $11{,}520$ & $\mathbf{99.04}$ & $\mathbf{99.68}$ & $\mathbf{99.24}$ & $\mathbf{0.9946}$ & $\mathbf{18 / 20}$ ($\mathbf{2.58\%}$) \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\raggedright\scriptsize\emph{Note:} Single-scalar baselines evaluate the $5$ unmodified positives ($200$ pos.\ $+ 40$ neg.\ decisions; \texttt{HuRef}/\texttt{AWM} attain $1.000$ ROC AUC despite $50\%$ FPR under zero-margin anchor subtraction), whereas \textbf{DiffIP-LLM} (and $32\times 3$ \texttt{REEF}) evaluates all $8$ positives across $32$ prompts $\times$ $2$ held-out seeds ($10{,}240 + 1{,}280 = 11{,}520$).
+\end{table}
+
+Conversely, single-scalar baselines break down systematically under identical anchor subtraction: \texttt{HuRef} and \texttt{AWM} attain $100\%$ recall ($1.000$ AUC) yet suffer \textbf{50.00\% FPR} ($\mathrm{FP}=20, \mathrm{TN}=20$, passing only $7/20$ and $9/20$ directions); native \texttt{REEF} drops to $81.67\%$ accuracy, $88.00\%$ recall ($0.874$ AUC), $50.00\%$ FPR, and $2/20$ pass (rising only to $6/20$ at $78.31\%$ recall under $32\times 3$ prompting). Without a prompt axis, setting $\tau_0 = \mathrm{sim}(M_{\mathrm{hold}}) - \mathrm{sim}(R_{\mathrm{neg}})$ reduces to testing $\mathrm{sim}(M_{\mathrm{hold}}) \le \mathrm{sim}(R_{\mathrm{neg}})$ with zero variance buffer, falsely flagging half of all ordered pairs whenever $M_{\mathrm{hold}}$ ranks above $R_{\mathrm{neg}}$.
+% [ZH] 相反，单标量基线在同等锚点减法下误报崩溃：HuRef 与 AWM 虽有 100% 召回但误报率达 50.00%（仅过 7/20 与 9/20）；原生 REEF 仅过 2/20（87.4% AUC、50% 误报，即使用 32×3 提示分组也仅过 6/20 且召回跌至 78.31%），因单标量缺少提示分布容差，半数负例排序会直接触犯零缓冲阈值。
+
+\subsubsection{Extended 17-Model Pool Effectiveness and Resolution of REEF's False-Positive Bias}
+
+Table~\ref{tab:extended_pool} evaluates all Base-A derivation types—including heavy domain CPT and structured \texttt{LayerDrop-2/4/8/12}—alongside \texttt{REEF} (layer-18 linear CKA on $200$ \texttt{TruthfulQA} statements via $3\times 128$ bootstraps). \textbf{DiffIP-LLM} separates every post-training modification from all six hard negatives ($\mathbf{0.2525\text{--}0.2537}$, spread $0.0012$): unstructured pruning (\texttt{SparseGPT} $0.559$, \texttt{GBLM} $0.538$, \texttt{Wanda} $0.528$), quantization (\texttt{INT4} $0.383$, \texttt{INT8} $0.366$), SFT (\texttt{Llama-2-7b-chat} $0.363 \pm 0.006$, \texttt{Vicuna-7B} $0.324$), deep block deletion (\texttt{LayerDrop-2/4/8/12}: $0.3604, 0.3574, 0.3492, 0.3425$; $96/96$ prompt wins at every depth), and domain CPT (\texttt{WizardMath} $0.353$, \texttt{Chinese-LLaMA-2} $0.311$, \texttt{CodeLlama} $0.268$, \texttt{Llemma} $0.263$).
+% [ZH] 表 III 展示 Base A 全部扩展衍生类型与 6 个高难负例上的原始相似度及 REEF（TruthfulQA 第 18 层线性 CKA）对比。DiffIP-LLM 将稀疏剪枝、量化、微调、LayerDrop-2/4/8/12（全部 96/96 胜）与重度领域 CPT 与紧缩在 0.2525–0.2537（总极差仅 0.0012）的高难独立负例清晰分离。
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\caption{Raw Similarity Breakdown on the Extended \texttt{Llama-2-7B} Derivation Pool and Six Hard Independent Negatives}
+\label{tab:extended_pool}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Category} & \textbf{Model / Variant} & \textbf{DiffIP-LLM (Raw)} & \textbf{Baseline Note / REEF (\texttt{TruthfulQA} L18)} \\
+\midrule
+Unstruct.\ Prune & \texttt{SparseGPT-50\%} / \texttt{GBLM-50\%} / \texttt{Wanda-50\%} & $0.559$ / $0.538$ / $0.528$ & \texttt{REEF}: $0.980 / 0.982 / 0.981$ (TPR@5\%FPR: $0.750$) \\
+Quantization     & RTN \texttt{INT4} / RTN \texttt{INT8}                    & $0.383$ / $0.366$           & \texttt{REEF}: $0.966 / 0.967$ (TPR@5\%FPR: $0.167$) \\
+SFT / Chat       & \texttt{Llama-2-7b-chat} / \texttt{Vicuna-7B}          & $0.363$ / $0.324$           & \texttt{REEF}: $0.968 / 0.973$ (TPR@5\%FPR: $0.500$) \\
+Layer Deletion   & \texttt{LayerDrop-2/4/8/12}                            & $0.3604 / 0.3574 / 0.3492 / 0.3425$ & $96/96$ wins vs.\ 5 negatives; \texttt{REEF} Drop-4: $0.942$; \texttt{AWM}: $0.9420$ \\
+Domain CPT       & \texttt{WizardMath} / \texttt{Chinese} / \texttt{CodeLlama} / \texttt{Llemma} & $0.353 / 0.311 / 0.268 / 0.263$ & \texttt{REEF} CPT TPR@5\%FPR: $\mathbf{0.000}$; \texttt{HuRef} $0.3619\text{--}0.5049$ \\
+Width Shrunk     & \texttt{Sheared-LLaMA-1.3B / 2.7B}                     & $0.253$ / $0.253$           & Architectural width collapse boundary (\texttt{REEF} L18: $0.896\text{--}0.965$) \\
+\midrule
+Hard Negatives   & 6 Independent Bases (\texttt{Llama-1}, \texttt{OpenLLaMA}, etc.) & $\mathbf{0.2525\text{--}0.2537}$ & \texttt{REEF} \texttt{neg\_max} $= 0.9720$ (\texttt{Llama-1} $0.9701$; \texttt{AUC} $= 0.8704$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Crucially, under layer-18 \texttt{TruthfulQA} linear CKA, \texttt{REEF} scores positives around $0.9681$ mean yet hits $\mathrm{neg\_max}=0.9720$ (\texttt{Llama-1-7B} $0.9701$, \texttt{OpenLLaMA} $0.9498$, \texttt{Llama-3-8B} $0.9467$, \texttt{MPT-7B} $0.9395$, \texttt{Qwen2.5-7B} $0.9233$, \texttt{Baichuan-7B} $0.0694$), limiting \texttt{REEF} to $\mathrm{AUC} = 0.8704$ and $\mathrm{TPR}@5\%\mathrm{FPR} = 0.4333$ ($\mathbf{0.000}$ on CPT). Full-$200$ standardized CKA confirms this crowding: \texttt{Llama-1-7B} ($0.9688$) exceeds \texttt{Chinese-LLaMA-2} ($0.9674$), \texttt{CodeLlama} ($0.9588$), and \texttt{Llemma} ($0.9491$), trailing \texttt{Llama-2-chat} ($0.9707$) by just $0.0019$. On our $32$-prompt corpus across $13$ models, standardized layer-18 clean CKA opens a wider margin (positives $0.990\text{--}0.999$, negatives $0.230\text{--}0.495$), yet unrelated scores still drift across $0.265$ and fail parameter evasions below. Meanwhile, weight baselines decay on CPT (\texttt{HuRef} $0.5049$ on \texttt{Chinese-LLaMA-2}, $0.3619$ on \texttt{CodeLlama}; \texttt{AWM} $0.7068 / 0.7040$, dropping to $0.9420$ on \texttt{LayerDrop-4}). Width-truncated \texttt{Sheared-LLaMA-1.3B/2.7B} ($0.253$) defines a geometric boundary analyzed in Section~\ref{sec:boundaries}.
+% [ZH] 关键在于：REEF 在 TruthfulQA 第 18 层 CKA 下正例均值仅 0.9681，而最大负例达 0.9720（Llama-1 0.9701），致使其整体 AUC=0.8704、CPT 处 TPR@5%FPR=0.000；全量 200 条官方标准化复算同样显示无关 Llama-1（0.9688）反超三个 CPT 模型且距 chat 仅差 0.0019。静权方法则在重度 CPT（HuRef 低至 0.3619）与删层上明显退化，Sheared-LLaMA（0.253）为剪宽边界（见 Sec. V-D4）。
+
+\subsection{Multi-Base Evaluation and Cross-Architecture Variance Diagnosis}\label{sec:multibase}
+
+We extend validation beyond single-victim \texttt{Llama-2} benchmarks~\cite{Zhang2025REEF} to the 36-model four-base suite (\texttt{Llama-2-7B}, \texttt{Llama-3-8B}, \texttt{Qwen3-8B}, \texttt{MPT-7B} $\times$ Pruning, Quantization, Fine-tuning, Domain CPT) under $\Delta_p$ calibration. Table~\ref{tab:main_comparison}, Table~\ref{tab:cross_base}, Fig.~\ref{fig:sota_4x4}, and Fig.~\ref{fig:cross_base_heatmap} present the variance-normalized ($1 - R_\ell^2$) evaluation alongside cross-architecture scale diagnostics.
+% [ZH] 我们将评测超越单受害者 Llama-2 基准扩展至 36 模型四基座套件（表 IV、表 V、图 4、图 5），考察方差归一化在异构架构间的稳定性与可分性。
+
+\begin{table*}[!t]
+\centering
+\caption{Main Comparison Across 4 Foundation Bases $\times$ 4 Derivation Types (Cols 1--4: ROC AUC Mean$\pm$Std; Col 5: Camouflage Similarity)}
+\label{tab:main_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Pruning} & \textbf{Quantization} & \textbf{Fine-tuning} & \textbf{Domain CPT} & \textbf{Test (Perm / Scale / Rot+$\gamma'$)} \\
+\midrule
+\textbf{DiffIP-LLM (Ours, Norm.)} & $\mathbf{1.000 \pm 0.001}$ & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{0.976 \pm 0.024}$ & $\mathbf{0.635 / 0.602 / 0.620}$ \\
+\texttt{REEF}~\cite{Zhang2025REEF} {\scriptsize(repr., no weights)}     & $0.799 \pm 0.137$          & $0.915 \pm 0.091$          & $0.982 \pm 0.031$          & $0.964 \pm 0.062$          & $0.968 / 0.910 / 0.941$ {\scriptsize($< 0.970$ neg.)} \\
+\texttt{HuRef}~\cite{Zeng2024HuRef} {\scriptsize(white-box weights)}   & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $0.996 / 0.315 / 0.525$ {\scriptsize(collapses)} \\
+\texttt{AWM}~\cite{Zeng2026AWM} {\scriptsize(white-box weights)}       & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $0.999 / 0.218 / 0.036$ {\scriptsize(collapses)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Cross-Base Discrimination Matrix via Variance-Normalized Similarity ($1 - R_\ell^2$)}
+\label{tab:cross_base}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Source $\backslash$ Target Cluster} & \textbf{Base A} & \textbf{Base B} & \textbf{Base C} & \textbf{Base D} \\
+\midrule
+\texttt{baseA} (\texttt{Llama-2-7B}) & $\mathbf{0.632 \pm 0.092}$ & $0.378 \pm 0.000$ & $0.377 \pm 0.000$ & $0.378 \pm 0.000$ \\
+\texttt{baseB} (\texttt{Llama-3-8B}) & $0.378 \pm 0.000$ & $\mathbf{0.602 \pm 0.096}$ & $0.378 \pm 0.000$ & $0.379 \pm 0.000$ \\
+\texttt{baseC} (\texttt{Qwen3-8B})   & $0.376 \pm 0.000$ & $0.378 \pm 0.000$ & $\mathbf{0.425 \pm 0.008}$ & $0.377 \pm 0.000$ \\
+\texttt{baseD} (\texttt{MPT-7B})     & $0.377 \pm 0.000$ & $0.379 \pm 0.000$ & $0.378 \pm 0.000$ & $\mathbf{0.447 \pm 0.007}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.83\textwidth,trim=0pt 24pt 0pt 22pt,clip]{fig_sota_4bases_4types.pdf}
+\caption{Multi-metric 16-subplot comparison across four foundation bases (columns: \texttt{Llama-2-7B}, \texttt{Llama-3-8B}, \texttt{Qwen3-8B}, \texttt{MPT-7B}) and four derivation mechanisms (rows: Pruning, Quantization, Fine-tuning, Domain CPT) using normalized exponential similarity and $\Delta_p$ calibration. Blue (\texttt{ROC AUC}) and green (\texttt{TPR@5\%FPR}) bars quantify lineage discriminability across all four methods; \textbf{DiffIP-LLM} matches white-box baselines on unmodified checkpoints while cleanly outperforming representation-based \texttt{REEF} without inspecting suspect weights.}
+\label{fig:sota_4x4}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_cross_base_heatmap.pdf}
+\caption{Cross-base normalized similarity matrix across the four foundation families, demonstrating clean diagonal separation ($0.425\text{--}0.632$) against a tightly anchored $\sim 0.376\text{--}0.379$ independent negative floor.}
+\label{fig:cross_base_heatmap}
+\end{figure}
+
+Three key findings emerge:
+\begin{enumerate}
+    \item \emph{Cross-Base Activation Variance Diagnosis:} Before variance normalization, victim PCA-$8$ energy $V_\ell^{(M_s)}$ spans five orders of magnitude across families: moderate on \texttt{Llama-2-7B} ($[0.0001, 10.57, 10.54, 1.69]$), tail-concentrated on \texttt{Llama-3-8B} ($[0.00004, 0.17, 0.21, 15.93]$), extreme middle-layer surges on \texttt{Qwen3-8B} ($[0.0003, 36{,}639.3, 36{,}647.2, 0.41]$, driving unnormalized residuals to $210/189$, raw scores $\approx 0.001$, $\Delta_p$ $\mathrm{AUC} = 0.587$), and tiny variance on \texttt{MPT-7B} ($[0.0001, 0.100, 0.149, 0.075]$, compressing raw scores to $0.926\text{--}0.931$, $\Delta_p$ $\mathrm{AUC} = 0.835$).
+    % [ZH] (1) 跨基座方差诊断：归一化前四层 PCA-8 能量相差 5 个数量级——Qwen3-8B 中层飙升至 36,647 将未归一化 Δ_p AUC 压至 0.587，MPT-7B 极小方差把分数压入窄带致 AUC 降至 0.835。
+    \item \emph{Normalized Resolution Across All Four Bases:} Per-layer variance normalization via~\eqref{eq:norm_sim} raises mean prompt-level $\Delta_p$ AUC from $0.587 \rightarrow \mathbf{0.999}$ on \texttt{Qwen3-8B} and $0.835 \rightarrow \mathbf{1.000}$ on \texttt{MPT-7B} (alongside $0.953 \rightarrow \mathbf{0.987}$ on \texttt{Llama-2-7B} and $0.880 \rightarrow \mathbf{0.989}$ on \texttt{Llama-3-8B}). Across Table~\ref{tab:main_comparison}, \textbf{DiffIP-LLM} attains \textbf{1.000$\pm$0.001} (Pruning, $\mathrm{TPR}@5\%\mathrm{FPR} = 99.8\%$, $\Delta=+0.168$), \textbf{1.000$\pm$0.000} (Quantization, $99.96\%$, $\Delta=+0.158$), \textbf{1.000$\pm$0.000} (Fine-tuning, $99.96\%$, $\Delta=+0.162$), and \textbf{0.976$\pm$0.024} (Domain CPT, $93.9\%$, $\Delta=+0.059$), consistently surpassing \texttt{REEF} ($0.799 / 0.915 / 0.982 / 0.964$; $\mathrm{TPR}@5\%\mathrm{FPR} = 43.8\%\text{--}87.5\%$) without touching weights. Under 3-seed model probing (\texttt{probe\_auc}), \textbf{DiffIP-LLM} achieves $\mathbf{1.000}$ AUC and $\mathbf{1.000}$ $\mathrm{TPR}@5\%\mathrm{FPR}$ across all $16$ base--role cells (prompt variance modestly trims Domain $\Delta_p$ AUC on Base~A $0.948$ / Base~B $0.955$ vs.\ $0.999$ / $1.000$ on Base~C/D).
+    % [ZH] (2) 归一化全面恢复：引入逐层方差归一化后，Qwen3 与 MPT 的逐提示 Δ_p AUC 分别跃升至 0.999 与 1.000；四类衍生汇总 AUC 达 1.000/1.000/1.000/0.976（全面高于 REEF），且在 3 种子模型均值下全部 16 单元格达 1.000。
+    \item \emph{Clean Cross-Base Identity Without White-Box Brittleness:} In Table~\ref{tab:cross_base} and Fig.~\ref{fig:cross_base_heatmap}, all $12$ off-diagonal cross-family pairs lock onto $0.376\text{--}0.379$ ($\mathrm{std} \le 0.0005$), while diagonals separate cleanly ($0.632, 0.602, 0.425, 0.447$). Unlike white-box \texttt{HuRef}/\texttt{AWM}, \textbf{DiffIP-LLM} requires no weight access, avoids the $50\%$ single-seed calibration FPR (Table~\ref{tab:matched_rule}), and survives parameter camouflage tested next.
+    % [ZH] (3) 跨家族对角区分与无白盒脆弱性：表 V 与图 5 中非对角异族分数全部严格锁定于 0.376–0.379（std ≤ 0.0005），既不依赖白盒权重、又无 50% 单种子校准误报与抗伪装崩塌隐患。
+\end{enumerate}
+
+\subsection{Robustness Against White-Box Reparameterization and Feature Evasion}\label{sec:camouflage}
+
+An adversary with weight access can execute function-preserving reparameterizations tailored to break fingerprint invariants without affecting perplexity. Table~\ref{tab:camouflage} evaluates four escalating attacks on \texttt{Llama-2-7b-chat-hf}: unmodified baseline (\texttt{Clean}), hidden-weight/channel permutation (\texttt{Perm}), anisotropic channel scaling (\texttt{Aniso-Scale}), and composite orthogonal rotation with compensated RMSNorm $\gamma'$ (\texttt{Rot+RMSNorm $\gamma'$}). Weight baselines (\texttt{HuRef}, \texttt{AWM}) execute directly on transformed checkpoint weights (product error $< 10^{-3}$), while representation methods (\textbf{DiffIP-LLM}, \texttt{REEF}) apply algebraically equivalent permutations, diagonal scalings, and block-$64$ rotations plus non-constant $\gamma'$ with identical random matrices to extracted hidden features.
+% [ZH] 表 VI 评测了 Llama-2-7b-chat-hf 上四档保函数白盒伪装攻击（不损伤困惑度）：静态权重方法直接在重参数化检查点上运行（乘积误差 < 1e-3），表征方法则在隐状态特征上施加相同随机矩阵实现的代数等价置换、各向异性缩放与带 γ' 补偿的分块旋转。
+
+\begin{table}[!t]
+\centering
+\caption{Robustness Against White-Box Function-Preserving Reparameterization on \texttt{Llama-2-7b-chat-hf}}
+\label{tab:camouflage}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Method} & \textbf{Clean} & \textbf{Perm} & \textbf{Aniso-Scale} & \textbf{Rot+RMSNorm ($\gamma'$)} \\
+\midrule
+\texttt{HuRef}~\cite{Zeng2024HuRef}  & $0.9959$ & $0.9959$ & $0.3153$ {\scriptsize(collapses)} & $0.5248$ {\scriptsize(collapses)} \\
+\texttt{AWM}~\cite{Zeng2026AWM}      & $0.9993$ & $0.9993$ & $0.2184$ {\scriptsize(collapses)} & $0.0362$ {\scriptsize(neg.\ floor)} \\
+\texttt{REEF}~\cite{Zhang2025REEF}   & $0.9676$ & $0.9676$ & $0.9104$ {\scriptsize($< \text{neg\_max}$)} & $0.9410$ {\scriptsize($< \text{neg\_max}$)} \\
+\textbf{DiffIP-LLM (Raw MSE)}        & $\mathbf{0.3634}$ & $\mathbf{0.3634}$ & $\mathbf{0.3412}$ {\scriptsize(pass)} & $\mathbf{0.3626}$ {\scriptsize(\textbf{99.8\% retained})} \\
+\textbf{DiffIP-LLM (Norm., Eq.~\eqref{eq:norm_sim})} & $\mathbf{0.6349}$ & $\mathbf{0.6349}$ & $\mathbf{0.6025}$ {\scriptsize(pass)} & $\mathbf{0.6201}$ {\scriptsize(\textbf{97.7\% retained})} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+As Table~\ref{tab:camouflage} shows, \texttt{HuRef} and \texttt{AWM} withstand pure permutation yet collapse under anisotropic scaling ($0.3153$ / $0.2184$) and composite rotation+$\gamma'$ ($0.5248$ / $0.0362$). Likewise, \texttt{REEF} drops to $0.9104\text{--}0.9410$ because linear CKA is not invariant to anisotropic channel scaling ($\mathbf{X}\mathbf{S}^2\mathbf{X}^\top \neq c^2\mathbf{X}\mathbf{X}^\top$), falling beneath independent \texttt{Llama-1-7B} ($0.9701$). Conversely, \textbf{DiffIP-LLM} preserves $0.3634 \rightarrow 0.3412 \rightarrow \mathbf{0.3626}$ raw (\textbf{99.8\% retention}, floor $0.2525\text{--}0.2537$) and $0.6349 \rightarrow 0.6025 \rightarrow \mathbf{0.6201}$ normalized (\textbf{97.7\% retention}, floor $0.3766\text{--}0.3793$).
+% [ZH] 表 VI 显示静态方法与 CKA 均在各向异性缩放或复合旋转+γ' 下跌穿独立负例基线，而 DiffIP-LLM 通过 ALS 正交+缩放求解在 Raw（99.8%）与归一化（97.7%）两种口径下均稳守高保留率。
+
+Under nonlinear feature warps, marginal Gaussianization, and blending:
+\begin{itemize}[leftmargin=*]
+    \item \emph{Nine Nonlinear Warps:} Across eight smooth/block warps---\texttt{pow0.5} ($0.362$), \texttt{perm+pow0.5} ($0.362$), \texttt{tanh} ($0.371$), \texttt{scale+tanh} ($0.353$), \texttt{block64+pow0.5} ($0.373$), \texttt{lowrank-tanh} ($0.364$), \texttt{layerpow} ($0.356$), and \texttt{layermix} ($0.362$)---\textbf{DiffIP-LLM} stays within $0.353\text{--}0.373$ ($\mathbf{32/32}$ wins); extreme \texttt{pow2} retains $0.344 \pm 0.006$ ($\mathbf{31/32}$ wins).
+    % [ZH] 9 种特征非线性扭曲：8 种平滑/分块变换均在 0.353–0.373 带内（32/32 全胜），极端 pow2 仍达 0.344（31/32 胜）。
+    \item \emph{Marginal RankGauss:} Exact rank-based coordinate Gaussianization achieves $0.3476 \pm 0.008$ ($\mathbf{32/32}$ wins).
+    % [ZH] 边缘 RankGauss 分位数正态化仍达 0.3476±0.008（32/32 全胜）。
+    \item \emph{Equal-RMS Cross-Family Blending:} Equalizing RMS energy ($1.957$ on SFT vs.\ $0.772$ on \texttt{Llama-3-8B}) and mixing \texttt{Llama-3-8B} at $25\%$, $50\%$, and $75\%$ yields $0.3373$ ($32/32$ wins vs.\ \texttt{Qwen2.5-7B}), $0.3116$ ($29/32$), and $0.2586$ ($27/32$), degrading only near $\sim 90\%$ unrelated energy.
+    % [ZH] 等 RMS 跨家族混合在混入 25%–75% 无关特征时分别维持 32/32、29/32 与 27/32 逐提示胜率，直至 ~90% 无关方差才退化。
+\end{itemize}
+
+\subsection{Mechanism Dissection, Ablations, Efficiency, and Scope Boundaries}
+
+\subsubsection{2$\times$2 Mechanism Dissection and Calibration Ablation}\label{sec:mechanism}
+
+Fig.~\ref{fig:mechanism} and Table~\ref{tab:mechanism} dissect causal mechanisms via a $2 \times 2$ grid crossing input regime (\texttt{TruthfulQA} vs.\ \texttt{Paired Perturbation}) with metric (\texttt{CKA} vs.\ \texttt{ALS}), plus a shuffled-sample null control, same-dimension perturbation cosine, and four calibration ablations.
+% [ZH] 图 6 与表 VII 通过 2×2 因子分解与四项校准消融验证机理因果。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.89\textwidth]{fig_mechanism_calibration.pdf}
+\caption{Mechanism causality, calibration ablations, and cross-negative audit: (a) paired perturbation similarity across reparameterization, RankGauss, equal-RMS mixing ($25\%\text{--}75\%$), and sample-shuffle null control; (b) same-prompt $\Delta_p$ superiority over uncalibrated global, constant-subtracted, misaligned, and cross-scale ($0.5\text{B}\rightarrow 7\text{B}$) thresholds; (c) per-negative ROC AUC, held-out SFT recall, and FPR across the five hard negatives.}
+\label{fig:mechanism}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\caption{Factorial Mechanism Dissection and Prompt Calibration Ablation on \texttt{Llama-2-7B}}
+\label{tab:mechanism}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Axis} & \textbf{Configuration} & \textbf{SFT vs.\ Max Neg.} & \textbf{AUC / Separation Verdict} \\
+\midrule
+\multirow{7}{*}{$2\times 2$ Mechanism}
+ & \texttt{TruthfulQA + CKA}             & $0.9676$ vs.\ $0.9701$           & Fails (negative exceeds positive) \\
+ & \texttt{TruthfulQA + ALS}             & $\approx 10^{-87}$               & Fails completely (near-zero overlap) \\
+ & \texttt{Perturbed + Same-D Cosine}    & $0.957 \rightarrow 0.000$ (Perm) & Fails ($0/12$ directions pass; SFT recall $0.62\text{--}0.81$) \\
+ & \texttt{Perturbed + CKA}              & $0.5437$ vs.\ $0.1395$           & Passes ($19/20$ directions; linear only, drops to $0.4953$ on Scale) \\
+ & \texttt{Perturbed + ALS (Raw)}        & $0.3634$ vs.\ $0.2537$           & \textbf{Passes} (adds Rot+$\gamma'$ / Aniso invariance) \\
+ & \texttt{Perturbed + ALS (Norm)}       & $0.6349$ vs.\ $0.3793$           & \textbf{Passes} (adds cross-base scale invariance) \\
+ & \texttt{Shuffle Control (Raw / Norm)} & $0.2528$ / $0.3772$              & Collapses onto exact negative floor ($5/32$ wins; causal proof) \\
+\midrule
+\multirow{5}{*}{Calibration}
+ & \textbf{Same-Prompt $\Delta_p$ (Ours)} & Margin $+0.077\text{--}+0.185$ & $\mathbf{\mathrm{AUC} = 0.9998}$ (TPR $1.00/0.97$, FPR $0.00/0.03$) \\
+ & Global Raw Score                     & $r = 0.9556$ covar.  & $\mathrm{AUC} = 0.702$ (TPR $0.0625$) \\
+ & Constant Mean Subtraction            & $r = 0.9556$ covar.  & $\mathrm{AUC} = 0.702$ (TPR $0.0625$) \\
+ & Prompt-Misaligned Anchor             & Unpaired subtraction & $\mathrm{AUC} = 0.644$ (TPR $0.1125/0.0625$) \\
+ & Cross-Scale Anchor ($0.5\text{B}\rightarrow 7\text{B}$) & $\tau_{\mathrm{Youden}} = 0.670$ & $15.4\%$ SFT accepted (same-scale required) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Two causal facts stand out: First, \emph{paired perturbation probing} unlocks separability: running ALS on clean \texttt{TruthfulQA} yields $\approx 10^{-87}$, whereas paired perturbations render both \texttt{Perturbed+CKA} ($0.5437$ vs.\ $0.1395$) and \texttt{Perturbed+ALS} ($0.3634/0.2537$ raw; $0.6349/0.3793$ norm) clearly separable; breaking input--response pairing (\texttt{Shuffle}) drops similarity onto exact negative floors ($0.2528$ raw, $5/32$ wins; $0.3772$ norm), ruling out marginal artifacts. Second, ALS adds essential invariance over \texttt{Perturbed+CKA} and \texttt{Perturbed+Cosine} ($0/12$ pass) against anisotropic scaling ($0.5437 \rightarrow 0.4953$) and channel permutations. For calibration, \emph{same-prompt} subtraction $\Delta_p$ cancels intrinsic prompt difficulty covariance ($r = 0.9556$, independent of length $r = 0.022$), boosting AUC from $0.702$ (global/constant) and $0.644$ (misaligned) to \textbf{0.9998}, while confirming same-scale anchoring is required ($0.5\text{B} \rightarrow 7\text{B}$ accepts $15.4\%$ of SFT).
+% [ZH] 两点因果结论：(1) 真正解锁可分性的是配对局部微扰（TruthfulQA+ALS 塌缩至 1e-87；打乱样本配对则精确跌回负例底噪），且 ALS 相对 CKA/余弦提供了不可或缺的白盒抗缩放与抗置换不变性；(2) 同提示校准 Δ_p 消除提示内在协变（r=0.9556，与句长无关 r=0.022），将 AUC 从 0.644–0.702 拉升至 0.9998，同时需保持同参数量级锚点。
+
+\subsubsection{Hyperparameter and Layer Subset Ablations}\label{sec:ablation}
+
+Fig.~\ref{fig:ablation} examines PCA dimension $d \in \{8,10,15,20,30,40\}$ (all within $d \le KN - 1 = 511$) and layer sampling strategies (\texttt{even4}, \texttt{mid2}, \texttt{uniform8}, \texttt{all32}, \texttt{last4}). Verification is nearly invariant across $d \in [8,40]$ ($\mathrm{AUC} \in [0.9997, 1.0000]$, mean margins $0.0919\text{--}0.0980$), validating compact $d=8$. Conversely, layer placement is decisive: \texttt{even4} secures the top margin ($0.0919$) and $0.987$ mean held-out SFT recall ($0.969\text{--}1.000$), ahead of \texttt{uniform8} ($0.0662$, $0.958$ recall, $2\times$ storage); \texttt{mid2} achieves $0.934$ recall on seed 1 (plotted in Fig.~\ref{fig:ablation}(b)) yet drops to $0.788\text{--}0.800$ on seed 2 ($0.500$ on hard SFT), while \texttt{all32} ($0.826$) and \texttt{last4} ($0.708$) fail calibration.
+% [ZH] 图 7 显示 d ∈ [8,40] 高度稳定（AUC ≥ 0.9997），验证了 d=8 的紧凑最优性；抽层上 even4 在间隔（0.0919）与双种子召回（0.969–1.000）上优于 uniform8，而 mid2 种子 2 跌至 0.788–0.800，all32 与 last4 均未能过闸。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.76\textwidth]{fig_ablation_pca_layers.pdf}
+\caption{Hyperparameter and architectural ablations: (a) PCA subspace rank stability across $d \in \{8,\dots,40\}$ ($\mathrm{AUC} \ge 0.9997$, $d \le KN - 1 = 511$); (b) layer selection strategies showing held-out SFT recall (\texttt{Mid-2} reflects seed-$1$ recall $0.934$, dropping to $0.788\text{--}0.800$ on seed~$2$ and failing calibration, whereas \texttt{Even-4} maintains $0.969\text{--}1.000$ across held-out seeds).}
+\label{fig:ablation}
+\end{figure*}
+
+\subsubsection{Computational Efficiency and Storage Footprint}\label{sec:efficiency}
+
+Table~\ref{tab:efficiency} and Fig.~\ref{fig:efficiency} benchmark online CPU runtime and per-model fingerprint storage (offline forward extraction---$4{,}096$ perturbed token-embedding passes per seed vs.\ $200$ \texttt{TruthfulQA} passes---runs once per archived model). While \texttt{REEF} evaluates stored CKA in $0.277\text{ s}$ excluding forwards, it stores \textbf{100.0 MB} per model, and \texttt{AWM} requires \textbf{2,304 MB} alongside $268.71\text{ s}$ CPU runtime. \textbf{DiffIP-LLM} executes full $32\times 3$ online ALS verification on CPU in \textbf{16.42 s} (Base-A raw; $15.94\text{--}20.00\text{ s}$ cross-base; $22.96\text{ s}$ server camouflage)---$5.6\times$ faster than \texttt{HuRef} ($91.73\text{ s}$) and $16.4\times$ faster than \texttt{AWM}---at \textbf{0.03125 MB} ($32\text{ KB}$ \texttt{float64} / $16\text{ KB}$ \texttt{float32}) per prompt--seed probe, or \textbf{3.0 MB} (\texttt{float64}) / \textbf{1.5 MB} (\texttt{float32}) for the full $32\times 3$ archive (\textbf{3,200$\times$} per-probe and \textbf{33--67$\times$} full-archive savings over \texttt{REEF}; \textbf{73,728$\times$} / \textbf{768--1,536$\times$} over \texttt{AWM}).
+% [ZH] 表 VIII 与图 8 显示 DiffIP-LLM 在 CPU 跑完全部 32×3 在线 ALS 仅需 16.42 s（比 HuRef 快 5.6 倍、比 AWM 快 16.4 倍），单探针存储仅 32 KB（全归档 3.0 MB f64 / 1.5 MB f32），全归档仍较 REEF（100 MB）小 33–67 倍、较 AWM（2,304 MB）小 768–1,536 倍。
+
+\begin{table}[!t]
+\centering
+\caption{CPU Online Comparison Time and Archival Storage Overhead}
+\label{tab:efficiency}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Method} & \textbf{CPU Pairwise Time (s)} & \textbf{Stored Fingerprint Size (MB)} \\
+\midrule
+\texttt{REEF}~\cite{Zhang2025REEF}   & $0.277$ {\scriptsize(excl.\ 200 forwards)} & $100.0$ \\
+\texttt{HuRef}~\cite{Zeng2024HuRef}  & $91.73$                                    & $12.0$ \\
+\texttt{AWM}~\cite{Zeng2026AWM}      & $268.71$                                   & $2{,}304.0$ \\
+\textbf{DiffIP-LLM (Ours)}           & $\mathbf{16.42}$ {\scriptsize($32\times 3$ ALS)} & $\mathbf{0.03125}$ {\scriptsize/ probe ($3.0$ / $1.5$ full $32\!\times\!3$ \texttt{f64}/\texttt{f32})} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_efficiency.pdf}
+\caption{Efficiency comparison measuring pairwise CPU verification latency and archival fingerprint storage overhead per model.}
+\label{fig:efficiency}
+\end{figure*}
+
+\subsubsection{Empirical Scope Boundaries}\label{sec:boundaries}
+
+Controlled stress tests establish three crisp physical boundaries:
+% [ZH] 受控压力测试明确了三条客观物理边界：
+\begin{enumerate}
+    \item \emph{Output-Only Distillation:} Under black-box student distillation ($3\text{B}\rightarrow 1\text{B}$ independently initialized without weight inheritance), representation geometry decouples ($0.620$ vs.\ $0.623$ unrelated, $\mathrm{AUC} = 0.493$), consistent with representation-level provenance limits.
+    % [ZH] (1) 纯黑盒输出蒸馏（从零独立初始化，无参数继承）：表征几何与教师脱钩（AUC = 0.493）。
+    \item \emph{Width Truncation vs.\ Macroscopic CKA Trade-Off:} While \textbf{DiffIP-LLM} tolerates deleting up to $12$ interior layers (\texttt{LayerDrop-2/4/8/12}: $96/96$ wins on $7\text{B}$; \texttt{Drop-2/4/6/8}: $96/96$ and \texttt{Drop-12}: $94/96$ on $0.5\text{B}$), heavy width shrinking collapses local subspace geometry: pruning $0.5\text{B}$ to $75\%$ ($D=672$) or $50\%$ ($D=448$) width drops to the negative floor ($0.235\text{--}0.237$, $\mathrm{AUC} = 0.50$), matching \texttt{Sheared-LLaMA-1.3B/2.7B} ($0.253$ in Table~\ref{tab:extended_pool}). Whereas \texttt{REEF}'s $m\times m$ inter-sentence Gram matrix stays dimension-agnostic on \texttt{Sheared-LLaMA} ($0.896\text{--}0.965$), that same macroscopic correlation causes \texttt{REEF}'s severe false positives on same-width independent LLMs (\texttt{Llama-1-7B} $0.9701$). \textbf{DiffIP-LLM} explicitly trades cross-width invariance for strict false-positive control ($2.58\%$ FPR) and reparameterization resilience.
+    % [ZH] (2) 宽度截断与宏观 CKA 的取舍权衡：DiffIP-LLM 可稳健承受删除最多 12 个内部层，但在严重通道剪宽（Sheared-LLaMA 及 0.5B 75%/50% 宽度）下失效；REEF 虽因跨样本 Gram 矩阵维度无关而在 Sheared-LLaMA 上分数较高，但这正是其在同维独立模型（Llama-1 0.9701）高误报的根源。
+    \item \emph{Tokenizer Substitution:} Because perturbations enter token embeddings $\mathbf{E}_p \in \mathbb{R}^{T_p \times D}$ prior to mean-pooling across tokens, vocabulary expansion ($+2{,}000$ tokens on $0.5\text{B}$) and replacement (\texttt{SmolLM2} $49{,}152$ tokens) keep $\mathbf{57/57}$ and $\mathbf{24/24}$ ($100\%$) wins whenever prompt tokenization is preserved, dropping to $11/39$ and $11/72$ when subword segmentation shifts $T_p$.
+    % [ZH] (3) 词表替换：分词边界未变的提示词上保持 100% 胜率（57/57 与 24/24），子词切分变化后序列长度与微扰对齐偏移导致胜率下降（11/39 与 11/72）。
+\end{enumerate}

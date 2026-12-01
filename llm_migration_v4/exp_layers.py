@@ -76,10 +76,10 @@ ARRAYS: dict[str, np.ndarray] = {}
 
 def _derive(base, name):
     if name == "rep_perm":
-        from llm_migration_v2.transforms import make_permutation
+        from llm_migration_v4.transforms import make_permutation
         perm = make_permutation(base.shape[-1], seed=1).argmax(0).numpy()
         return base[..., perm]
-    from llm_migration_v2.transforms import make_anisotropic_scale
+    from llm_migration_v4.transforms import make_anisotropic_scale
     scale = np.diag(make_anisotropic_scale(base.shape[-1], seed=0).numpy())
     return base * scale
 

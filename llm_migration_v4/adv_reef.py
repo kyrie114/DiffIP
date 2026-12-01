@@ -11,10 +11,11 @@ Usage:
 import csv, gc, json, math, os, random, sys
 import numpy as np, torch
 from common import H, build_main
+from paths import resolve_tqa_csv
 
 ACTS = H / "reef_acts"; ACTS.mkdir(exist_ok=True)
 OUT = H / "adv_scores"; OUT.mkdir(exist_ok=True)
-TQA_CSV = H.parent / "llm_migration_v3" / "reef_baseline" / "TruthfulQA.csv"
+TQA_CSV = resolve_tqa_csv()
 LAYER = 18
 
 

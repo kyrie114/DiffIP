@@ -118,11 +118,11 @@ def _derived(line, name):
         return _DERIVED[(line, name)]
     base = _ld_cached(line, "fine_tune")
     if name == "rep_perm":
-        from llm_migration_v2.transforms import make_permutation
+        from llm_migration_v4.transforms import make_permutation
         perm = make_permutation(base.shape[-1], seed=1).argmax(0).numpy()
         arr = base[..., perm]
     elif name == "scale":
-        from llm_migration_v2.transforms import make_anisotropic_scale
+        from llm_migration_v4.transforms import make_anisotropic_scale
         s = np.diag(make_anisotropic_scale(base.shape[-1], seed=0).numpy())
         arr = base * s
     else:

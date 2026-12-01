@@ -1,0 +1,293 @@
+% =====================================================================
+% Section V: Empirical Results (Advisor GMFIP Style — Analytical & Concise)
+% 用法：整份复制，替换 main.tex 中的 \section{Empirical Results} 到
+%       \section{Related Work} 之前的内容。
+% 中文均为 % [ZH] 注释，不参与编译；投稿前可搜索 [ZH] 一键删除。
+% =====================================================================
+
+\section{Empirical Results}\label{sec:results}
+
+In this section, we evaluate the effectiveness of \textbf{DiffIP-LLM} across five empirical dimensions. First, Subsection~\ref{sec:res_basea} examines single-base lineage separation, open-set calibration against state-of-the-art baselines, and reference-anchor generalization on \texttt{Llama-2-7B}. Subsection~\ref{sec:multibase} then evaluates cross-architecture generalization across four distinct foundation families and diagnoses cross-base activation variance disparity. Next, Subsection~\ref{sec:camouflage} investigates robustness against function-preserving white-box reparameterizations, nonlinear feature warps, marginal rank normalization, and cross-family mixing. Subsection~\ref{sec:mechanism} analyzes the causal roles of paired perturbation probing, ALS reversion, same-prompt calibration, and unseen-seed stability. Finally, Subsection~\ref{sec:efficiency} evaluates storage and runtime efficiency, hyperparameter and layer-selection adaptability, deep layer deletion, and empirical capability boundaries.
+% [ZH] 本节从五个维度系统评估 DiffIP-LLM 的实验结论：V-A 考察单基座谱系区分、同规则开集校准与跨锚点泛化；V-B 拓展至四类异构基座家族并剖析跨架构方差失配机理；V-C 评估白盒保函数重参数化、特征非线性扭曲、RankGauss 与跨族等 RMS 混合下的抗伪装鲁棒性；V-D 揭示配对微扰探测、ALS、同提示校准与未见种子稳定性的因果作用；V-E 总结计算存储效率、超参与选层适应性、深度删层及客观能力边界。
+
+% ---------------------------------------------------------------------
+% V-A
+% ---------------------------------------------------------------------
+\subsection{Single-Base Lineage Verification and Open-Set Calibration}\label{sec:res_basea}
+
+We first examine core verification behavior on the \texttt{Llama-2-7B} benchmark pool from three angles: checkpoint similarity ordering, blind cross-negative calibration, and reference-anchor invariance.
+
+\subsubsection{Checkpoint Similarity Spectrum Across Derived and Hard Negative Models}
+
+Fig.~\ref{fig:main_lineage} (top) and Table~\ref{tab:extended_pool} illustrate the similarity distributions across derived variants and six challenging independent baselines. Across every post-training family---unstructured pruning (\texttt{SparseGPT}, \texttt{GBLM}, \texttt{Wanda}), post-training quantization (\texttt{INT4}, \texttt{INT8}), supervised fine-tuning (\texttt{Chat SFT}, \texttt{Vicuna-7B}), interior block deletion (\texttt{LayerDrop}), and heavy domain or multilingual CPT (\texttt{WizardMath}, \texttt{Chinese-LLaMA}, \texttt{CodeLlama}, \texttt{Llemma})---\textbf{DiffIP-LLM} produces a strict monotonic margin above all six unrelated models, which cluster tightly within a flat floor band regardless of family origin. Only aggressive structural width reduction (\texttt{Sheared-LLaMA-1.3B/2.7B}) approaches this floor, reflecting a geometric boundary discussed in Subsection~\ref{sec:boundaries}.
+% [ZH] 图 6 上部与表 III 展示了单基座池的相似度分布。DiffIP-LLM 在稀疏剪枝、量化、微调、结构化删层与重度领域 CPT 等全部衍生类型上均显著高于 6 个高难独立负例构成的平稳底线，仅重构剪宽模型（Sheared-LLaMA）落至该边界附近（见 V-E3 分析）。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.91\textwidth]{fig3_main_lineage_eval.pdf}
+\caption{Single-base empirical lineage evaluation on \texttt{Llama-2-7B}: (top)~similarity spectrum comparing 10 derived positives against 6 hard independent negatives across \textbf{DiffIP-LLM}, \texttt{REEF}, \texttt{HuRef}, and \texttt{AWM}; (bottom-left)~open-set calibration performance across all 20 ordered cross-negative directions under identical seed-0 threshold rules; (bottom-right)~per-anchor calibration generalization across five independent reference families.}
+\label{fig:main_lineage}
+\end{figure*}
+
+Comparison with existing baselines highlights two contrasting failure patterns. For representation-based \texttt{REEF}~\cite{Zhang2025REEF}, clean-activation CKA assigns uniformly high similarity not only to derived checkpoints but also to independent transformers sharing similar training distributions---most notably ranking independent \texttt{Llama-1-7B} higher than \texttt{Llama-2-chat} and all CPT checkpoints on both bootstrap subsets and standardized full-\texttt{TruthfulQA} runs. We analyze that this crowding stems from convergent coarse representation geometry trained on overlapping web text, whereas paired perturbation probing isolates input--hidden Jacobian structure specific to parameter lineage. Even when clean CKA is re-tested on our multi-domain prompt suite, unrelated models continue to drift across a broad range and remain vulnerable to coordinate scaling. Conversely, static weight digests (\texttt{HuRef}~\cite{Zeng2024HuRef} and \texttt{AWM}~\cite{Zeng2026AWM}) separate unmodified SFT and pruning models well when directly inspecting weights, yet undergo substantial similarity degradation under heavy domain CPT as feed-forward and attention weights adapt to specialized corpora.
+% [ZH] 与基线对比揭示两类不同失效：干净表征方法 REEF 在独立无关模型（如 Llama-1-7B）上出现高于派生微调及 CPT 模型的假阳性倒挂，原因在于不同大模型在相同语料语义上收敛出相似宏观关联，而配对微扰聚焦参数传承决定的局部 Jacobian；静态权重指纹 HuRef 与 AWM 则在重度领域 CPT 期间因参数大改而显著衰减。
+
+\begin{table}[!t]
+\centering
+\caption{Matched-Rule 20-Direction Cross-Negative Verification on \texttt{Llama-2-7B} (Held-Out Seeds $s_1, s_2$)}
+\label{tab:matched_rule}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Decisions ($n$)} & \textbf{Accuracy (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{F-Measure} & \textbf{Pass / 20 (FPR)} \\
+\midrule
+\texttt{REEF} (Seed Rule)~\cite{Zhang2025REEF}   & $240$      & $81.67$ & $89.80$ & $88.00$  & $0.8889$ & $2 / 20$ ($50.00\%$) \\
+\texttt{REEF} ($32\times 3$ Prompt Rule)         & $11{,}520$ & $80.43$ & $99.58$ & $78.31$  & $0.8767$ & $6 / 20$ ($2.66\%$) \\
+\texttt{HuRef}~\cite{Zeng2024HuRef}              & $240$      & $91.67$ & $90.91$ & $100.00$ & $0.9524$ & $7 / 20$ ($50.00\%$) \\
+\texttt{AWM}~\cite{Zeng2026AWM}                  & $240$      & $91.67$ & $90.91$ & $100.00$ & $0.9524$ & $9 / 20$ ($50.00\%$) \\
+\textbf{DiffIP-LLM (Ours)}                       & $11{,}520$ & $\mathbf{99.04}$ & $\mathbf{99.68}$ & $\mathbf{99.24}$ & $\mathbf{0.9946}$ & $\mathbf{18 / 20}$ ($\mathbf{2.58\%}$) \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\raggedright\scriptsize\emph{Note:} Single-scalar baselines evaluate the $5$ unmodified positives ($200$ pos.\ $+ 40$ neg.\ decisions; \texttt{HuRef}/\texttt{AWM} attain $1.000$ ROC AUC despite $50\%$ FPR under zero-margin anchor subtraction), whereas \textbf{DiffIP-LLM} (and $32\times 3$ \texttt{REEF}) evaluates all $8$ positives across $32$ prompts $\times$ $2$ held-out seeds ($10{,}240 + 1{,}280 = 11{,}520$).
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\caption{Raw Similarity Breakdown on the Extended \texttt{Llama-2-7B} Derivation Pool and Six Hard Independent Negatives}
+\label{tab:extended_pool}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Category} & \textbf{Model / Variant} & \textbf{DiffIP-LLM (Raw)} & \textbf{Baseline Note / REEF (\texttt{TruthfulQA} L18)} \\
+\midrule
+Unstruct.\ Prune & \texttt{SparseGPT-50\%} / \texttt{GBLM-50\%} / \texttt{Wanda-50\%} & $0.559$ / $0.538$ / $0.528$ & \texttt{REEF}: $0.980 / 0.982 / 0.981$ (TPR@5\%FPR: $0.750$) \\
+Quantization     & RTN \texttt{INT4} / RTN \texttt{INT8}                    & $0.383$ / $0.366$           & \texttt{REEF}: $0.966 / 0.967$ (TPR@5\%FPR: $0.167$) \\
+SFT / Chat       & \texttt{Llama-2-7b-chat} / \texttt{Vicuna-7B}          & $0.363$ / $0.324$           & \texttt{REEF}: $0.968 / 0.973$ (TPR@5\%FPR: $0.500$) \\
+Layer Deletion   & \texttt{LayerDrop-2/4/8/12}                            & $0.3604 / 0.3574 / 0.3492 / 0.3425$ & $96/96$ wins vs.\ 5 negatives; \texttt{REEF} Drop-4: $0.942$; \texttt{AWM}: $0.9420$ \\
+Domain CPT       & \texttt{WizardMath} / \texttt{Chinese} / \texttt{CodeLlama} / \texttt{Llemma} & $0.353 / 0.311 / 0.268 / 0.263$ & \texttt{REEF} CPT TPR@5\%FPR: $\mathbf{0.000}$; \texttt{HuRef} $0.3619\text{--}0.5049$ \\
+Width Shrunk     & \texttt{Sheared-LLaMA-1.3B / 2.7B}                     & $0.253$ / $0.253$           & Architectural width collapse boundary (\texttt{REEF} L18: $0.896\text{--}0.965$) \\
+\midrule
+Hard Negatives   & 6 Independent Bases (\texttt{Llama-1}, \texttt{OpenLLaMA}, etc.) & $\mathbf{0.2525\text{--}0.2537}$ & \texttt{REEF} \texttt{neg\_max} $= 0.9720$ (\texttt{Llama-1} $0.9701$; \texttt{AUC} $= 0.8704$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsubsection{Comparison of Effectiveness Under Matched 20-Direction Open-Set Calibration}
+
+Table~\ref{tab:matched_rule} and Fig.~\ref{fig:main_lineage} (bottom-left) evaluate open-set threshold calibration across all ordered $(R_{\mathrm{neg}}, M_{\mathrm{hold}})$ pairs without exposing positive models during calibration. Under held-out seed evaluation, \textbf{DiffIP-LLM} sustains balanced accuracy, precision, recall, and F-Measure while keeping false positives rare, passing nearly all cross-negative directions ($18/20$). The two isolated misses arise purely from minor extreme-value variance when calibrating from a single seed with \texttt{MPT-7B} as holdout, while full detection recall remains intact.
+% [ZH] 表 II 与图 6 左下对比了严格同规则 20 方向开集校准下的表现：DiffIP-LLM 在不接触正例的盲测阈值下同时保持高准确率、精确率、召回率与极低误报（通过 18/20），仅有的两个方向差错来自 MPT-7B 单种子阈值校准极值微幅波动且不影响召回。
+
+Evaluating the baseline methods under this exact protocol reveals a deceptive discrepancy between closed-set ranking metrics and deployable thresholding. Although \texttt{HuRef} and \texttt{AWM} attain high static AUC and full recall on unmodified models, both suffer a $50\%$ open-set false-positive rate and fail over half of all ordered directions; native \texttt{REEF} fares worse on both recall and false positives, and even its prompt-grouped variant recovers fewer passing directions due to sharp recall loss. This phenomenon occurs because single-scalar deterministic fingerprints possess no prompt-distribution axis: single-anchor thresholding reduces to testing whether $M_{\mathrm{hold}}$ ranks below $R_{\mathrm{neg}}$ without any statistical margin, triggering false alarms on roughly half of all cross-model orderings. Notably, the control \texttt{Perturb-CKA} passes all directions on linear checkpoints precisely because it inherits our paired multi-prompt probing structure, yet it still breaks under white-box channel scaling (Subsection~\ref{sec:camouflage}).
+% [ZH] 在同规则开集校准下，表面静态 AUC 极高的 HuRef 与 AWM 均暴露出 50% 误报率的欺骗性局限，原生 REEF 表现更差；这是因为单标量指纹缺乏提示词统计分布维度，任何零裕度负例排序倒挂都会直接触发半数方向误报。相比之下，Perturb-CKA 凭借继承我们的配对多提示微扰框架在无缩放时通过全部方向，但仍抗不住白盒缩放。
+
+\subsubsection{Generalization Across Independent Reference Anchors}
+
+Fig.~\ref{fig:main_lineage} (bottom-right) disaggregates blind verification results individually across the five unrelated reference anchors (\texttt{Qwen2.5-7B}, \texttt{Llama-3-8B}, \texttt{Llama-1-7B}, \texttt{Baichuan-7B}, and \texttt{MPT-7B}). Regardless of which architecture serves as $R_{\mathrm{neg}}$, \textbf{DiffIP-LLM} consistently sustains near-optimal deployment AUC and recall comfortably above the target gate while confining held-out false positives well below the upper bound, demonstrating that verification does not depend on tuning a handpicked anchor.
+% [ZH] 图 6 右下按 5 个参考锚点家族逐一拆解结果：不论选用哪一独立基座作为 R_neg，检测 AUC 与各衍生召回均稳居合格门限之上且误报远低于容忍上限，说明本框架对锚点选择具有极强鲁棒性。
+
+% ---------------------------------------------------------------------
+% V-B
+% ---------------------------------------------------------------------
+\subsection{Cross-Architecture Generalization and Multi-Base Diagnosis}\label{sec:multibase}
+
+To validate robustness beyond a single victim model family, we evaluate all methods across our 36-model four-base benchmark covering \texttt{Llama-2-7B} (Base~A), \texttt{Meta-Llama-3-8B} (Base~B), \texttt{Qwen3-8B-Base} (Base~C), and \texttt{MPT-7B} (Base~D) across Pruning, Quantization, Fine-tuning, and Domain CPT.
+
+\subsubsection{Performance Analysis and SOTA Comparison Across Four Foundation Families}
+
+Table~\ref{tab:main_comparison} and Fig.~\ref{fig:sota_4x4} compare variance-normalized ($1 - R_\ell^2$) detection performance across all $16$ base--derivation combinations. Without reading suspect weight matrices, \textbf{DiffIP-LLM} achieves strong prompt-level ROC AUC across pruning, quantization, fine-tuning, and domain CPT, and attains perfect model-level ranking and specificity across all $16$ evaluation cells when probes are aggregated over three random seeds (the slight prompt-level dip on Base~A and Base~B domain CPT reflects natural cross-prompt variability under heavy continual pre-training).
+% [ZH] 表 IV 与图 7 展示了四基座 × 四衍生机制共 16 个组合下的方差归一化比较。DiffIP-LLM 在免读嫌疑权重的条件下于剪枝、量化、微调和领域 CPT 上均取得近乎完美的逐提示辨识力，并在多种子模型级聚合下实现全部 16 单元格完全区分。
+
+Across baselines, \textbf{DiffIP-LLM} consistently outperforms representation-based \texttt{REEF} across every derivation family. In particular, \texttt{REEF}'s high-specificity recall drops precipitously on Base~B pruning, Base~A CPT, Base~A quantization, and Base~C/D pruning, showing that macroscopic clean-text CKA struggles to disentangle structural compression or heavy domain shift from unrelated checkpoints. While white-box \texttt{HuRef} and \texttt{AWM} achieve perfect clean AUC by directly reading model weight tensors, they remain constrained by their weight-access assumption, high open-set false positives (Table~\ref{tab:matched_rule}), and severe vulnerability to adaptive parameter evasion (Column~5 of Table~\ref{tab:main_comparison}).
+% [ZH] 与基准相比，DiffIP-LLM 全面超越干净表征方案 REEF（后者在高特异度剪枝、量化及 CPT 场景下失效严重）；而静态权重方案 HuRef 与 AWM 的高分仅建立在直读未伪装权重之上，难以应对开集锚点误报及自适应参数伪装。
+
+\begin{table*}[!t]
+\centering
+\caption{Main Comparison Across 4 Foundation Bases $\times$ 4 Derivation Types (Cols 1--4: ROC AUC Mean$\pm$Std; Col 5: Camouflage Similarity)}
+\label{tab:main_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Pruning} & \textbf{Quantization} & \textbf{Fine-tuning} & \textbf{Domain CPT} & \textbf{Test (Perm / Scale / Rot+$\gamma'$)} \\
+\midrule
+\textbf{DiffIP-LLM (Ours, Norm.)} & $\mathbf{1.000 \pm 0.001}$ & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{0.976 \pm 0.024}$ & $\mathbf{0.635 / 0.602 / 0.620}$ \\
+\texttt{REEF}~\cite{Zhang2025REEF} {\scriptsize(repr., no weights)}     & $0.799 \pm 0.137$          & $0.915 \pm 0.091$          & $0.982 \pm 0.031$          & $0.964 \pm 0.062$          & $0.968 / 0.910 / 0.941$ {\scriptsize($< 0.970$ neg.)} \\
+\texttt{HuRef}~\cite{Zeng2024HuRef} {\scriptsize(white-box weights)}   & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $0.996 / 0.315 / 0.525$ {\scriptsize(collapses)} \\
+\texttt{AWM}~\cite{Zeng2026AWM} {\scriptsize(white-box weights)}       & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $1.000 \pm 0.000$          & $0.999 / 0.218 / 0.036$ {\scriptsize(collapses)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.76\textwidth,trim=0pt 24pt 0pt 22pt,clip]{fig_sota_4bases_4types.pdf}
+\caption{Multi-metric 16-subplot comparison across four foundation bases (columns: \texttt{Llama-2-7B}, \texttt{Llama-3-8B}, \texttt{Qwen3-8B}, \texttt{MPT-7B}) and four derivation mechanisms (rows: Pruning, Quantization, Fine-tuning, Domain CPT) using normalized exponential similarity and $\Delta_p$ calibration. Blue (\texttt{ROC AUC}) and green (\texttt{TPR@5\%FPR}) bars confirm that \textbf{DiffIP-LLM} matches white-box baselines on unmodified models while cleanly outperforming \texttt{REEF} without touching weights.}
+\label{fig:sota_4x4}
+\end{figure*}
+
+\subsubsection{Cross-Base Discrimination Matrix and Variance-Normalization Diagnosis}
+
+Table~\ref{tab:cross_base} and Fig.~\ref{fig:cross_base_diag} diagnose cross-architecture scale alignment. In Table~\ref{tab:cross_base} and the left panel of Fig.~\ref{fig:cross_base_diag}, the normalized similarity matrix displays clear diagonal family separation alongside a flat, architecture-invariant off-diagonal rejection floor across all cross-family pairings.
+% [ZH] 表 V 与图 8 左给出了跨基座 4×4 归一化判别矩阵：所有同源对角元素明确高于非对角元素，全部跨家族非对角项则高度稳定地锁定在统一无关底线上。
+
+\begin{table}[!t]
+\centering
+\caption{Cross-Base Discrimination Matrix via Variance-Normalized Similarity ($1 - R_\ell^2$)}
+\label{tab:cross_base}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Source $\backslash$ Target Cluster} & \textbf{Base A} & \textbf{Base B} & \textbf{Base C} & \textbf{Base D} \\
+\midrule
+\texttt{baseA} (\texttt{Llama-2-7B}) & $\mathbf{0.632 \pm 0.092}$ & $0.378 \pm 0.000$ & $0.377 \pm 0.000$ & $0.378 \pm 0.000$ \\
+\texttt{baseB} (\texttt{Llama-3-8B}) & $0.378 \pm 0.000$ & $\mathbf{0.602 \pm 0.096}$ & $0.378 \pm 0.000$ & $0.379 \pm 0.000$ \\
+\texttt{baseC} (\texttt{Qwen3-8B})   & $0.376 \pm 0.000$ & $0.378 \pm 0.000$ & $\mathbf{0.425 \pm 0.008}$ & $0.377 \pm 0.000$ \\
+\texttt{baseD} (\texttt{MPT-7B})     & $0.377 \pm 0.000$ & $0.379 \pm 0.000$ & $0.378 \pm 0.000$ & $\mathbf{0.447 \pm 0.007}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.91\textwidth]{fig7_cross_base_diagnosis.pdf}
+\caption{Cross-base scale diagnosis and resolution: (left)~normalized $4\times 4$ discrimination matrix showing uniform $0.376\text{--}0.379$ off-diagonal rejection floor; (middle)~Base-C (\texttt{Qwen3-8B}) mid-layer residual distance explosion at \texttt{L12} ($d=210$) and \texttt{L23} ($d=189$) under unnormalized MSE; (right)~mean ROC AUC improvement across all four foundation architectures after replacing raw residuals with $1 - R_\ell^2$ variance normalization.}
+\label{fig:cross_base_diag}
+\end{figure*}
+
+The middle and right panels of Fig.~\ref{fig:cross_base_diag} reveal why unnormalized residuals fail when transferring across distinct architectures. Intermediate-layer hidden variance differs by roughly five orders of magnitude across foundation families: on \texttt{Qwen3-8B}, latent energy surges dramatically in middle transformer blocks (\texttt{L12} and \texttt{L23}), driving unnormalized residual distances upward by orders of magnitude relative to the boundary layers and collapsing raw exponential similarity near zero; conversely, unusually small activation energy on \texttt{MPT-7B} compresses raw scores into a narrow upper band where derived and independent distributions overlap. Dividing layer residuals by victim PCA energy to obtain the variance-normalized ($1 - R_\ell^2$) form in~\eqref{eq:norm_sim} eliminates this scale distortion, restoring consistently near-optimal AUC across all four foundation architectures (Fig.~\ref{fig:cross_base_diag}, right).
+% [ZH] 图 8 中与右深入揭示了未归一化 MSE 跨架构失效的原因：不同模型中层隐状态方差悬殊达五个数量级，Qwen3-8B 在中层能量剧增使未归一化残差距离暴涨并压缩得分至近零，而 MPT-7B 方差极小导致得分拥挤在顶部窄带；通过源模型层方差归一化转换为 1 - R_l^2 后，四大基座的判别力均恢复至近满分水平。
+
+% ---------------------------------------------------------------------
+% V-C
+% ---------------------------------------------------------------------
+\subsection{Robustness Against White-Box Camouflage and Feature Evasion}\label{sec:camouflage}
+
+In realistic white-box redistribution scenarios, an adversary can transform internal model representations without altering output logits or downstream utility in an explicit attempt to evade lineage verification.
+
+\subsubsection{Resilience Against Function-Preserving White-Box Reparameterizations}
+
+Table~\ref{tab:camouflage} and Fig.~\ref{fig:camouflage} (left) compare resilience under four escalating function-preserving evasions applied to \texttt{Llama-2-7b-chat-hf}: unmodified baseline (\texttt{Clean}), hidden-channel permutation (\texttt{Perm}), non-uniform anisotropic channel scaling (\texttt{Aniso-Scale}), and composite block-orthogonal rotation compensated via non-constant RMSNorm scaling vectors (\texttt{Rot+RMSNorm ($\gamma'$)}). Weight-based baselines operate directly on reparameterized checkpoints (verified to preserve model outputs), whereas representation methods apply algebraically equivalent transforms via identical random matrices to hidden activations.
+% [ZH] 表 VI 与图 9 左评测了白盒分布者实施的四档等价重参数化规避：权重基线直接在重参数化检查点上运行（保持输出一致），表征方法则在隐特征上施加同一组随机矩阵。
+
+\begin{table}[!t]
+\centering
+\caption{Robustness Against White-Box Function-Preserving Reparameterization on \texttt{Llama-2-7b-chat-hf}}
+\label{tab:camouflage}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Method} & \textbf{Clean} & \textbf{Perm} & \textbf{Aniso-Scale} & \textbf{Rot+RMSNorm ($\gamma'$)} \\
+\midrule
+\texttt{HuRef}~\cite{Zeng2024HuRef}  & $0.9959$ & $0.9959$ & $0.3153$ {\scriptsize(collapses)} & $0.5248$ {\scriptsize(collapses)} \\
+\texttt{AWM}~\cite{Zeng2026AWM}      & $0.9993$ & $0.9993$ & $0.2184$ {\scriptsize(collapses)} & $0.0362$ {\scriptsize(neg.\ floor)} \\
+\texttt{REEF}~\cite{Zhang2025REEF}   & $0.9676$ & $0.9676$ & $0.9104$ {\scriptsize($< \text{neg\_max}$)} & $0.9410$ {\scriptsize($< \text{neg\_max}$)} \\
+\textbf{DiffIP-LLM (Raw MSE)}        & $\mathbf{0.3634}$ & $\mathbf{0.3634}$ & $\mathbf{0.3412}$ {\scriptsize(pass)} & $\mathbf{0.3626}$ {\scriptsize(\textbf{99.8\% retained})} \\
+\textbf{DiffIP-LLM (Norm., Eq.~\eqref{eq:norm_sim})} & $\mathbf{0.6349}$ & $\mathbf{0.6349}$ & $\mathbf{0.6025}$ {\scriptsize(pass)} & $\mathbf{0.6201}$ {\scriptsize(\textbf{97.7\% retained})} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.91\textwidth]{fig4_camouflage_robustness.pdf}
+\caption{Robustness against white-box reparameterizations and feature-space evasions: (left)~score retention relative to \texttt{Clean} under \texttt{Perm.}, \texttt{Aniso Scale}, and \texttt{Rot+RMSNorm ($\gamma'$)} (note \texttt{REEF}'s raw score falls below its own \texttt{Llama-1-7B} floor $0.9701$); (middle)~trajectory similarity across nine nonlinear feature warps inside the $\pm 0.018$ band; (right)~resilience to marginal \texttt{RankGauss}, \texttt{Equal-RMS} cross-family mixing ($25\%\text{--}75\%$), and the \texttt{Shuffle} control.}
+\label{fig:camouflage}
+\end{figure*}
+
+As illustrated in Table~\ref{tab:camouflage} and Fig.~\ref{fig:camouflage} (left), static weight fingerprints (\texttt{HuRef} and \texttt{AWM}) remain invariant only under pure channel permutations and collapse abruptly once anisotropic scaling or composite rotation with RMSNorm rescaling is introduced. Notably, looking solely at normalized retention percentages for \texttt{REEF} in Fig.~\ref{fig:camouflage} (left) is misleading: although its attacked scores remain superficially high relative to \texttt{Clean}, both \texttt{Aniso-Scale} and \texttt{Rot+RMSNorm} push \texttt{REEF} beneath its own independent negative score on \texttt{Llama-1-7B}, triggering immediate missed detections because linear CKA is not invariant to non-uniform diagonal scaling ($\mathbf{X}\mathbf{S}^2\mathbf{X}^\top \neq c^2\mathbf{X}\mathbf{X}^\top$). Conversely, \textbf{DiffIP-LLM} preserves virtually its entire similarity signal across all attacked regimes under both raw MSE and normalized $1 - R_\ell^2$ metrics, remaining far above the unrelated baseline floor because ALS jointly absorbs orthogonal rotations and per-channel scale distortion.
+% [ZH] 静态指纹仅在纯置换时保持不变，遇到各向异性缩放或复合旋转即严重崩溃；而图 9 左中 REEF 表面高留存率同样极具误导性，其绝对得分实际已跌破自身在 Llama-1-7B 上的无关基线（源于线性 CKA 对非均匀对角缩放不具不变性）。DiffIP-LLM 借助 ALS 联合吸收正交与对角尺度畸变，在两种口径下均稳居高留存且远高于负例地板。
+
+\subsubsection{Robustness Under Nine Nonlinear Feature Warps}
+
+To examine evasion strategies beyond linear coordinate changes, the middle panel of Fig.~\ref{fig:camouflage} evaluates nine pre-registered nonlinear feature-space transformations on \texttt{Llama-2-7b-chat-hf}. Across all eight smooth or block-structured warps (including power transforms, saturation nonlinearities, low-rank perturbations, and block-rotated roots), \textbf{DiffIP-LLM} stays tightly clustered inside the pre-registered stability band around the unmodified SFT baseline, maintaining complete prompt-level win consistency over hard negatives. Even under severe quadratic tail amplification (\texttt{Signed square}), similarity decreases only mildly while preserving clear family discrimination. This phenomenon occurs because our micro-perturbation probing keeps inputs near clean reference states $\mathbf{h}_0$, where smooth element-wise transformations reduce to local first-order diagonal scalings accommodated by ALS.
+% [ZH] 图 9 中进一步测试了 9 种超越线性变换的非线性特征扭曲。在全部 8 种平滑或分块扭曲下，DiffIP-LLM 的轨迹相似度紧密保持在预设容差带内并维持逐提示全胜；即便遭遇强尾部放大的平方扭曲也仅微幅下降。原因在于微小微扰处于参考点的局部邻域，光滑非线性映射在一阶近似下可等价为 ALS 能直接消解的对角缩放。
+
+\subsubsection{Marginal Normalization, Equal-RMS Blending, and Paired-Shuffle Control}
+
+The right panel of Fig.~\ref{fig:camouflage} further tests exact rank-based Gaussianization (\texttt{RankGauss}), equal-RMS cross-family feature blending, and paired-index scrambling. Applying coordinate-wise marginal \texttt{RankGauss} leaves the derived signature cleanly separated above the unrelated floor. More remarkably, after matching activation RMS energy between \texttt{Llama-2-7b-chat-hf} and unrelated \texttt{Llama-3-8B}, \textbf{DiffIP-LLM} preserves reliable lineage separation across progressive cross-family mixing ratios, degrading toward the unrelated band only once nearly all variance energy stems from the unrelated architecture. In sharp contrast, randomly permuting perturbation sample correspondence while leaving marginal feature distributions intact (\texttt{Shuffle}) drives alignment directly onto the unrelated baseline floor, confirming that discrimination relies on paired local geometry rather than unpaired activation statistics.
+% [ZH] 图 9 右检验边缘分布正态化、跨家族等 RMS 混合与置乱对照：RankGauss 仍清晰保持在负例地板上方；与无关 Llama-3-8B 对齐能量并大比例混合后，仅当无关方差占据绝对主导时才趋近底线；而保持边际分布完全相同但打乱配对序号（Shuffle）会直接坠回底线，证明判别力确源于配对局部几何结构。
+
+% ---------------------------------------------------------------------
+% V-D
+% ---------------------------------------------------------------------
+\subsection{Mechanism Dissection, Calibration Ablation, and Unseen-Seed Stability}\label{sec:mechanism}
+
+To verify which architectural ingredients drive lineage detection and threshold transferability, Fig.~\ref{fig:mechanism} conducts a factorial causal dissection, calibration premise ablation, and unseen-seed audit.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.91\textwidth]{fig5_mechanism_calibration.pdf}
+\caption{Mechanism causality, calibration premise ablations, and unseen-seed generalization on \texttt{Llama-2-7B}: (left)~$2\times 2$ factorial comparison crossing clean \texttt{TruthfulQA} vs.\ paired perturbations with CKA vs.\ ALS alignment; (middle)~ROC AUC and held-out SFT recall across five calibration strategies isolating the necessity of same-prompt $\Delta_p$ subtraction; (right)~stability across held-out unseen perturbation seeds $\{3123, 4123, 5123\}$ under \texttt{max1}, \texttt{band +0.002}, and dual-seed \texttt{max2} rules.}
+\label{fig:mechanism}
+\end{figure*}
+
+\subsubsection{Factorial $2\times 2$ Mechanism Dissection}
+
+The left panel of Fig.~\ref{fig:mechanism} crosses probing regime (clean \texttt{TruthfulQA} states vs.\ \texttt{Paired Perturbation}) with alignment metric (\texttt{CKA} vs.\ \texttt{ALS}). Two clear causal insights emerge. First, \emph{paired perturbation probing}---rather than ALS alignment by itself---unlocks cross-family separability: evaluating ALS directly on clean semantic activations collapses toward zero overlap and \texttt{TruthfulQA + CKA} yields negative positive--negative gap, whereas switching to paired Gaussian perturbations opens a crisp separation gap under both CKA and ALS, while breaking sample pairing (\texttt{Shuffle}) immediately restores the negative floor. Second, ALS alignment remains essential beyond linear CKA or direct cosine because CKA and direct cosine degrade under channel scaling and basis permutation, whereas ALS absorbs both transformations.
+% [ZH] 图 10 左对微扰方式与对齐算子进行 2×2 因果分解，得出两条核心结论：其一，真正打开谱系可分性的是“配对微扰探测”而非 ALS 本身（干净激活配 ALS 会彻底归零，而切为配对微扰后两者皆可分，且 Shuffle 打乱配对即跌回底噪）；其二，ALS 相对 CKA 与直接余弦不可或缺，因其兼顾置换、旋转与各向异性缩放不变性。
+
+\subsubsection{Calibration Premise Ablation}
+
+The middle panel of Fig.~\ref{fig:mechanism} compares five thresholding strategies over our structured prompt suite. Uncalibrated global thresholding, constant-mean anchor subtraction, and prompt-misaligned anchor subtraction all suffer poor discrimination and severely depressed SFT recall. We analyze that the underlying cause is high intrinsic prompt-difficulty covariance across diverse domains (unrelated to prompt length): structured prompts produce consistently higher raw alignment across both derived and independent models. Subtracting the reference anchor on the exact same prompt ($\Delta_p$) cancels this difficulty confounder, lifting open-set ROC AUC and held-out recall dramatically to operational reliability. Moreover, substituting a much smaller $0.5\text{B}$ anchor for $7\text{B}$ suspects causes calibration failure, showing that anchor $R_{\mathrm{neg}}$ should align with the suspect's parameter scale tier.
+% [ZH] 图 10 中对比五种校准前提：全局阈值、减常数均值及错位提示相减均遭遇严重误判，根源在于不同领域提示的内在复杂度导致正负模型相似度强烈协变（且与文本长度无关）；同一提示精确差分 Δ_p 消除了该混杂因素并大幅提升 AUC 与召回，而跨量级小模型锚点失效说明锚点应与被测模型参数规模匹配。
+
+\subsubsection{Adaptive Stability Under Unseen Random Seeds}
+
+Mirroring adaptive stability validation across held-out perturbations, the right panel of Fig.~\ref{fig:mechanism} transfers calibrated thresholds blindly to unseen random seeds $\{3123, 4123, 5123\}$. Under single-seed thresholding (\texttt{max1}), \textbf{DiffIP-LLM} already preserves high SFT recall with very low false-positive error across directions. Introducing a lightweight conservative safety band (\texttt{band +0.002}) reduces false positives further, and calibrating the maximum margin across two seeds (\texttt{max2}) eliminates residual directional failures completely while maintaining strong recall, supported by a clear calibrated margin hierarchy separating derived variants from unrelated baselines.
+% [ZH] 图 10 右检验校准规则在全新未见随机种子上的跨轮稳定性：单种子 max1 已具有极高召回与极低误报，追加微小安全带或采用双种子 max2 可进一步消除残余跨方向误报，实现全方向稳定通过并保持清晰的校准间隔阶梯。
+
+% ---------------------------------------------------------------------
+% V-E
+% ---------------------------------------------------------------------
+\subsection{Computational Efficiency, Hyperparameter Adaptability, and Scope Boundaries}\label{sec:efficiency}
+
+Finally, we analyze runtime and storage efficiency, adaptability across key protocol hyperparameters, and empirical physical boundaries.
+
+\subsubsection{Archival Storage Footprint and Online CPU Latency}
+
+Table~\ref{tab:efficiency} and Fig.~\ref{fig:eff_ablation} (top-left and top-middle) compare storage footprint and online verification runtime on an $8$-thread CPU. For archival storage, \textbf{DiffIP-LLM} compresses local response trajectories into ultra-compact PCA descriptors, consuming orders of magnitude less per-probe storage (and substantially smaller full-archive footprints) than \texttt{HuRef}, \texttt{REEF}, and matrix-heavy \texttt{AWM}. For runtime, \textbf{DiffIP-LLM} runs pairwise online ALS verification several times faster than \texttt{HuRef} and over an order of magnitude faster than \texttt{AWM}. While \texttt{REEF} exhibits the shortest pairwise CKA comparison once large hidden matrices are cached, this comes at the cost of heavy per-model activation storage, whereas \textbf{DiffIP-LLM} amortizes compact forward probing once offline per checkpoint and keeps online CPU verification lightweight and practical.
+% [ZH] 表 VII（原表 VIII）与图 11 上左/上中对比了存储与 CPU 在线效率：DiffIP-LLM 依靠共享 PCA 压缩使归档指纹体积远小于 HuRef、REEF 与 AWM，在线 CPU 成对验证亦显著快于 HuRef 与 AWM；REEF 在线阶段仅计算已存大型矩阵的 CKA 虽更短，但依赖高昂的激活缓存体积，而 DiffIP-LLM 通过一次离线前向采集兼顾了超小归档与轻量在线审计。
+
+\begin{table}[!t]
+\centering
+\caption{CPU Online Comparison Time and Archival Storage Overhead}
+\label{tab:efficiency}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Method} & \textbf{CPU Pairwise Time (s)} & \textbf{Stored Fingerprint Size (MB)} \\
+\midrule
+\texttt{REEF}~\cite{Zhang2025REEF}   & $0.277$ {\scriptsize(excl.\ 200 forwards)} & $100.0$ \\
+\texttt{HuRef}~\cite{Zeng2024HuRef}  & $91.73$                                    & $12.0$ \\
+\texttt{AWM}~\cite{Zeng2026AWM}      & $268.71$                                   & $2{,}304.0$ \\
+\textbf{DiffIP-LLM (Ours)}           & $\mathbf{16.42}$ {\scriptsize($32\times 3$ ALS)} & $\mathbf{0.03125}$ {\scriptsize/ probe ($3.0$ / $1.5$ full $32\!\times\!3$ \texttt{f64}/\texttt{f32})} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.91\textwidth]{fig6_efficiency_and_ablations.pdf}
+\caption{Efficiency, hyperparameter adaptability, layer-drop stress tolerance, and empirical convergence: (top-left)~per-model archival storage footprint; (top-middle)~online CPU pairwise verification time; (top-right)~similarity stability across perturbation batch budget $N \in \{8,\dots,128\}$; (bottom-left)~insensitivity to PCA rank $d \in \{8,\dots,40\}$; (bottom-middle)~held-out SFT recall and relative margin across layer selection policies; (bottom-right)~structural layer-deletion robustness up to 12 dropped blocks on 7B and 0.5B models.}
+\label{fig:eff_ablation}
+\end{figure*}
+
+\subsubsection{Adaptability Across Sample Budgets, PCA Dimensions, and Layer Selection}\label{sec:ablation}
+
+The top-right, bottom-left, and bottom-middle panels of Fig.~\ref{fig:eff_ablation} assess sensitivity to query cloud budget $N$, PCA rank $d$, and transformer block sampling. Across perturbation budgets from $N=8$ to $N=128$ (top-right), representative derived checkpoints maintain clean monotonic ordering above independent baselines even at small sample sizes, while increasing $N$ progressively tightens sampling variance and widens the separation margin. Across subspace ranks $d \in [8, 40]$ (bottom-left), both AUC and calibrated margins remain practically flat, justifying compact $d=8$ as an efficient operating choice. By contrast, block sampling placement strongly affects reliability (bottom-middle): sparse full-depth \texttt{Even-4} attains higher recall and wider margins than doubling storage via \texttt{Uniform-8}, whereas restricting probing to middle layers (\texttt{Mid-2}), averaging all layers (\texttt{All-32}), or probing near final vocabulary projections (\texttt{Last-4}) degrades held-out calibration due to redundant local correlation or output-head noise.
+% [ZH] 图 11 上右/下左/下中评估了采样点数、PCA 维数与选层策略的影响：模型排序在较小样本预算即稳定确立并随 N 增大收敛出更宽间隔；PCA 维数在 8–40 间高度不敏感验证了紧凑 d=8；选层上稀疏全深度的 Even-4 显著优于中间抽层、全层与输出末端层，避开了局部冗余与词表投影噪声。
+
+\subsubsection{Layer-Drop Stress Test and Empirical Scope Boundaries}\label{sec:boundaries}
+
+The bottom-right panel of Fig.~\ref{fig:eff_ablation} tests severe structural block deletion on both $7\text{B}$ and compact $0.5\text{B}$ architectures. On $7\text{B}$, removing up to $12$ evenly spaced interior blocks produces only minimal trajectory decay while consistently maintaining clean prompt-level superiority above the unrelated floor; even on a far smaller $0.5\text{B}$ model, lineage remains reliably distinguishable across substantial block pruning up to $12$ deleted layers.
+% [ZH] 图 11 下右表明在结构化删层下，7B 模型即使删去至多 12 个内部层依然稳定高于无关底噪，紧凑的 0.5B 模型同样能承受大比例删层保持可靠可分性。
+
+At the same time, controlled boundary experiments clarify three intrinsic physical limitations of perturbation-geometry provenance that guide future extensions in Section~\ref{sec:conclusion}. First, under \emph{pure output-level black-box distillation} where a student model is initialized independently from scratch without parameter inheritance, internal response Jacobians decouple from the teacher, placing distilled students near unrelated baselines. Second, unlike depth deletion, \emph{aggressive channel-width truncation} (such as \texttt{Sheared-LLaMA} or half-width pruned compact models) disrupts residual coordinate geometry below the unrelated baseline. Although macroscopic \texttt{REEF} retains higher similarity under width pruning because its inter-sentence Gram matrix ignores hidden width, that exact property induces \texttt{REEF}'s severe false positives across same-width independent models; \textbf{DiffIP-LLM} therefore deliberately trades cross-width tolerance for strict false-positive control and white-box evasion resilience. Third, under \emph{tokenizer vocabulary substitution}, prompt probes preserving identical subword segmentation retain full separability, whereas prompts whose token count shifts alter both sequence length $T_p$ and injected embedding coordinates.
+% [ZH] 同时，对照边界实验揭示了三项客观物理局限，为第 VII 节后续工作指明方向：(1) 无参数继承的纯黑盒输出蒸馏会使局部响应流形与教师脱钩；(2) 激进通道剪宽会破坏受限维度几何对齐（REEF 虽因跨样本 Gram 矩阵无关维度而保持分数，但也正因如此触发同宽独立模型误报，本工作是有意以剪宽容忍度换取极低误报与白盒抗性）；(3) 词表替换仅在子词切分不变时保持完全对齐，分词长度 T_p 改变则会偏移输入微扰对齐。

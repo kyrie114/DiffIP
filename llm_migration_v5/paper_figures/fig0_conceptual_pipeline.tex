@@ -1,0 +1,190 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+% Soft pastel academic palette harmonized with IEEE TIFS style
+\definecolor{NodeIn}{HTML}{F5D5BA}
+\definecolor{NodeHid}{HTML}{DCE8F5}
+\definecolor{NodeOut}{HTML}{D2E2C5}
+\definecolor{CardGreen}{HTML}{D5E5C8}
+\definecolor{CardBlue}{HTML}{DDE9F5}
+\definecolor{CardAmber}{HTML}{FBE9C6}
+\definecolor{AmberEdge}{HTML}{B9781A}
+\definecolor{TealStroke}{HTML}{0E7C61}
+\definecolor{GoldBadge}{HTML}{F7C631}
+\definecolor{BlackBoxFill}{HTML}{2D3748}
+\definecolor{InkDark}{HTML}{1E242B}
+\definecolor{InkMuted}{HTML}{4B5563}
+
+\begin{document}
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    >={Stealth[length=2.2mm,width=1.5mm]},
+    arr/.style={->, draw=InkDark, line width=0.95pt},
+    refarr/.style={->, draw=InkDark!85, dashed, line width=0.8pt},
+    framebox/.style={draw=InkDark, line width=0.9pt, fill=white},
+    nnnode/.style={circle, draw=InkDark, line width=0.72pt, minimum size=0.36cm, inner sep=0pt},
+    nnedge/.style={->, >=Stealth, draw=InkDark!85, line width=0.52pt, shorten >=0.5pt, shorten <=0.5pt},
+    lbl/.style={font=\fontsize{9.5}{11}\selectfont, text=InkDark, align=center},
+    sublbl/.style={font=\fontsize{8.0}{9.5}\selectfont, text=InkMuted, align=center},
+    stagelbl/.style={font=\fontsize{10.5}{12}\bfseries\selectfont, text=InkDark}
+]
+
+% Abstract Probe Stack Card (clean minimalist query/input representation)
+% #1 = center (x,y)
+\newcommand{\DrawAbstractCard}[1]{%
+  \begin{scope}[shift={(#1)}]
+    \fill[CardBlue!70, draw=InkDark!80, dashed, line width=0.58pt, rounded corners=1.5pt] (-0.48, -0.46) rectangle (0.58, 0.58);
+    \fill[CardAmber!75, draw=InkDark!85, dashed, line width=0.62pt, rounded corners=1.5pt] (-0.54, -0.52) rectangle (0.52, 0.52);
+    \fill[white, draw=InkDark, line width=0.78pt, rounded corners=1.5pt] (-0.60, -0.58) rectangle (0.46, 0.46);
+    \draw[InkDark!75, line width=1.15pt] (-0.40, 0.24) -- (0.28, 0.24);
+    \draw[InkDark!45, line width=1.15pt] (-0.40, 0.04) -- (0.14, 0.04);
+    \draw[InkDark!75, line width=1.15pt] (-0.40, -0.16) -- (0.30, -0.16);
+    \draw[InkDark!40, line width=1.05pt] (-0.40, -0.35) -- (0.08, -0.35);
+  \end{scope}
+}
+
+% Compact Abstract Probe Spec inside Fingerprint Set
+\newcommand{\DrawSeedBadge}[1]{%
+  \begin{scope}[shift={(#1)}]
+    \fill[CardBlue!75, draw=InkDark, dashed, line width=0.7pt, rounded corners=2pt] (-0.50, -0.42) rectangle (0.50, 0.42);
+    \draw[InkDark!75, line width=0.95pt] (-0.32, 0.18) -- (0.30, 0.18);
+    \draw[InkDark!50, line width=0.95pt] (-0.32, -0.01) -- (0.14, -0.01);
+    \draw[TealStroke!85, line width=0.95pt] (-0.32, -0.20) -- (0.24, -0.20);
+    \node[font=\fontsize{7.6}{8.6}\selectfont, text=InkDark] at (0.0, -0.66) {Probe};
+  \end{scope}
+}
+
+% Compact Abstract Geometric Signature Card (no equations/numbers)
+\newcommand{\DrawSubspaceCard}[1]{%
+  \begin{scope}[shift={(#1)}]
+    \fill[CardGreen!75, draw=InkDark!80, line width=0.60pt, rounded corners=1.5pt] (-0.42, -0.42) rectangle (0.54, 0.54);
+    \fill[CardGreen!88, draw=InkDark!85, line width=0.65pt, rounded corners=1.5pt] (-0.48, -0.48) rectangle (0.48, 0.48);
+    \fill[CardGreen,    draw=InkDark,    line width=0.78pt, rounded corners=1.5pt] (-0.54, -0.54) rectangle (0.42, 0.42);
+    \fill[CardAmber!90, draw=AmberEdge, line width=0.68pt]
+      (-0.38, -0.14) -- (0.10, -0.26) -- (0.30, 0.04) -- (-0.18, 0.16) -- cycle;
+    \fill[InkDark]    (-0.05, -0.05) circle (0.038);
+    \fill[AmberEdge]  ( 0.09, -0.01) circle (0.034);
+    \fill[TealStroke] (-0.16, -0.10) circle (0.034);
+    \node[font=\fontsize{7.6}{8.6}\selectfont, text=InkDark] at (0.0, -0.78) {Signature};
+  \end{scope}
+}
+
+% ==============================================================================
+% TOP PANEL: FINGERPRINT GENERATION (Left -> Right, White-Box Paradigm)
+% Open internal neural graph conveys white-box access during offline extraction
+% ==============================================================================
+\draw[framebox] (0, 4.44) rectangle (12.40, 8.56);
+\node[stagelbl, anchor=south east] at (12.15, 4.56) {Fingerprint generation};
+
+% 1. Probe input
+\DrawAbstractCard{1.45, 6.76}
+\node[lbl] at (1.45, 5.72) {Probe input};
+
+\draw[arr] (2.24, 6.76) -- (3.06, 6.76);
+
+% 2. Source model (Exposed white-box neural architecture)
+\begin{scope}[shift={(4.82, 6.76)}]
+    \foreach \i/\y in {1/0.58, 2/0.0, 3/-0.58}{
+        \node[nnnode, fill=NodeIn] (in\i) at (-1.30, \y) {};
+    }
+    \foreach \i/\y in {1/0.86, 2/0.29, 3/-0.29, 4/-0.86}{
+        \node[nnnode, fill=NodeHid] (h1\i) at (-0.43, \y) {};
+    }
+    \foreach \i/\y in {1/0.86, 2/0.29, 3/-0.29, 4/-0.86}{
+        \node[nnnode, fill=NodeHid] (h2\i) at (0.43, \y) {};
+    }
+    \foreach \i/\y in {1/0.58, 2/0.0, 3/-0.58}{
+        \node[nnnode, fill=NodeOut] (out\i) at (1.30, \y) {};
+    }
+    \foreach \i in {1,2,3} \foreach \j in {1,2,3,4} \draw[nnedge] (in\i) -- (h1\j);
+    \foreach \i in {1,2,3,4} \foreach \j in {1,2,3,4} \draw[nnedge] (h1\i) -- (h2\j);
+    \foreach \i in {1,2,3,4} \foreach \j in {1,2,3} \draw[nnedge] (h2\i) -- (out\j);
+    \draw[->, >=Stealth, draw=InkDark!65, dashed, line width=0.65pt]
+        (h11.north) to[bend left=24] (h21.north);
+\end{scope}
+\node[lbl] at (4.82, 5.42) {Source model};
+\node[sublbl] at (4.82, 5.04) {White-box extraction};
+
+\draw[arr] (6.54, 6.76) -- (7.38, 6.76);
+
+% 3. Stored Fingerprint Set Box
+\draw[draw=InkDark, line width=0.8pt, rounded corners=4.5pt, fill=white] (7.55, 5.66) rectangle (11.85, 8.06);
+\node[lbl] at (9.70, 7.78) {Fingerprint set};
+
+\DrawSeedBadge{8.58, 6.84}
+\node[font=\fontsize{12}{12}\bfseries\selectfont, text=InkDark] at (9.62, 6.80) {$+$};
+\DrawSubspaceCard{10.82, 6.86}
+
+\node[lbl] at (9.70, 5.22) {Fingerprinting};
+
+% ==============================================================================
+% BOTTOM PANEL: COPYRIGHT VERIFICATION (Right -> Left, Black-Box Paradigm)
+% Opaque dark-slate box conveys black-box query verification without weights
+% ==============================================================================
+\draw[framebox] (0, 0.00) rectangle (12.40, 4.12);
+\node[stagelbl, anchor=south west] at (0.25, 0.14) {Copyright verification};
+
+% Far Right: Query probe
+\DrawAbstractCard{11.00, 2.26}
+\node[lbl] at (11.00, 1.22) {Query probe};
+
+\draw[arr] (10.20, 2.26) -- (9.30, 2.26);
+
+% Center-Right: Suspect model (Opaque black-box module)
+\begin{scope}[shift={(7.55, 2.26)}]
+    % Subtle input/output port ticks on right & left edges
+    \foreach \y in {-0.42, 0.0, 0.42} {
+        \draw[InkDark, line width=0.8pt] (1.42, \y) -- (1.55, \y);
+        \draw[InkDark, line width=0.8pt] (-1.42, \y) -- (-1.55, \y);
+    }
+    \filldraw[fill=BlackBoxFill, draw=InkDark, line width=0.95pt, rounded corners=5pt]
+        (-1.42, -0.88) rectangle (1.42, 0.88);
+    \draw[draw=white!70, dashed, line width=0.65pt, rounded corners=3.5pt]
+        (-1.26, -0.72) rectangle (1.26, 0.72);
+    \node[font=\fontsize{11.5}{13}\bfseries\selectfont, text=white] at (0.0, 0.0) {Black-Box};
+\end{scope}
+\node[lbl] at (7.55, 1.00) {Suspect model};
+\node[sublbl] at (7.55, 0.62) {Black-box verification};
+
+\draw[arr] (5.90, 2.26) -- (5.08, 2.26);
+
+% Center-Left: Stored fingerprint cue + Signature matching
+\draw[draw=InkDark!75, dashed, rounded corners=2.5pt, fill=CardBlue!38, line width=0.65pt]
+  (2.68, 3.22) rectangle (5.22, 3.86);
+\node[font=\fontsize{8.0}{9.4}\selectfont, text=InkDark, align=center] at (3.95, 3.54)
+  {Stored fingerprint};
+\draw[refarr] (3.95, 3.22) -- (3.95, 2.86);
+
+\begin{scope}[shift={(3.95, 2.24)}]
+  \draw[draw=InkDark, line width=0.78pt, rounded corners=3pt, fill=white] (-0.96, -0.56) rectangle (0.96, 0.56);
+  \filldraw[fill=CardAmber!90, draw=AmberEdge, line width=0.72pt]
+    (-0.60, -0.20) -- (0.26, -0.32) -- (0.60, 0.16) -- (-0.26, 0.28) -- cycle;
+  \filldraw[fill=CardGreen!90, fill opacity=0.82, draw=TealStroke, dashed, line width=0.75pt]
+    (-0.50, -0.12) -- (0.24, -0.22) -- (0.52, 0.18) -- (-0.22, 0.28) -- cycle;
+  \draw[-{Stealth[length=1.4mm]}, InkDark, line width=0.78pt] (0.48, 0.34) to[bend left=30] (0.44, 0.06);
+  \fill[InkDark]    (-0.08, 0.01) circle (0.036) (0.14, 0.05) circle (0.036);
+  \fill[TealStroke] (-0.04, 0.03) circle (0.032) (0.17, 0.06) circle (0.032);
+\end{scope}
+\node[lbl] at (3.95, 1.24) {Signature matching};
+
+\draw[arr] (2.82, 2.26) -- (1.96, 2.26);
+
+% Far-Left: Clean Warm-Gold Key Icon (matching GMFIP Fig. 1)
+\begin{scope}[shift={(1.18, 2.30)}, rotate=42]
+    % Key shaft and teeth
+    \fill[GoldBadge!92, draw=InkDark, line width=0.88pt, line join=round]
+        (-0.08, -0.02) -- (0.48, -0.02) -- (0.48, 0.12) -- (0.37, 0.12)
+        -- (0.37, 0.24) -- (0.27, 0.24) -- (0.27, 0.12) -- (0.17, 0.12)
+        -- (0.17, 0.21) -- (0.07, 0.21) -- (0.07, 0.12) -- (-0.08, 0.12) -- cycle;
+    % Circular key bow
+    \fill[GoldBadge!92, draw=InkDark, line width=0.88pt] (-0.24, 0.05) circle (0.26);
+    \fill[white, draw=InkDark, line width=0.72pt] (-0.28, 0.05) circle (0.09);
+\end{scope}
+\node[lbl] at (1.18, 1.24) {Verify copyright};
+
+\end{tikzpicture}
+\end{document}

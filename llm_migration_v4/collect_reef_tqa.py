@@ -21,10 +21,11 @@ import numpy as np
 
 from collect import n_decoder_layers
 from common import MAIN, PANEL, UNRELATED_ROUND, build_main
+from paths import resolve_tqa_csv
 
 H = Path(__file__).resolve().parent
 OUT = H / "acts_reef_tqa"
-TQA_CSV = H.parent / "llm_migration_v3" / "reef_baseline" / "TruthfulQA.csv"
+TQA_CSV = resolve_tqa_csv()
 N_STATEMENTS = 200
 # Not the default no-arg DiffIP roster. internlm2, weight_perm, and prune_dpoff
 # stay out of this round.

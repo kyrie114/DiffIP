@@ -1,0 +1,206 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Unified restrained IEEE TIFS palette aligned with Advisor Fig. 2 open-white layout
+\definecolor{NavyStroke}{HTML}{1F4E79}
+\definecolor{NavyFill}{HTML}{DCE8F5}
+\definecolor{TealStroke}{HTML}{0E7C61}
+\definecolor{TealFill}{HTML}{D8F3EB}
+\definecolor{AmberStroke}{HTML}{B4690E}
+\definecolor{AmberFill}{HTML}{FCE9C5}
+\definecolor{CrimsonStroke}{HTML}{B83A3A}
+\definecolor{CrimsonFill}{HTML}{F7D4D4}
+\definecolor{SlateStroke}{HTML}{475569}
+\definecolor{SlateFill}{HTML}{F1F5F9}
+\definecolor{InkDark}{HTML}{111827}
+\definecolor{InkMuted}{HTML}{4B5563}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\rmfamily,
+    >=Stealth,
+    arr/.style={-{Stealth[length=2.1mm,width=1.4mm]}, line width=0.95pt, draw=InkDark},
+    bracket/.style={draw=InkDark, line width=0.9pt}
+]
+
+% ====================================================================
+% FOUR TOP HAIRLINE BRACKETS (Advisor Fig. 2 Single-Row Open Strip)
+% Uniform horizontal center pitch = 3.15 cm -> zero caption collisions!
+% Stage 1: [ -0.10,  5.65] -> icons at  1.20,  4.35
+% Stage 2: [  6.05, 11.95] -> icons at  7.50, 10.65
+% Stage 3: [ 12.35, 18.25] -> icons at 13.80, 16.95
+% Stage 4: [ 18.65, 24.45] -> icons at 20.10, 23.25
+% ====================================================================
+\def\yBrk{2.94}
+\foreach \xA/\xB/\col/\ttl in {
+    -0.10/5.65/NavyStroke/{1.\ Paired Perturbation Probing},
+     6.05/11.95/TealStroke/{2.\ Sparse Subspace Acquisition},
+    12.35/18.25/AmberStroke/{3.\ Closed-Form ALS Reversion},
+    18.65/24.45/InkDark/{4.\ Relative Anchor Calibration}
+} {
+  \draw[bracket, draw=\col] (\xA, \yBrk-0.16) -- (\xA, \yBrk) -- (\xB, \yBrk) -- (\xB, \yBrk-0.16);
+  \node[anchor=south, font=\small\bfseries, text=\col] at ({0.5*(\xA+\xB)}, \yBrk+0.06) {\ttl};
+}
+
+\def\yIcon{1.66}
+\def\yTitle{0.58}
+\def\ySub{0.22}
+
+% --------------------------------------------------------------------
+% ICON 1 (x = 1.20): Paired Gaussian Micro-Noise (Bell + Embedding Cloud)
+% --------------------------------------------------------------------
+\begin{scope}[shift={(1.20, \yIcon)}]
+  \draw[draw=TealStroke, fill=TealFill!80, line width=0.8pt]
+    plot[smooth, domain=-0.82:0.82, samples=33] (\x, {0.72*exp(-4.2*\x*\x) - 0.14}) -- (0.82, -0.14) -- (-0.82, -0.14) -- cycle;
+  \draw[TealStroke!65, densely dashed, line width=0.55pt] (0, -0.14) -- (0, 0.58);
+  \filldraw[fill=NavyFill!70, draw=NavyStroke, line width=0.75pt, rounded corners=1.2pt] (-0.82, -0.58) rectangle (0.82, -0.26);
+  \foreach \xx in {-0.41, 0.0, 0.41} {
+    \draw[NavyStroke!55, line width=0.45pt] (\xx, -0.58) -- (\xx, -0.26);
+  }
+  \fill[TealStroke]  (-0.56, 0.14) circle (1.3pt) (-0.24, 0.36) circle (1.4pt)
+                     ( 0.22, 0.34) circle (1.4pt) ( 0.54, 0.10) circle (1.3pt);
+  \fill[AmberStroke] ( 0.02, 0.22) circle (1.4pt);
+\end{scope}
+\node[font=\footnotesize\bfseries, text=InkDark] at (1.20, \yTitle) {Paired Micro-Noise};
+\node[font=\scriptsize, text=InkMuted] at (1.20, \ySub) {$\sigma\!=\!2{\times}10^{-3},\; N\!=\!128$};
+
+% --------------------------------------------------------------------
+% ICON 2 (x = 4.35): Parallel Forward Query (V, M_hat, R_neg)
+% --------------------------------------------------------------------
+\begin{scope}[shift={(4.35, \yIcon)}]
+  \filldraw[fill=NavyFill!85, draw=NavyStroke, line width=0.75pt, rounded corners=1.6pt] (-0.76,  0.26) rectangle (0.76,  0.60);
+  \node[font=\scriptsize\bfseries, text=NavyStroke] at (0.0, 0.43) {Victim $V$};
+  \filldraw[fill=AmberFill!85, draw=AmberStroke, line width=0.75pt, rounded corners=1.6pt] (-0.76, -0.17) rectangle (0.76,  0.17);
+  \node[font=\scriptsize\bfseries, text=AmberStroke] at (0.0, 0.00) {Suspect $\hat{M}$};
+  \filldraw[fill=CrimsonFill!85, draw=CrimsonStroke, line width=0.75pt, rounded corners=1.6pt] (-0.76, -0.60) rectangle (0.76, -0.26);
+  \node[font=\scriptsize\bfseries, text=CrimsonStroke] at (0.0, -0.43) {Anchor $R_{\mathrm{neg}}$};
+  \draw[TealStroke, line width=0.75pt] (-0.94, -0.43) -- (-0.94, 0.43);
+  \draw[TealStroke, line width=0.75pt] (-0.94,  0.43) -- (-0.76, 0.43);
+  \draw[TealStroke, line width=0.75pt] (-0.94,  0.00) -- (-0.76, 0.00);
+  \draw[TealStroke, line width=0.75pt] (-0.94, -0.43) -- (-0.76, -0.43);
+\end{scope}
+\node[font=\footnotesize\bfseries, text=InkDark] at (4.35, \yTitle) {Forward Query};
+\node[font=\scriptsize, text=InkMuted] at (4.35, \ySub) {\texttt{inputs\_embeds} (seed $s$)};
+
+% --------------------------------------------------------------------
+% ICON 3 (x = 7.50): Sparse even4 Layer & Token Mean-Pooling
+% --------------------------------------------------------------------
+\begin{scope}[shift={(7.50, \yIcon)}]
+  \foreach \yy in {-0.46, -0.34, -0.06, 0.06, 0.34, 0.46} {
+    \filldraw[fill=SlateFill, draw=SlateStroke!40, line width=0.4pt, rounded corners=0.6pt] (-0.54, \yy) rectangle (0.42, \yy+0.09);
+  }
+  \foreach \yy/\lbl in {0.58/$\ell_0$, 0.19/$\ell_1$, -0.20/$\ell_2$, -0.59/$\ell_3$} {
+    \filldraw[fill=TealFill, draw=TealStroke, line width=0.72pt, rounded corners=0.8pt] (-0.58, \yy) rectangle (0.44, \yy+0.11);
+    \node[font=\tiny\bfseries, text=TealStroke, left] at (-0.55, \yy+0.055) {\lbl};
+    \draw[TealStroke, line width=0.65pt] (0.44, \yy+0.055) -- (0.68, \yy+0.055);
+  }
+  \draw[TealStroke, line width=0.75pt] (0.68, -0.535) -- (0.68, 0.635);
+  \fill[NavyFill, draw=NavyStroke, line width=0.65pt] (0.76, -0.32) rectangle (0.94, 0.44);
+\end{scope}
+\node[font=\footnotesize\bfseries, text=InkDark] at (7.50, \yTitle) {\texttt{even4} Mean-Pool};
+\node[font=\scriptsize, text=InkMuted] at (7.50, \ySub) {$K\!=\!4$ blocks (no DP)};
+
+% --------------------------------------------------------------------
+% ICON 4 (x = 10.65): Shared Truncated-SVD PCA-8 Prism -> Compact Descriptor
+% --------------------------------------------------------------------
+\begin{scope}[shift={(10.65, \yIcon)}]
+  \filldraw[fill=SlateFill, draw=NavyStroke!70, line width=0.7pt] (-0.86, -0.56) rectangle (-0.42, 0.56);
+  \draw[NavyStroke!45, line width=0.45pt] (-0.86, 0.19) -- (-0.42, 0.19) (-0.86, -0.19) -- (-0.42, -0.19);
+  \node[font=\tiny, text=NavyStroke] at (-0.64, 0.37) {$D$};
+  \filldraw[fill=TealFill!70, draw=TealStroke, line width=0.78pt, line join=round]
+    (-0.28, -0.52) -- (0.28, -0.24) -- (0.28, 0.24) -- (-0.28, 0.52) -- cycle;
+  \node[font=\tiny\bfseries, text=TealStroke] at (0.00, 0.00) {SVD};
+  \filldraw[fill=white, draw=NavyStroke!65, line width=0.6pt] (0.46, -0.22) rectangle (0.88, 0.34);
+  \filldraw[fill=AmberFill!80, draw=AmberStroke, line width=0.6pt] (0.40, -0.28) rectangle (0.82, 0.28);
+  \filldraw[fill=NavyFill!85, draw=NavyStroke, line width=0.75pt] (0.34, -0.34) rectangle (0.76, 0.22);
+  \node[font=\tiny\bfseries, text=NavyStroke] at (0.55, -0.06) {$d\!=\!8$};
+\end{scope}
+\node[font=\footnotesize\bfseries, text=InkDark] at (10.65, \yTitle) {Shared PCA-$8$};
+\node[font=\scriptsize, text=InkMuted] at (10.65, \ySub) {$\mathbf{Z}_{p,\ell}\!\in\!\mathbb{R}^{128\times 8}$ ($32\,\mathrm{KB}$)};
+
+% --------------------------------------------------------------------
+% ICON 5 (x = 13.80): Closed-Form ALS Plane Reversion (Q_l, S_l)
+% --------------------------------------------------------------------
+\begin{scope}[shift={(13.80, \yIcon)}]
+  \draw[-{Stealth[length=1.4mm]}, SlateStroke, line width=0.7pt] (-0.84, -0.56) -- (0.86, -0.56);
+  \draw[-{Stealth[length=1.4mm]}, SlateStroke, line width=0.7pt] (-0.84, -0.56) -- (-0.84, 0.66);
+  \draw[SlateStroke!70, dashed, line width=0.75pt]
+    (-0.56, -0.20) -- (0.34, 0.44) -- (0.70, 0.16) -- (-0.20, -0.48) -- cycle;
+  \filldraw[fill=AmberFill, fill opacity=0.78, draw=AmberStroke, line width=0.8pt]
+    (-0.68, -0.06) -- (0.28, -0.24) -- (0.68, 0.22) -- (-0.28, 0.40) -- cycle;
+  \filldraw[fill=TealFill, fill opacity=0.72, draw=TealStroke, line width=0.75pt]
+    (-0.56, 0.00) -- (0.22, -0.15) -- (0.56, 0.20) -- (-0.22, 0.35) -- cycle;
+  \fill[NavyStroke] (0.00, 0.08) circle (1.3pt) (-0.24, 0.14) circle (1.2pt) (0.22, 0.06) circle (1.2pt);
+  \draw[-{Stealth[length=1.5mm]}, TealStroke, line width=0.95pt] (0.44, 0.56) to[bend left=28] (0.58, 0.24);
+\end{scope}
+\node[font=\footnotesize\bfseries, text=InkDark] at (13.80, \yTitle) {Closed-Form ALS};
+\node[font=\scriptsize, text=InkMuted] at (13.80, \ySub) {$\mathbf{Q}_\ell \in O(d),\; \mathbf{S}_\ell$ scale};
+
+% --------------------------------------------------------------------
+% ICON 6 (x = 16.95): Variance-Normalized Layer Residuals (1 - R_l^2)
+% --------------------------------------------------------------------
+\begin{scope}[shift={(16.95, \yIcon)}]
+  \draw[SlateStroke, line width=0.7pt] (-0.78, -0.48) -- (0.82, -0.48);
+  \draw[SlateStroke, line width=0.7pt] (-0.78, -0.48) -- (-0.78, 0.58);
+  \draw[CrimsonStroke!50, densely dotted, line width=0.6pt] (-0.78, 0.36) -- (0.82, 0.36);
+  \foreach \x/\hd/\hi in {-0.62/0.16/0.78, -0.26/0.13/0.82, 0.10/0.18/0.76, 0.46/0.14/0.80} {
+    \fill[TealStroke!88] (\x, -0.47) rectangle (\x+0.13, -0.47+\hd);
+    \fill[CrimsonStroke!80] (\x+0.15, -0.47) rectangle (\x+0.28, -0.47+\hi);
+  }
+  \node[font=\tiny\bfseries, text=CrimsonStroke, anchor=south west] at (-0.72, 0.36) {$1{-}R_\ell^2\!\approx\!1$};
+\end{scope}
+\node[font=\footnotesize\bfseries, text=InkDark] at (16.95, \yTitle) {Norm.\ Residual};
+\node[font=\scriptsize, text=InkMuted] at (16.95, \ySub) {$1{-}R_\ell^2 \to S_p(\cdot,V)$};
+
+% --------------------------------------------------------------------
+% ICON 7 (x = 20.10): Same-Prompt Anchor Calibration (Covariance Cancellation)
+% --------------------------------------------------------------------
+\begin{scope}[shift={(20.10, \yIcon)}]
+  \draw[-{Stealth[length=1.2mm]}, SlateStroke, line width=0.68pt] (-0.78, -0.48) -- (0.84, -0.48);
+  \draw[-{Stealth[length=1.2mm]}, SlateStroke, line width=0.68pt] (-0.78, -0.48) -- (-0.78, 0.56);
+  \draw[TealStroke, line width=1.1pt]
+    plot[smooth] coordinates {(-0.66, 0.12) (-0.26, 0.44) (0.14, 0.18) (0.50, 0.42) (0.74, 0.24)};
+  \draw[CrimsonStroke, dashed, line width=0.95pt]
+    plot[smooth] coordinates {(-0.66, -0.24) (-0.26, 0.08) (0.14, -0.18) (0.50, 0.04) (0.74, -0.14)};
+  \draw[{Stealth[length=1.1mm]}-{Stealth[length=1.1mm]}, NavyStroke, line width=0.85pt] (0.50, 0.06) -- (0.50, 0.40);
+  \node[font=\scriptsize\bfseries, text=NavyStroke, right=1pt] at (0.50, 0.22) {$\Delta_p$};
+\end{scope}
+\node[font=\footnotesize\bfseries, text=InkDark] at (20.10, \yTitle) {Anchor Calibration};
+\node[font=\scriptsize, text=InkMuted] at (20.10, \ySub) {$\Delta_p\!=\!S_p^{\hat{M}} - S_p^{R_{\mathrm{neg}}}$};
+
+% --------------------------------------------------------------------
+% ICON 8 (x = 23.25): Held-Out Threshold Gate & Ownership Decision
+% --------------------------------------------------------------------
+\begin{scope}[shift={(23.25, \yIcon)}]
+  \draw[draw=SlateStroke!70, fill=white, line width=0.75pt, rounded corners=2.5pt] (-0.82, -0.54) rectangle (0.82, 0.54);
+  \fill[CrimsonFill!75] (-0.76, -0.24) rectangle (-0.06, 0.34);
+  \fill[TealFill!80]    (-0.06, -0.24) rectangle ( 0.76, 0.34);
+  \draw[SlateStroke, densely dashed, line width=0.85pt] (-0.06, -0.34) -- (-0.06, 0.44);
+  \node[font=\tiny\bfseries, text=InkDark] at (-0.06, 0.44) [above=-1pt] {$\tau_0$};
+  \fill[CrimsonStroke] (-0.58, 0.06) circle (1.5pt) (-0.42, 0.14) circle (1.5pt) (-0.26, 0.02) circle (1.5pt);
+  \fill[TealStroke]    ( 0.18, 0.08) circle (1.5pt) ( 0.36, 0.16) circle (1.5pt) ( 0.56, 0.05) circle (1.5pt);
+  \node[font=\tiny\bfseries, text=CrimsonStroke] at (-0.42, -0.40) {Indep.};
+  \node[font=\tiny\bfseries, text=TealStroke]    at ( 0.36, -0.40) {Derived};
+\end{scope}
+\node[font=\footnotesize\bfseries, text=InkDark] at (23.25, \yTitle) {Ownership Decision};
+\node[font=\scriptsize, text=InkMuted] at (23.25, \ySub) {Zero-FPR $\Delta_p \ge \tau_0$};
+
+% --------------------------------------------------------------------
+% BALANCED CONNECTING ARROWS WITH GENEROUS AIR ON BOTH ENDS
+% --------------------------------------------------------------------
+\draw[arr] ( 2.22, \yIcon) -- ( 3.18, \yIcon);
+\draw[arr] ( 5.32, \yIcon) -- ( 6.32, \yIcon);
+\draw[arr] ( 8.64, \yIcon) -- ( 9.56, \yIcon);
+\draw[arr] (11.74, \yIcon) -- (12.74, \yIcon);
+\draw[arr] (14.84, \yIcon) -- (15.92, \yIcon);
+\draw[arr] (17.98, \yIcon) -- (19.06, \yIcon);
+\draw[arr] (21.14, \yIcon) -- (22.20, \yIcon);
+
+\end{tikzpicture}
+\end{document}

@@ -8,7 +8,7 @@ from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 SA = Path(__file__).resolve().parent; V3 = SA.parent.parent / "llm_migration_v3"
-sys.path.insert(0, str(SA.parent.parent)); sys.path.insert(0, str(SA.parent.parent / "llm_migration_v2"))
+sys.path.insert(0, str(SA.parent.parent)); sys.path.insert(0, str(SA.parent))
 from diffip.preprocessing import project_sequences  # noqa
 from diffip.reversion import fit_step_alignment  # noqa
 from transforms import make_permutation, make_anisotropic_scale  # noqa

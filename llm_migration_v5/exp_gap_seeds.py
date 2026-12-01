@@ -32,7 +32,7 @@ VICTIM = None
 
 
 def _derive(base, name):
-    from llm_migration_v2.transforms import make_anisotropic_scale, make_permutation
+    from llm_migration_v4.transforms import make_anisotropic_scale, make_permutation
     if name == "rep_perm":
         perm = make_permutation(base.shape[-1], seed=1).argmax(0).numpy()
         return base[..., perm]

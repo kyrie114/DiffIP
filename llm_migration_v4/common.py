@@ -22,9 +22,12 @@ from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
 H = Path(__file__).resolve().parent
 ROOT = H.parent
-MODELS = Path("/data/luo_lixuan/llms")
-sys.path.insert(0, str(ROOT / "llm_migration_v2"))
+if str(H) not in sys.path:
+    sys.path.insert(0, str(H))
+from paths import resolve_models_dir  # noqa: E402
 from transforms import apply_linear_residual_transform, make_permutation, make_anisotropic_scale, prune_layers  # noqa: E402
+
+MODELS = resolve_models_dir()
 
 # Local model copies ship without chat_template in tokenizer_config.json;
 # use the official Llama-3.2 template string so generation/training work.

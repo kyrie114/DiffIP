@@ -23,7 +23,9 @@ import common as c3  # noqa: E402  (v3 common: PROMPTS, SEED_SETS, perturb_batch
 from transformers import AutoTokenizer  # noqa: E402
 
 CKPT = SA / "ckpt"; CKPT.mkdir(exist_ok=True)
-TQA_CSV = V3 / "reef_baseline" / "TruthfulQA.csv"
+sys.path.insert(0, str(SA.parent))
+from paths import resolve_tqa_csv  # noqa: E402
+TQA_CSV = resolve_tqa_csv()
 SMOL = "HuggingFaceTB/SmolLM2-135M"
 
 

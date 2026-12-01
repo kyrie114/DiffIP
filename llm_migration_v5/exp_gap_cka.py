@@ -73,7 +73,7 @@ def load_even4(name):
 
 
 def derive(base):
-    from llm_migration_v2.transforms import make_anisotropic_scale, make_permutation
+    from llm_migration_v4.transforms import make_anisotropic_scale, make_permutation
     perm = make_permutation(base.shape[-1], seed=1).argmax(0).numpy()
     scale = np.diag(make_anisotropic_scale(base.shape[-1], seed=0).numpy()).astype(np.float32)
     return {"rep_perm": base[..., perm], "scale": base * scale}

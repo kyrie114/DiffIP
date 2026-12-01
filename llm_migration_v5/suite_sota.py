@@ -73,7 +73,7 @@ try:
         MODELS, N_LAYERS, N_MAX, PROMPTS, SCALE, SEED_SETS,
         even_layers, load, perturb_batch, pooled_layers, prune_spec,
     )
-    from llm_migration_v2.transforms import (  # noqa: E402
+    from llm_migration_v4.transforms import (  # noqa: E402
         make_anisotropic_scale, make_permutation, prune_layers,
     )
 except ImportError:
@@ -87,7 +87,8 @@ except ImportError:
             pass
 
     torch = _DummyTorch()
-    MODELS = os.environ.get("V4_MODELS", "/data/luo_lixuan/llms")
+    from paths import resolve_models_dir as _resolve_models_dir  # noqa: E402
+    MODELS = str(_resolve_models_dir())
     N_LAYERS = 4
     N_MAX = 128
     SCALE = 0.01
@@ -96,6 +97,12 @@ except ImportError:
 
     def even_layers(total: int, k: int = N_LAYERS) -> list[int]:
         return [round(i * (total - 1) / (k - 1)) for i in range(k)]
+
+try:
+    from paths import extra_feat_dirs as _extra_feat_dirs, resolve_tqa_csv as _resolve_tqa_csv  # noqa: E402
+except ImportError:
+    _extra_feat_dirs = lambda _k: []
+    _resolve_tqa_csv = lambda: V4_DIR / "datasets" / "TruthfulQA.csv"
 
 try:
     from diffip.preprocessing import project_sequences  # noqa: E402
@@ -116,7 +123,7 @@ V4_REEF_DIR = V4_DIR / "reef_acts"
 for _d in (FEATS_4, REEF_DIR, SOTA_DIR, FIGS_DIR):
     _d.mkdir(exist_ok=True)
 
-TQA_CSV = H.parent / "llm_migration_v3" / "reef_baseline" / "TruthfulQA.csv"
+TQA_CSV = _resolve_tqa_csv()
 
 # ==============================================================================
 # 1. 4 基座 × 4 衍生类型模型注册表（100% 对应 /data/luo_lixuan/llms 本地已有目录）
@@ -440,12 +447,13 @@ def load_suite_model(key: str):
 
 def locate_ours_feat(key: str) -> Path | None:
     """Return path to 4-layer feature file if already collected (v5 or read-only v4), else None."""
-    own = FEATS_4 / f"sota_{key}.npz"
-    if own.exists():
-        return own
+    for d in (*_extra_feat_dirs("v5"), FEATS_4):
+        own = d / f"sota_{key}.npz"
+        if own.exists():
+            return own
     legacy = SUITE_MODELS[key].get("legacy_feat")
     if legacy:
-        for d in (FEATS_4, FEATS_ALL, V4_FEATS_4, V4_FEATS_ALL):
+        for d in (*_extra_feat_dirs("v5"), *_extra_feat_dirs("v4"), FEATS_4, FEATS_ALL, V4_FEATS_4, V4_FEATS_ALL):
             p = d / legacy
             if p.exists():
                 return p

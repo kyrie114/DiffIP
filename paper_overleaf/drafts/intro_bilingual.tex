@@ -1,0 +1,89 @@
+% =====================================================================
+% 引言部分（模仿 REEF 引言结构：先给出核心视角 + Fig. 1 可视化实证分析，再引出方法与贡献）
+% 对应新增图片：figures/fig1_intro_motivation.pdf
+% 对应新增文献（加到 references.bib）：Huh2024Platonic, Zou2023RepE
+% 审阅后若要合入 main.tex，告诉我“合并”即可，我会自动更新图号引用并编译验证。
+% =====================================================================
+
+\section{Introduction}
+\IEEEPARstart{L}{arge} language models (LLMs) such as Llama-2~\cite{Touvron2023Llama2}, Llama-3~\cite{Dubey2024Llama3}, and Qwen2.5/Qwen3~\cite{Qwen2024Qwen25,Qwen2025Qwen3} have catalyzed transformative progress across natural language understanding, mathematical reasoning, and code generation. Developing a frontier foundation model requires massive curated pre-training corpora, specialized distributed compute clusters, and months of reinforcement learning alignment, turning trained model checkpoints into high-value digital intellectual property (IP). Because open-weight licenses and commercial API deployments frequently prohibit unauthorized derivative redistribution or unlicensed commercial exploitation, adversaries face strong incentives to misappropriate foundation models and conceal their lineage through supervised fine-tuning (SFT)~\cite{Zheng2023Vicuna}, domain-specific continual pre-training (CPT)~\cite{Cui2023ChineseLlama,Roziere2023CodeLlama,Luo2023WizardMath,Azerbayev2024Llemma}, post-training quantization, unstructured or structured pruning~\cite{Frantar2023SparseGPT,Sun2024Wanda,Das2024GBLM,Xia2024Sheared}, and intentional parameter obfuscation.
+% [ZH] 诸如 Llama-2、Llama-3 和 Qwen2.5/Qwen3 等基础大语言模型（LLM）在自然语言理解、数学推理和代码生成等领域带来了跨越式进展。
+% [ZH] 研发前沿基座模型需要海量精选预训练语料、大规模分布式算力集群以及数月的强化学习对齐，使训练好的模型权重成为高价值的数字知识产权（IP）。
+% [ZH] 由于开源许可协议和商业部署条款通常禁止未经授权的衍生再分发或无授权商业利用，攻击者有强烈动机盗用基座模型，并通过监督微调（SFT）、
+% [ZH] 领域持续预训练（CPT）、后训练量化、非结构化/结构化剪枝以及故意参数混淆来掩盖模型血缘。
+
+Early neural IP defenses primarily explored \emph{model watermarking}, embedding secret signatures into parameters via training regularization~\cite{Uchida2017Embedding} or backdoor-style input--output triggers~\cite{Adi2018Turning,Xu2024IF,Gubri2024TRAP}. Although effective under cooperative training regimes, active watermarking alters training objectives or optimization trajectories, risking benign utility degradation, vulnerability to targeted erasure attacks~\cite{Zhang2025MEraser}, and complete inapplicability to legacy open-weight LLMs released without watermarks. Consequently, \emph{post-hoc model fingerprinting} has emerged as a non-invasive alternative that extracts intrinsic lineage signatures from a trained model without modifying its weights or compromising utility~\cite{Cao2021IPGuard,Lukas2021Conferrable,Yan2025TIFS}. However, existing post-hoc LLM fingerprints face two critical bottlenecks: static weight-space invariants such as \texttt{HuRef}~\cite{Zeng2024HuRef} and \texttt{AWM}~\cite{Zeng2026AWM} break immediately when an adaptive adversary applies anisotropic channel scaling or orthogonal rotations compensated via adjacent RMSNorm scaling vectors ($\gamma'$), and degrade sharply under heavy domain CPT; meanwhile, single-pass representation methods such as \texttt{REEF}~\cite{Zhang2025REEF} suffer severe false positives because independently trained LLMs learn strongly correlated linguistic manifolds on clean text.
+% [ZH] 早期的神经网络 IP 防御主要探索“模型水印”，通过训练正则化或后门式输入—输出触发器将秘密签名嵌入参数。
+% [ZH] 尽管在可控训练流程下有效，主动水印会改动训练目标或优化轨迹，存在损害正常生成质量、遭受针对性擦除攻击（如 MEraser）的风险，
+% [ZH] 且完全无法保护已经发布、未加水印的既有开源模型。因此，“事后模型指纹（post-hoc fingerprinting）”作为一种无侵入替代方案受到关注，
+% [ZH] 它在不修改模型权重、不损失性能的前提下提取内在血缘签名。然而现有方案面临两大瓶颈：以 HuRef 和 AWM 为代表的静态权重不变量
+% [ZH] 一旦遇到各向异性通道缩放或由 RMSNorm（γ'）补偿的正交旋转伪装即告失效，且在大规模领域 CPT 下显著退化；而以 REEF 为代表的单次前向表征方法，
+% [ZH] 由于独立预训练的大模型在干净文本上会学到高度相关的语义流形，容易在无关模型之间产生严重的假阳性误报。
+
+% ---- 核心转折段（对照 REEF 引言截图写法：先点明视角，再引文献 + Fig. 1(a)(b) 实证可视化分析）----
+In this paper, we propose to solve this problem from the perspective of the \emph{paired local perturbation geometry} of LLMs, beginning with the following empirical analysis. It is generally acknowledged that independently pre-trained neural networks trained on overlapping web corpora converge toward highly correlated macroscopic feature geometries on clean inputs~\cite{Kornblith2019CKA,Zou2023RepE,Huh2024Platonic}, making clean-text activations largely reflect shared language semantics rather than unique parameter lineage. By contrast, when a prompt's continuous token embeddings are slightly displaced along matched isotropic directions, the resulting hidden-state displacements trace the local input--hidden Jacobian inherited from pre-training initialization and preserved across post-training derivations~\cite{Yan2025TIFS,Li2025DiffIP}. Fig.~\ref{fig:intro_motivation}(a) illustrates this phenomenon on \texttt{Llama-2-7B}: under clean representation similarity (\texttt{REEF}), \texttt{Llama-2-7B} is separated from \texttt{Baichuan-7B} ($0.069$), yet its derived checkpoints (\texttt{Llama-2-chat} $0.968$, \texttt{Chinese-LLaMA-2} $0.966$, \texttt{CodeLlama} $0.957$) remain indistinguishable from independently pre-trained models such as \texttt{Llama-1-7B} ($0.970$, exceeding \texttt{Llama-2-chat}!), \texttt{OpenLLaMA-7B} ($0.950$), \texttt{Llama-3-8B} ($0.947$), \texttt{MPT-7B} ($0.940$), and \texttt{Qwen2.5-7B} ($0.923$). In contrast, paired perturbation geometry cleanly separates every derived model (\texttt{SparseGPT} $0.559$, \texttt{Llama-2-chat} $0.363$, \texttt{Chinese-LLaMA-2} $0.311$, \texttt{CodeLlama} $0.268$) while locking all six independent LLMs into a tight floor ($0.2525\text{--}0.2537$). Furthermore, Fig.~\ref{fig:intro_motivation}(b) shows that under function-preserving white-box evasions (\texttt{Aniso-Scale} and \texttt{Rot+RMSNorm $\gamma'$}), static weight fingerprints collapse (\texttt{HuRef} $0.32/0.52$, \texttt{AWM} $0.22/0.04$) and \texttt{REEF} falls below its own independent \texttt{Llama-1-7B} baseline ($0.970$), whereas our perturbation-manifold alignment retains $\mathbf{97.7\%}$ normalized ($\mathbf{99.8\%}$ raw) similarity cleanly above the $0.379$ independent floor.
+% [ZH] 本文提出从 LLM 的“配对局部扰动几何”视角来解决这一问题，并从如下实证可视化分析切入。
+% [ZH] 学界普遍认识到，在重叠语料上独立预训练的模型会在干净输入上收敛出高度相关的宏观特征几何（Kornblith 2019; Zou 2023; Huh 2024），
+% [ZH] 导致干净文本上的激活主要反映共有的语言语义，而非独特的参数血缘；相反，若对 prompt 的连续 token 嵌入沿配对的各向同性方向施加微扰，
+% [ZH] 隐状态位移所刻画的是继承自预训练初始化、并在衍生过程中得以保留的局部输入—隐状态 Jacobian（Yan 2025; Li 2025）。
+% [ZH] 图 1(a) 直观展示了 Llama-2-7B 上的对比：在干净表征相似度（REEF）下，Llama-2-7B 虽然能与 Baichuan-7B（0.069）拉开，
+% [ZH] 但其衍生模型（Llama-2-chat 0.968、Chinese-LLaMA-2 0.966、CodeLlama 0.957）却与独立预训练模型完全混在一起——
+% [ZH] 无关的 Llama-1-7B（0.970）甚至反超了衍生模型 Llama-2-chat（0.968），OpenLLaMA/Llama-3/MPT/Qwen2.5 也全在 0.923–0.950 之间；
+% [ZH] 而配对扰动几何把所有 6 个独立大模型严密锁定在 [0.2525, 0.2537] 的底线上，同时稳定拉开所有衍生模型。
+% [ZH] 进一步地，图 1(b) 表明在保持输出不变的白盒规避攻击（各向异性缩放与 Rot+RMSNorm γ'）下，静态权重指纹（HuRef、AWM）迅速崩溃，
+% [ZH] REEF 也跌破自身的独立基线（0.970），而我们的方法仍保持 97.7% 归一化相似度（99.8% 原始相似度），显著高于 0.379 的独立底线。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig1_intro_motivation.pdf}
+\caption{Empirical motivation for \textbf{DiffIP-LLM} on \texttt{Llama-2-7B}: (a) Clean representation similarity (\texttt{REEF}) separates \texttt{Baichuan-7B} ($0.069$) yet suffers severe macroscopic convergence across other independent LLMs (with unrelated \texttt{Llama-1-7B} at $0.970$ exceeding derived \texttt{Llama-2-chat} at $0.968$), whereas paired local perturbation geometry locks all six independent architectures into a uniform $[0.2525, 0.2537]$ floor below every derived variant; (b) Under function-preserving white-box reparameterizations (\texttt{Aniso-Scale} and \texttt{Rot+RMSNorm $\gamma'$}), static weight fingerprints (\texttt{HuRef}, \texttt{AWM}) collapse and \texttt{REEF} drops below its own independent negative baseline ($0.970$), while \textbf{DiffIP-LLM} preserves $97.7\%$ normalized ($99.8\%$ raw) similarity cleanly above the $0.379$ unrelated floor.}
+\label{fig:intro_motivation}
+\end{figure*}
+
+Turning this geometric property into a reliable ownership detector across prompts and diverse LLM architectures requires resolving two additional calibration challenges uncovered in our study. First, directly transferring perturbation-cloud alignment from diffusion models (\texttt{DiffIP}~\cite{Li2025DiffIP}) to autoregressive Transformers exposes severe cross-prompt difficulty covariance: across diverse prompt categories, a fine-tuned child model and an unrelated negative model exhibit $r = 0.9556$ Pearson correlation in raw alignment similarity, causing any fixed global threshold to fail ($\text{AUC} = 0.702$). Second, intermediate-layer hidden activation variances span five orders of magnitude across foundation families—surging by $\sim 10^2\times$ in \texttt{Qwen3-8B} middle blocks and compressing in \texttt{MPT-7B}—causing unnormalized exponential MSE scores to collapse near zero or saturate near unity.
+% [ZH] 要把这一几何性质转化为跨提示、跨架构都可靠的归属检测器，还需解决我们在研究中发现的两个校准难题：
+% [ZH] 第一，直接把扩散模型的扰动云对齐（DiffIP）迁移到自回归 Transformer 会遭遇严重的跨 prompt 难度协变——
+% [ZH] 在不同类别提示上，微调子模型与无关负模型的原始对齐相似度呈 r = 0.9556 的强正相关，致使任何固定全局阈值失效（AUC = 0.702）；
+% [ZH] 第二，不同基座家族中间层的隐状态方差横跨五个数量级（Qwen3-8B 中间层能量暴涨、MPT-7B 极度压缩），
+% [ZH] 导致未归一化的指数 MSE 分数要么塌缩到 0 附近，要么饱和在 1 附近。
+
+To overcome these challenges, we propose \textbf{DiffIP-LLM}, a training-free, post-hoc LLM IP protection framework built on paired embedding-perturbation geometry and relative anchor calibration. Without inspecting suspect weight tensors or modifying training, \textbf{DiffIP-LLM} injects tiny paired Gaussian perturbations ($\sigma = 2 \times 10^{-3}$) into continuous prompt token embeddings, mean-pools hidden states at four evenly spaced decoder blocks (\texttt{even4}), and projects the multi-layer response cloud onto an $8$-dimensional shared PCA subspace ($32\text{ KB}$ in \texttt{float64} / $16\text{ KB}$ in \texttt{float32} per probe). We resolve orthogonal basis rotations and anisotropic channel rescalings through closed-form Alternating Least Squares (ALS) combining orthogonal Procrustes~\cite{Schonemann1966Procrustes} with diagonal scaling reversion, eliminate prompt-difficulty covariance via \emph{same-prompt relative calibration} ($\Delta_p$) against an independent negative anchor, and resolve cross-architecture scale disparity via a variance-normalized $1 - R_\ell^2$ residual formulation.
+% [ZH] 为解决上述难题，我们提出了免训练、事后验证的 LLM 知识产权保护框架 DiffIP-LLM。
+% [ZH] 在不读取嫌疑模型权重、不改动训练的前提下，DiffIP-LLM 向连续提示嵌入注入配对微小高斯噪声（σ = 2e-3），
+% [ZH] 在 4 个均匀间隔层（even4）上对隐状态做 token 均值池化，并投影到 8 维共享 PCA 子空间形成超紧凑指纹（每个探针仅 16–32 KB）。
+% [ZH] 随后通过正交 Procrustes 与对角缩放交替的闭式 ALS 逆变换消除正交旋转与各向异性通道缩放伪装，
+% [ZH] 利用相对独立负锚点的“同 prompt 相对校准（Δ_p）”消除提示难度协变，并通过方差归一化的 1 - R² 残差公式消除跨架构激活尺度差异。
+
+\textbf{Contributions.} Our main contributions are summarized as follows:
+\begin{itemize}
+    \item \textbf{Paired Perturbation Geometry \& Closed-Form ALS Reversion:} We propose \textbf{DiffIP-LLM}, shifting LLM ownership verification from fragile static weights and clean-text activations to paired local perturbation geometry via \texttt{even4} mean-pooled probing, shared PCA-$8$ compression ($16\text{--}32\text{ KB}$), and alternating orthogonal Procrustes plus diagonal scale reversion without inspecting suspect weights.
+    \item \textbf{Same-Prompt Anchor Calibration \& Variance Normalization:} We diagnose the $r = 0.9556$ cross-prompt covariance and five-order-of-magnitude cross-base variance disparity that break naive transfer, resolving them via same-prompt anchor subtraction ($\Delta_p$) and a bounded $1 - R_\ell^2$ normalized similarity score.
+    \item \textbf{Comprehensive Empirical Verification \& Honest Boundaries:} Extensive audits against \texttt{HuRef}, \texttt{REEF}, and \texttt{AWM} on a 20-direction cross-model suite, a 17-model \texttt{Llama-2-7B} pool, and a 36-model 4-base suite achieve \textbf{99.04\%} accuracy and \textbf{0.9998} AUC on Base~A, \textbf{1.000 / 1.000 / 1.000 / 0.976} normalized mean ROC AUC across four foundation bases, and \textbf{99.8\%} raw (\textbf{97.7\%} normalized) retention under composite rotation plus RMSNorm evasion in $16.42\text{ s}$ CPU time, while delineating clear scope boundaries under pure output distillation, width truncation, and tokenizer substitution.
+\end{itemize}
+% [ZH] 本文主要贡献包括：
+% [ZH] 1) 配对扰动几何与闭式 ALS 逆变换：将 LLM 血缘验证从脆弱的静态权重与干净表征转向配对局部扰动几何，实现免读嫌疑权重、超紧凑指纹与对称不变对齐；
+% [ZH] 2) 同 prompt 锚点校准与方差归一化：揭示并解决了跨 prompt 协变（r=0.9556）和跨架构方差失配两大根本障碍；
+% [ZH] 3) 全面实证与坦诚边界刻画：在 20 方向交叉验证、17 模型衍生池与 4 基座 36 模型审计上大幅领先基线，并在 $16.42\text{ s}$ CPU 验证内抗住组合旋转+RMSNorm 规避，同时给出蒸馏、剪宽与换词表的真实能力边界。
+
+\textbf{Roadmap.} The remainder of this paper is organized as follows. Section~\ref{sec:background} introduces the formal background and framework of fingerprinting-based LLM ownership verification. Section~\ref{sec:methodology} details the \textbf{DiffIP-LLM} pipeline, closed-form ALS reversion, relative prompt calibration, and adaptive adversary robustness. Section~\ref{sec:exp_design} presents the threat model, model pools, dataset construction, evaluation metrics, and experimental setup. Section~\ref{sec:results} analyzes empirical detection, multi-base diagnostics, camouflage resistance, ablation mechanisms, efficiency, and scope boundaries. Section~\ref{sec:related} reviews related literature and positions our work. Finally, Section~\ref{sec:conclusion} concludes the paper and outlines limitations and future directions.
+
+
+% =====================================================================
+% 需同步添加到 references.bib 末尾的两条已核实文献：
+% =====================================================================
+% @inproceedings{Huh2024Platonic,
+%   author    = {Minyoung Huh and Brian Cheung and Tongzhou Wang and Phillip Isola},
+%   title     = {Position: The Platonic Representation Hypothesis},
+%   booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+%   series    = {Proceedings of Machine Learning Research},
+%   volume    = {235},
+%   pages     = {20617--20642},
+%   year      = {2024}
+% }
+%
+% @article{Zou2023RepE,
+%   author    = {Andy Zou and Long Phan and Sarah Chen and James Campbell and Phillip Guo and Richard Ren and Alexander Pan and Xuwang Yin and Mantas Mazeika and Ann-Kathrin Dombrowski and Shashwat Goel and Nathaniel Li and Michael J. Byun and Zifan Wang and Alex Mallen and Steven Basart and Sanmi Koyejo and Dawn Song and Matt Fredrikson and J. Zico Kolter and Dan Hendrycks},
+%   title     = {Representation Engineering: A Top-Down Approach to {AI} Transparency},
+%   journal   = {arXiv preprint arXiv:2310.01405},
+%   year      = {2023}
+% }

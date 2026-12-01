@@ -109,11 +109,11 @@ def transform(name, x):
     if name == "f1_tanh":
         return np.tanh(x)
     if name == "f1_perm_pow05":
-        from llm_migration_v2.transforms import make_permutation
+        from llm_migration_v4.transforms import make_permutation
         perm = make_permutation(x.shape[-1], seed=1).argmax(0).numpy()
         return _pow(x[..., perm], 0.5)
     if name == "f1_scale_tanh":
-        from llm_migration_v2.transforms import make_anisotropic_scale
+        from llm_migration_v4.transforms import make_anisotropic_scale
         s = np.diag(make_anisotropic_scale(x.shape[-1], seed=0).numpy()).astype(np.float32)
         return np.tanh(x * s)
     if name == "f2_block64_pow05":

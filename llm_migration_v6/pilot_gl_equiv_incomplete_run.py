@@ -31,7 +31,6 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "llm_migration_v4"))
-sys.path.insert(0, str(ROOT / "llm_migration_v2"))
 
 from diffip.reversion import fit_step_alignment  # noqa: E402
 from common import (  # noqa: E402

@@ -1,0 +1,156 @@
+% =====================================================================
+% 用法：整份复制，替换 main.tex 中从 \section{Methodology} 到
+%       \section{Experimental Design and Implementation} 之前的内容。
+% 中文均为 % [ZH] 注释，不参与编译；投稿前可搜索 [ZH] 一键删除。
+% =====================================================================
+
+\section{Methodology}\label{sec:methodology}
+
+Independently pre-trained LLMs exposed to overlapping web corpora frequently develop highly correlated macroscopic representations on clean text~\cite{Zhang2025REEF,Huh2024Platonic}. We hypothesize that a model's \emph{local differential response} around a clean prompt embedding is far more lineage-specific. Displacing continuous token embeddings along paired isotropic directions elicits hidden-state displacements governed, to first order, by each block's input--hidden Jacobian $\mathbf{J}_{p,\ell}(\mathbf{E}_p)$. Because post-training edits (SFT, quantization, pruning, domain CPT) perturb this local linear map only moderately---while function-preserving reparameterizations ($\mathbf{W}'=\mathbf{Q}^\top\mathbf{W}$ with compensated RMSNorm $\gamma'$) act equivariantly on hidden coordinates---a derived model's local response manifold remains alignable to that of the source model up to an orthogonal rotation and per-axis scaling, whereas an independently trained model spans an incompatible tangent geometry (verified causally in Section~\ref{sec:mechanism}).
+% [ZH] 在重叠网络语料上独立预训练的大模型，在干净文本上往往演化出高度相关的宏观表征 [REEF, Platonic]。
+% [ZH] 我们假设：模型在干净提示嵌入附近的“局部微分响应”具有强得多的血缘特异性。沿配对各向同性方向微扰连续 token 嵌入，所得隐状态位移在一阶近似下由各 decoder block 的输入—隐状态 Jacobian J_{p,l}(E_p) 支配；后训练修改（SFT、量化、剪枝、领域 CPT）仅温和扰动该局部线性映射，而保函数重参数化则对隐坐标施加等变变换，因此衍生模型的局部响应流形在正交旋转与逐轴缩放意义下仍可与源模型对齐，独立训练模型则张成不相容的切空间几何（Sec. V-D1 给出因果验证）。
+
+To unify mathematical and visual notation, let $M_s$ denote the source (victim) model (abbreviated $V$ inside Figs.~\ref{fig:method_overview} and~\ref{fig:subspace_mechanism}), $\hat{M}$ the suspect checkpoint, $R_{\mathrm{neg}}$ (abbreviated $R$ in Fig.~\ref{fig:method_overview}) a fixed independent negative anchor, and $M_{\mathrm{hold}}$ a held-out independent calibrator. At each probed layer $\ell$, we align the suspect and source PCA descriptors via orthogonal rotation $\mathbf{Q}_\ell \in O(d)$ and diagonal scaling $\mathbf{S}_\ell = \diag(\boldsymbol{\lambda}_\ell)$ with $\boldsymbol{\lambda}_\ell \in \mathbb{R}^d$, yielding probe similarity $\mathrm{sim}_{p,s}(\cdot, M_s)$ and relative margin $\Delta_{p,s}$. Fig.~\ref{fig:method_overview} outlines the resulting four-stage implementation pipeline: (1)~\emph{Perturbation Probing}, (2)~\emph{Subspace Acquisition}, (3)~\emph{Subspace Reversion}, and (4)~\emph{Copyright Detection}.
+% [ZH] 统一全文与插图记号：源（受害者）模型记为 M_s（图 3、图 5 内简记为 V），嫌疑模型为 \hat{M}，独立负锚点为 R_neg（图 3 中简记为 R），留出校准负模型为 M_hold；每层通过正交矩阵 Q_l ∈ O(d) 与对角缩放矩阵 S_l = diag(λ_l) 对齐嫌疑与源描述子，计算探针相似度与相对校准间隔 Δ_{p,s}。图 3 概括四阶段完整管线：微扰探测（Perturbation Probing）、子空间获取（Subspace Acquisition）、子空间逆变换（Subspace Reversion）与版权检测（Copyright Detection）。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig1_method_overview.pdf}
+\caption{Overview of the four-stage implementation pipeline in \textbf{DiffIP-LLM}: (1)~\emph{Perturbation Probing} injects paired Gaussian micro-noise into continuous token embeddings via forward queries; (2)~\emph{Subspace Acquisition} harvests \texttt{even4} hidden states and compresses them via shared PCA filtering into compact descriptors; (3)~\emph{Subspace Reversion} performs closed-form ALS rotation/scaling alignment and same-prompt anchor comparison ($\Delta_p$ against $V$ and $R$); and (4)~\emph{Copyright Detection} outputs ownership verification decisions and forensic reports.}
+\label{fig:method_overview}
+\end{figure*}
+
+\subsection{Paired Embedding-Perturbation Probing and Sparse Layer Acquisition}
+
+Given a prompt $p$ of token length $T_p$, let $\mathbf{E}_p \in \mathbb{R}^{T_p \times D}$ denote its token embedding matrix from model $M$ with hidden width $D$. Unlike diffusion models over continuous pixel/latent tensors~\cite{Li2025DiffIP}, language models take discrete token IDs whose substitution causes abrupt syntactic jumps. We therefore inject noise directly into continuous token embeddings, forming a deterministic seed-$s$ batch $\tilde{\mathbf{E}}_{p,s} \in \mathbb{R}^{N \times T_p \times D}$:
+\begin{equation}\label{eq:perturb_batch}
+\tilde{\mathbf{E}}_{p,s}^{(0)} = \mathbf{E}_p, \qquad
+\tilde{\mathbf{E}}_{p,s}^{(j)} = \mathbf{E}_p + \boldsymbol{\Xi}_{p,s}^{(j)}, \quad j = 1,\dots,N-1,
+\end{equation}
+where $\boldsymbol{\Xi}_{p,s}^{(j)} \in \mathbb{R}^{T_p \times D}$ draws i.i.d.\ $\mathcal{N}(0,\sigma^2)$ entries across every token coordinate with $N = 128$ ($1$ clean $+$ $127$ perturbed probes) and tiny amplitude $\sigma = 2 \times 10^{-3}$ so responses stay within the locally smooth regime. Crucially, probing is \emph{1-to-1 paired}: $M_s$, $\hat{M}$, $R_{\mathrm{neg}}$, and $M_{\mathrm{hold}}$ share identical seed $s$ noise tensors, establishing exact sample correspondence $j \leftrightarrow j$.
+% [ZH] 给定长度为 T_p 的提示词 p，记 E_p 为模型 M 查找出的连续 token 嵌入矩阵。不同于直接输入连续张量的扩散模型 [DiffIP]，离散文本替换会引发剧烈语义跳变，故我们在连续嵌入空间施加固定种子 s 控制的配对高斯微扰批（共 N=128 个样本：1 干净 + 127 微扰，幅度 σ=2e-3），保证源、嫌疑与锚点模型接收逐元素完全一致的扰动，实现样本 j 的严格配对。
+
+We evaluate $\tilde{\mathbf{E}}_{p,s}$ strictly forward via \texttt{inputs\_embeds}. Writing $\mathbf{O}_{p,\ell}^{(j)} \in \mathbb{R}^{T_p \times D}$ for the $j$-th sample's output at decoder block $\ell$ (0-indexed), we aggregate across token positions by mean-pooling:
+\begin{equation}\label{eq:mean_pool}
+\mathbf{h}_{p,\ell}^{(j)} = \frac{1}{T_p}\sum_{t=1}^{T_p} \mathbf{O}_{p,\ell}^{(j)}[t,:] \in \mathbb{R}^{D}.
+\end{equation}
+Denoting $\boldsymbol{\varepsilon}_j = \mathrm{vec}(\boldsymbol{\Xi}_{p,s}^{(j)}) \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$, first-order expansion around $\mathbf{E}_p$ yields the linear tangent-space map plotted in Fig.~\ref{fig:manifold_jacobian}:
+\begin{equation}\label{eq:jacobian_linear}
+\mathbf{h}_{p,\ell}^{(j)} - \mathbf{h}_{p,\ell}^{(0)} \approx \mathbf{J}_{p,\ell}(\mathbf{E}_p)\,\boldsymbol{\varepsilon}_j,
+\end{equation}
+revealing why small continuous displacements probe inherited parameter derivatives inside $T_{\mathbf{E}_p}\mathcal{M}$ rather than shared clean-text semantics on $f(\mathcal{X})$. We harvest these mean-pooled clouds at $K = 4$ evenly spaced decoder blocks (\texttt{even4}), adapting dynamically to each suspect model's block depth $L$ (including structural pruning such as $L = 32-k$ in \texttt{LayerDrop-}$k$):
+\begin{equation}\label{eq:even4}
+\mathcal{L}_{\mathrm{even4}} = \left\{ \left\lfloor \frac{k(L-1)}{K-1} \right\rceil \;\middle|\; k = 0, 1, 2, 3 \right\},
+\end{equation}
+Evaluating~\eqref{eq:even4} yields $\{0, 10, 21, 31\}$ for $32$-layer models, $\{0, 9, 18, 27\}$ for $28$-layer models, and $\{0, 12, 23, 35\}$ for $36$-layer \texttt{Qwen3-8B}. As verified in Section~\ref{sec:ablation}, \texttt{even4} captures early modulation, mid-layer semantic routing, and late representation geometry while avoiding output-head projection noise near final logits. Stacking all $N$ samples produces $\mathbf{H}_{p,\ell}^{(M)} \in \mathbb{R}^{N \times D}$.
+% [ZH] 仅通过前向 inputs_embeds 接口输入微扰批，在各解码器块输出上沿 token 维度均值池化得到响应向量 h_{p,l}^{(j)} \in R^D。经一阶泰勒展开（式 \eqref{eq:jacobian_linear}），微扰位移由输入—隐状态 Jacobian J_{p,l}(E_p) 线性映射生成（图 4 图示了从全局流形 f(X) 放大至局部切空间 T_{E_p}M 捕获继承 Jacobian 的机理）。随后按被测模型自身总层数 L（兼容 LayerDrop 删层）自适应均匀抽取 4 层 even4（如 32 层取 {0,10,21,31}、36 层取 {0,12,23,35}），既覆盖全网络几何演化又避开末层词表投影噪声。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth,trim=0pt 4pt 0pt 42pt,clip]{fig_manifold_jacobian.pdf}
+\caption{Geometric intuition for local differential probing: (a)~on macroscopic clean inputs $f(\mathcal{X})$, independent LLMs converge semantically; (b)~zooming into the neighborhood of prompt embedding $\mathbf{E}_p$ via micro-perturbations $\boldsymbol{\varepsilon}_j \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ ($\sigma = 2\!\times\!10^{-3}$) traces vectors $\mathbf{J}(\mathbf{E}_p)\boldsymbol{\varepsilon}_j$ spanning the lineage-specific tangent space $T_{\mathbf{E}_p}\mathcal{M}$.}
+\label{fig:manifold_jacobian}
+\end{figure*}
+
+\subsection{Compact PCA Projection, Closed-Form ALS Reversion, and Variance Normalization}
+
+Directly comparing or archiving $D$-dimensional point clouds ($D \ge 4096$) with $N = 128 \ll D$ is storage-prohibitive and statistically ill-conditioned. For each probe $(p,s)$ on model $M$, we concatenate all $K$ layer clouds into $\mathbf{H}_{p}^{(M)} \in \mathbb{R}^{KN \times D}$, subtract their joint mean $\bar{\mathbf{h}}_{p}^{(M)}$, extract the top-$d$ right singular vectors $\mathbf{V}_{p}^{(M)} \in \mathbb{R}^{D \times d}$ ($d = 8$) via truncated SVD, and project every layer onto this shared $d$-dimensional basis:
+\begin{equation}\label{eq:pca_proj}
+\mathbf{Z}_{p,\ell}^{(M)} = \big(\mathbf{H}_{p,\ell}^{(M)} - \mathbf{1}_N \bar{\mathbf{h}}_{p}^{(M)\top}\big)\, \mathbf{V}_{p}^{(M)} \in \mathbb{R}^{N \times d}.
+\end{equation}
+Fitting one shared basis across $K$ layers preserves inter-layer relative position and amplitude scaling in a unified low-rank frame (satisfying rank bound $d \le KN - 1 = 511$). Crucially, $\mathbf{V}_{p}^{(M)}$ is learned independently per model and discarded after projection, decoupling suspect hidden width from source storage: each prompt--seed fingerprint stores only $K \times N \times d = 4 \times 128 \times 8$ scalars ($32\text{ KB}$ in \texttt{float64} or $16\text{ KB}$ in \texttt{float32}, i.e., $3.0\text{ MB}$ / $1.5\text{ MB}$ for the full $32\times 3$ archive).
+% [ZH] 针对 N=128 ≪ D 的高维病态与存储膨胀问题，将同一探针下 K 层点云堆叠为 KN×D 矩阵，去全局均值后用截断 SVD 计算共享正交基 V_p ∈ R^{D×d}（d=8，满足秩上界 KN-1=511）并将各层投影至统一低维坐标系 Z_{p,l} ∈ R^{N×d}。各模型基矩阵完全独立拟合且用后即弃，既解耦了架构维度，又使每个探针指纹仅占 4×128×8 个标量（float64 为 32 KB / float32 为 16 KB，全库 32×3 仅 3.0 MB / 1.5 MB）。
+
+Let $\mathbf{X}_\ell, \mathbf{Y}_\ell \in \mathbb{R}^{d \times N}$ denote the transposed suspect and source descriptors $(\mathbf{Z}_{p,\ell}^{(\hat{M})})^\top$ and $(\mathbf{Z}_{p,\ell}^{(M_s)})^\top$, each re-centered over samples. Because PCA bases are computed independently and adversaries may permute, orthogonally rotate, or anisotropically rescale channels, $\mathbf{X}_\ell$ and $\mathbf{Y}_\ell$ relate through an unknown orthogonal transform $\mathbf{Q}_\ell \in O(d)$ and diagonal scale matrix $\mathbf{S}_\ell = \diag(\boldsymbol{\lambda}_\ell)$, $\boldsymbol{\lambda}_\ell \in \mathbb{R}^d$. Pure orthogonal Procrustes fails under anisotropic scaling, whereas unconstrained linear regression overfits unrelated models. We therefore minimize the constrained joint orthogonal-plus-diagonal objective:
+\begin{equation}\label{eq:als_obj}
+\min_{\mathbf{Q}_\ell^\top \mathbf{Q}_\ell = \mathbf{I}_d,\; \boldsymbol{\lambda}_\ell \in \mathbb{R}^d}\;
+\mathcal{J}(\mathbf{Q}_\ell, \boldsymbol{\lambda}_\ell) = \big\| \mathbf{Q}_\ell\,\diag(\boldsymbol{\lambda}_\ell)\,\mathbf{X}_\ell - \mathbf{Y}_\ell \big\|_F^2 .
+\end{equation}
+Starting from $\boldsymbol{\lambda}_\ell^{(0)} = \mathbf{1}_d$, Alternating Least Squares (ALS) alternates two closed-form block updates at iteration $t$:
+\begin{enumerate}
+    \item \textbf{Orthogonal Procrustes step.} Holding $\boldsymbol{\lambda}_\ell^{(t-1)}$ fixed, compute $\mathbf{U}\boldsymbol{\Sigma}\mathbf{W}^\top = \mathrm{SVD}\big(\mathbf{Y}_\ell (\diag(\boldsymbol{\lambda}_\ell^{(t-1)})\mathbf{X}_\ell)^\top\big)$; the exact orthogonal minimizer~\cite{Schonemann1966Procrustes} is
+    \begin{equation}\label{eq:procrustes_step}
+    \mathbf{Q}_\ell^{(t)} = \mathbf{U}\mathbf{W}^\top.
+    \end{equation}
+    \item \textbf{Diagonal scaling step.} Holding $\mathbf{Q}_\ell^{(t)}$ fixed, orthogonality gives $\mathcal{J} = \|\diag(\boldsymbol{\lambda}_\ell)\mathbf{X}_\ell - \mathbf{Q}_\ell^{(t)\top}\mathbf{Y}_\ell\|_F^2$, decoupling across coordinates as
+    \begin{equation}\label{eq:scale_step}
+    \lambda_{\ell,k}^{(t)} = \frac{\big[\mathbf{X}_\ell\, \mathbf{Y}_\ell^\top \mathbf{Q}_\ell^{(t)}\big]_{kk}}{\big[\mathbf{X}_\ell \mathbf{X}_\ell^\top\big]_{kk}}, \quad k = 1,\dots,d.
+    \end{equation}
+\end{enumerate}
+Because each block update globally minimizes $\mathcal{J}$ over that factor, $\mathcal{J}^{(t)}$ is monotonically non-increasing until $|\mathcal{J}^{(t-1)} - \mathcal{J}^{(t)}| \le 10^{-8}$ or $T_{\max} = 100$. Crucially, notice the structural safeguard in~\eqref{eq:scale_step}: if sample pairing is broken by any random index permutation $\pi(j) \neq j$, cross-covariance $\mathbb{E}[\mathbf{X}_{\ell,\pi}\mathbf{Y}_\ell^\top] \approx \mathbf{0}$ drives $\lambda_{\ell,k} \rightarrow 0$, shrinking the aligned cloud toward the origin. Fig.~\ref{fig:subspace_mechanism} contrasts all three geometric regimes---tight 1-to-1 derived alignment, orthogonal mismatch across incompatible independent subspaces, and ALS center shrinkage under scrambled pairing.
+% [ZH] 记 X_l、Y_l ∈ R^{d×N} 为去中心化转置描述子，建立“正交旋转 Q_l + 对角缩放 S_l=diag(λ_l)”联合 ALS 优化目标 \eqref{eq:als_obj}（纯正交抗不了非均匀缩放，全回归又容易过拟合无关模型）。交替执行闭式 Procrustes SVD 步 \eqref{eq:procrustes_step} 与坐标解耦缩放步 \eqref{eq:scale_step}（收敛判据 1e-8 或 T_max=100），目标函数单调非增。由式 \eqref{eq:scale_step} 可见：若样本配对被随机置换 π(j)≠j 破坏，互协方差期望趋零导致 λ_{l,k}→0，对齐云向原点塌缩；图 5 直观对比了“衍生对齐”、“独立不相容子空间”与“打乱配对塌缩”三种几何机制。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig2_principle_subspace.pdf}
+\caption{Three geometric alignment regimes under closed-form ALS reversion: (a)~derived model $\hat{M}_{\mathrm{der}}$ retains 1-to-1 sample correspondence ($\mathbf{y}_j \leftrightarrow \mathbf{Q}_\ell\mathbf{S}_\ell\mathbf{x}_j$) with minimal unexplained variance ($1 - R_\ell^2 \ll 1$); (b)~independently trained model $\hat{M}_{\mathrm{ind}}$ exhibits an incompatible local Jacobian plane ($1 - R_\ell^2 \approx 0.96$); (c)~scrambling perturbation pairing ($\pi(j) \neq j$) preserves marginal point statistics yet vanishes cross-covariance in~\eqref{eq:scale_step}, collapsing ALS scaling toward zero ($1 - R_\ell^2 \approx 0.94$).}
+\label{fig:subspace_mechanism}
+\end{figure*}
+
+Writing $\delta_{p,\ell} = \mathcal{J}^\star/N$ for the converged per-sample residual at layer $\ell$, unlike diffusion fingerprinting~\cite{Li2025DiffIP} we omit cross-layer dynamic programming because \texttt{even4} enforces strict block-depth correspondence and disabling DP prevents spurious cross-depth matching. For single-base \texttt{Llama-2-7B} audits, we aggregate residuals into raw similarity
+\begin{equation}\label{eq:raw_sim}
+\mathrm{sim}_{p,s}(\hat{M}, M_s) = \exp\!\left(-\frac{1}{K}\sum_{\ell \in \mathcal{L}_{\mathrm{even4}}} \delta_{p,\ell}\right).
+\end{equation}
+% [ZH] 记每样本收敛残差为 δ_{p,l} = J*/N。区别于 DiffIP，Transformer 的 even4 天然保持层级深度对齐，故关闭跨层动态规划以免伪匹配。在 Llama-2-7B 单基座评测中直接使用原始指数聚合相似度 \eqref{eq:raw_sim}。
+
+\textbf{Variance-normalized cross-base score ($1 - R_\ell^2$).} Across heterogeneous model families, intermediate hidden variance spans five orders of magnitude, causing raw $\exp(-\delta_{p,\ell})$ to collapse toward $0$ on high-variance architectures (e.g., \texttt{Qwen3-8B}) or saturate near $1$ on low-variance ones (e.g., \texttt{MPT-7B}). Dividing $\delta_{p,\ell}$ strictly by the source model's centered layer PCA variance $V_\ell^{(M_s)} = \frac{1}{N}\|\mathbf{Y}_\ell\|_F^2$ yields the clipped fraction of unexplained variance ($1 - R_\ell^2$):
+\begin{equation}\label{eq:norm_sim}
+\begin{aligned}
+\tilde{\delta}_{p,\ell} &= \clip\!\left(\frac{\delta_{p,\ell}}{\max(V_\ell^{(M_s)}, \varepsilon)},\, 0,\, 1\right), \\
+\mathrm{sim}_{p,s}^{\mathrm{norm}}(\hat{M}, M_s) &= \exp\!\left(-\frac{1}{K}\sum_{\ell \in \mathcal{L}_{\mathrm{even4}}} \tilde{\delta}_{p,\ell}\right),
+\end{aligned}
+\end{equation}
+with $\varepsilon = 10^{-12}$. Because normalization depends solely on victim statistics $V_\ell^{(M_s)}$ while $\mathbf{S}_\ell$ absorbs suspect-side scaling, $\mathrm{sim}_{p,s}^{\mathrm{norm}} \in [\exp(-1), 1] \approx [0.3679, 1]$ preserves every suspect-side transformation invariance while pinning independent models across architectures onto the uniform $\sim 0.376\text{--}0.379$ floor (Sections~\ref{sec:multibase}--\ref{sec:mechanism}).
+% [ZH] 方差归一化跨基座得分（1 - R_l^2）：跨家族模型中层隐状态方差横跨 5 个数量级，导致原始得分在 Qwen3-8B 上趋零塌缩、在 MPT-7B 上接近饱和。用源模型自身第 l 层方差 V_l^{(M_s)} 归一化收敛残差并截断至 [0,1]（即未解释方差比例 1 - R_l^2），既完全保留嫌疑侧的 ALS 变换不变性，又将异构独立负例统一锚定在 exp(-1)≈0.376–0.379 底线上（见 Sec. V-B 与 V-C）。
+
+\subsection{Same-Prompt Relative Calibration and Ownership Decision}
+
+Evaluating~\eqref{eq:raw_sim} across diverse prompts exposes an intrinsic prompt-complexity confounder: structured prompts (e.g., math/code) induce systematically tighter local manifolds than open-ended queries, creating $r = 0.9556$ Pearson correlation between fine-tuned and unrelated models across all 32 prompts and limiting fixed global thresholding to $\mathrm{AUC} = 0.702$ (detailed in Section~\ref{sec:mechanism}). To cancel prompt difficulty at each probe $(p,s)$, \textbf{DiffIP-LLM} evaluates the \emph{same-prompt relative calibration margin} against independent anchor $R_{\mathrm{neg}}$:
+\begin{equation}\label{eq:delta_calib}
+\Delta_{p,s}(\hat{M}; M_s, R_{\mathrm{neg}}) = \mathrm{sim}_{p,s}(\hat{M}, M_s) - \mathrm{sim}_{p,s}(R_{\mathrm{neg}}, M_s),
+\end{equation}
+substituting $\mathrm{sim}_{p,s}^{\mathrm{norm}}$ under cross-base normalization. On seed $s_0$, a held-out negative $M_{\mathrm{hold}}$ (zero suspect leakage) calibrates the zero-FPR gate $\tau_0 = \max_{p \in \mathcal{P}} \Delta_{p,s_0}(M_{\mathrm{hold}}; M_s, R_{\mathrm{neg}})$, optionally enlarged by a $+0.002$ buffer or dual-seed $\max$ over $\{s_0, s_1\}$. On held-out unseen seeds $s \neq s_0$, $\hat{M}$ is flagged as derived ($\hat{y}_{p,s} = 1$) iff $\Delta_{p,s} \ge \tau_0$. Algorithm~\ref{alg:diffip_llm} summarizes both stages.
+% [ZH] 直接跨提示设全局阈值会因不同题型的内在复杂度差异遭遇 r = 0.9556 强烈协变（全局阈值仅 AUC = 0.702，详见 Sec. V-D1）。因此按式 \eqref{eq:delta_calib} 对每个探针计算相对公开负锚点 R_neg 的同提示词差值 Δ_{p,s}：仅在种子 s0 上借助独立留出负例 M_hold 设定零误报门限 τ0（可选 +0.002 缓冲或双种子 max2，不接触任何嫌疑模型），随后在未见种子上依据 Δ_{p,s} ≥ τ0 判决。算法 1 汇总完整两阶段流程。
+
+\begin{algorithm}[!t]
+\caption{DiffIP-LLM Fingerprint Extraction and Verification}\label{alg:diffip_llm}
+\begin{algorithmic}[1]
+\REQUIRE Source LLM $M_s$, suspect $\hat{M}$, anchor $R_{\mathrm{neg}}$, held-out negative $M_{\mathrm{hold}}$, prompts $\mathcal{P}$, layers $\mathcal{L}_{\mathrm{even4}}$, noise $\sigma = 2\!\times\!10^{-3}$, batch size $N = 128$, PCA dim $d = 8$, seeds $\{s_0, s_1, s_2\}$.
+\ENSURE Binary verdict $\hat{y}_{p,s} \in \{0, 1\}$ and calibrated margin $\Delta_{p,s}$.
+\STATE \textbf{// Stage 1: Compact Descriptor Extraction $\mathcal{E}$}
+\FOR{each model $M \in \{M_s, R_{\mathrm{neg}}, M_{\mathrm{hold}}, \hat{M}\}$, prompt $p \in \mathcal{P}$, seed $s$}
+    \STATE Construct paired $\tilde{\mathbf{E}}_{p,s}$ via~\eqref{eq:perturb_batch} ($1$ clean $+$ $127$ $\mathcal{N}(0,\sigma^2)$)
+    \STATE Forward via \texttt{inputs\_embeds}; mean-pool~\eqref{eq:mean_pool} to get $\mathbf{H}_{p,\ell}^{(M)} \in \mathbb{R}^{N \times D}$, $\ell \in \mathcal{L}_{\mathrm{even4}}$
+    \STATE Fit shared PCA basis $\mathbf{V}_p^{(M)}$ on stacked $K$ layers; project $\mathbf{Z}_{p,\ell}^{(M)} \in \mathbb{R}^{N \times d}$ via~\eqref{eq:pca_proj}
+\ENDFOR
+\STATE \textbf{// Stage 2: Closed-Form ALS Reversion \& Anchor Calibration}
+\FOR{each $(\mathbf{X}_\ell, \mathbf{Y}_\ell)$ comparing $M \in \{R_{\mathrm{neg}}, M_{\mathrm{hold}}, \hat{M}\}$ to $M_s$}
+    \STATE Initialize $\boldsymbol{\lambda}_\ell^{(0)} \leftarrow \mathbf{1}_d$
+    \FOR{$t = 1$ to $T_{\max} = 100$}
+        \STATE Update orthogonal $\mathbf{Q}_\ell^{(t)}$ via Procrustes SVD~\eqref{eq:procrustes_step}
+        \STATE Update diagonal scale $\boldsymbol{\lambda}_\ell^{(t)}$ via~\eqref{eq:scale_step}
+        \STATE \textbf{break} if $|\mathcal{J}^{(t-1)} - \mathcal{J}^{(t)}| \le 10^{-8}$
+    \ENDFOR
+    \STATE $\delta_{p,\ell} \leftarrow \mathcal{J}^\star/N$; compute $\mathrm{sim}_{p,s}(M, M_s)$ via~\eqref{eq:raw_sim} (or~\eqref{eq:norm_sim})
+\ENDFOR
+\STATE $\tau_0 \leftarrow \max_{p \in \mathcal{P}} \Delta_{p,s_0}(M_{\mathrm{hold}}; M_s, R_{\mathrm{neg}})$ via~\eqref{eq:delta_calib}
+\FOR{each held-out seed $s \in \{s_1, s_2\}$ and prompt $p \in \mathcal{P}$}
+    \STATE Compute margin $\Delta_{p,s}(\hat{M}; M_s, R_{\mathrm{neg}})$ via~\eqref{eq:delta_calib}; output $\hat{y}_{p,s} = \mathbb{I}[\Delta_{p,s} \ge \tau_0]$
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Robustness Analysis Against Adaptive Adversaries}
+
+Following adaptive threat analyses in robust fingerprinting~\cite{Yan2025TIFS}, we formalize why \textbf{DiffIP-LLM} remains invariant or resilient under four white-box and feature-space evasion threats:
+% [ZH] 参照鲁棒指纹分析范式 [Yan2025TIFS]，我们从理论上阐明 DiffIP-LLM 对四类白盒与特征空间规避威胁的不变性与稳健边界：
+\begin{itemize}[leftmargin=*]
+    \item \emph{Permutation and orthogonal rotation with compensated RMSNorm ($\gamma'$):} Applying $\mathbf{Q} \in O(D)$ to residual streams while rescaling adjacent RMSNorm weights by $\gamma'$ preserves logits exactly. Hidden clouds rotate as $\mathbf{H}\mathbf{Q}$, shifting PCA projections within $O(d)$---absorbed identically by $\mathbf{Q}_\ell \in O(d)$ in~\eqref{eq:procrustes_step} (channel permutations are a special case).
+    % [ZH] 置换与 RMSNorm γ' 补偿正交旋转：残差流右乘 Q ∈ O(D) 不改变主成分子空间仅引入 O(d) 旋转，被 ALS 第一步 \eqref{eq:procrustes_step} 严格无损吸收（置换为特例）。
+    \item \emph{Anisotropic channel scaling:} Rescaling hidden channels $\mathbf{h} \mapsto \mathbf{C}\mathbf{h}$ ($\mathbf{C}=\diag(c_1,\dots,c_D)$) breaks static weight invariants~\cite{Zeng2024HuRef,Zeng2026AWM}. Though $\mathbf{C}$ does not strictly commute with PCA projection, $\mathbf{S}_\ell = \diag(\boldsymbol{\lambda}_\ell)$ in~\eqref{eq:scale_step} captures dominant per-mode variance scaling, keeping similarity well above all independent negatives (Section~\ref{sec:camouflage}).
+    % [ZH] 各向异性通道缩放：C 一般不与 PCA 严格交换，但式 \eqref{eq:scale_step} 的对角缩放因子 λ_l 吸收各主方向主导方差拉伸，使衍生相似度仍显著高于无关基座（Sec. V-C）。
+    \item \emph{Smooth nonlinear activation warping and RankGauss:} Any element-wise smooth warp $\psi$ applied to residual activations maps first-order local displacements in~\eqref{eq:jacobian_linear} to $\diag(\psi'(\mathbf{h}_0))\,\mathbf{J}_{p,\ell}(\mathbf{E}_p)\boldsymbol{\varepsilon}_j$, remaining inside the anisotropic linear family accommodated by ALS across eight nonlinear warps and RankGauss (Section~\ref{sec:camouflage}).
+    % [ZH] 非线性特征扭曲与 RankGauss：逐坐标光滑扭曲 ψ 在参考点一阶展开下转化为切空间内的对角重加权映射 diag(ψ'(h0)) J_{p,l}(E_p) ε_j，仍处于 ALS 可对齐的各向异性线性家族中（Sec. V-C）。
+    \item \emph{Perturbation-pairing scrambling vs.\ utility trade-off:} Scrambling sample correspondence collapses cross-covariance in~\eqref{eq:scale_step} ($\lambda_{\ell,k} \to 0$) straight to the negative floor (Section~\ref{sec:mechanism}), proving causal reliance on paired local geometry rather than marginal statistics; conversely, flooding embeddings or hidden states with noise strong enough to mask $\mathbf{J}_{p,\ell}(\mathbf{E}_p)$ degrades model perplexity and usability.
+    % [ZH] 配对打乱因果验证与效用权衡：打乱微扰配对序号使式 \eqref{eq:scale_step} 互协方差归零并坠回负底噪（Sec. V-D1 证实非边际伪影）；而若试图注入强隐状态噪声掩盖 Jacobian，则必然破坏输出困惑度与生成可用性。
+\end{itemize}

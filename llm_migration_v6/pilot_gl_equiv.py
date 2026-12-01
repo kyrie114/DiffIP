@@ -35,7 +35,8 @@ from diffip.reversion import fit_step_alignment  # noqa: E402
 try:
     from common import MODELS, N_LAYERS, N_MAX, PROMPTS, SEED_SETS, even_layers, load  # noqa: E402
 except ImportError:
-    MODELS = Path(os.environ.get("V4_MODELS", "/data/luo_lixuan/llms"))
+    from paths import resolve_models_dir  # noqa: E402
+    MODELS = resolve_models_dir()
     N_LAYERS = 4
     N_MAX = 128
     SEED_SETS = [123, 1123, 2123]
@@ -46,7 +47,12 @@ except ImportError:
 
     load = None
 
-FEATS_DIR = H / "feats_pilot"
+try:
+    from paths import resolve_data_dir  # noqa: E402
+    _DATA_DIR = resolve_data_dir()
+except ImportError:
+    _DATA_DIR = None
+FEATS_DIR = (_DATA_DIR / "feats_v6") if _DATA_DIR is not None else (H / "feats_pilot")
 RESULTS_DIR = H / "results"
 FEATS_DIR.mkdir(parents=True, exist_ok=True)
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)

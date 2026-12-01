@@ -12,16 +12,13 @@ dist/
 website/
 *.pdf
 
-# llm_migration local caches
-llm_migration/**/feats/
-llm_migration/**/ckpt/
-llm_migration/**/__pycache__/
+# Allow tracked final paper figures while ignoring build/other PDFs
+!paper_overleaf/figures/*.pdf
 
-# llm_migration_v2 PCA sweep caches (regenerable)
-llm_migration_v2/pca_sweep/feats/
-llm_migration_v2/**/__pycache__/
+# Server/local heavy data & model caches (e.g. symlink `data/` -> /data/lushunxin_data/outputs/diffip)
+/data/
 
-# experiment logs (regenerable)
+# Experiment logs & local caches (regenerable)
 *.log
 *.log.*
 
@@ -30,11 +27,11 @@ llm_migration_v4/feats/
 llm_migration_v4/feats_all
 llm_migration_v4/ckpt/
 llm_migration_v4/**/__pycache__/
-
-# llm_migration_v4 deck assets (regenerable via make_charts.py / build_ppt.py)
 llm_migration_v4/ppt_assets/
-llm_migration_v4/汇报PPT/
-llm_migration_v3/feats/
-llm_migration_v3/reef_baseline/acts/
-llm_migration_v3/**/__pycache__/
-llm_transfer/**/__pycache__/
+
+# llm_migration_v5 local products
+llm_migration_v5/feats/
+llm_migration_v5/feats_all/
+llm_migration_v5/feats_qwen3/
+llm_migration_v5/reef_acts/
+llm_migration_v5/**/__pycache__/

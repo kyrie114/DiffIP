@@ -26,7 +26,8 @@ sys.path.insert(0, str(V4))
 from diffip.preprocessing import project_sequences  # noqa: E402
 from diffip.reversion import fit_step_alignment  # noqa: E402
 from exp_d_prompt_calib import one_direction  # noqa: E402
-from llm_migration_v2.transforms import make_anisotropic_scale, make_permutation  # noqa: E402
+from llm_migration_v4.transforms import make_anisotropic_scale, make_permutation  # noqa: E402
+from paths import extra_feat_dirs  # noqa: E402
 from suite_sota import linear_cka, load_ours_4layers, locate_ours_feat  # noqa: E402
 
 OUT_JSON = H / "exp_clean_vs_residual_result.json"
@@ -65,7 +66,7 @@ def _locate_any(v4_name: str) -> Path | None:
                 return p
         except KeyError:
             pass
-    for d in (H / "feats", H / "feats_all", V4 / "feats", V4 / "feats_all"):
+    for d in (*extra_feat_dirs("v5"), *extra_feat_dirs("v4"), H / "feats", H / "feats_all", V4 / "feats", V4 / "feats_all"):
         cand = d / f"main_{v4_name}.npz"
         if cand.exists():
             return cand
