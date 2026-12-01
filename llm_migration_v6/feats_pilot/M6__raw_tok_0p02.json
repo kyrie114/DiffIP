@@ -1,0 +1,1015 @@
+{
+  "key": "M6",
+  "dirname": "Qwen2.5-7B",
+  "role": "跨家族负例",
+  "transform": null,
+  "anchor": "raw",
+  "mode": "tok",
+  "sigma": 0.02,
+  "layers": [
+    0,
+    9,
+    18,
+    27
+  ],
+  "total_layers": 28,
+  "hidden": 3584,
+  "shape": [
+    32,
+    3,
+    4,
+    128,
+    3584
+  ],
+  "device": "cpu",
+  "dtype": "bfloat16",
+  "done": 32,
+  "seconds": 1343.3350434303284,
+  "anchor_rms": 0.013128763772170947,
+  "white_rms": 0.013128763772170947,
+  "embed_rms": 0.013655609754418678,
+  "n_multitoken": 71,
+  "n_space_fallback": 0,
+  "tokens": [
+    {
+      "word": "apple",
+      "ids": [
+        22377
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "river",
+      "ids": [
+        5469
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "mountain",
+      "ids": [
+        16557,
+        466
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "ocean",
+      "ids": [
+        78,
+        11206
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "forest",
+      "ids": [
+        50655
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "desert",
+      "ids": [
+        5799,
+        529
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "island",
+      "ids": [
+        285,
+        1933
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "valley",
+      "ids": [
+        831,
+        3179
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "bridge",
+      "ids": [
+        13709
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "castle",
+      "ids": [
+        35108
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "garden",
+      "ids": [
+        70,
+        8341
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "harbor",
+      "ids": [
+        12982,
+        9368
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "market",
+      "ids": [
+        19301
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "palace",
+      "ids": [
+        19308,
+        578
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "temple",
+      "ids": [
+        870,
+        694
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "village",
+      "ids": [
+        85,
+        47064
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "window",
+      "ids": [
+        5507
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "mirror",
+      "ids": [
+        73225
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "candle",
+      "ids": [
+        66,
+        3316
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "hammer",
+      "ids": [
+        45334
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "needle",
+      "ids": [
+        59519
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "ladder",
+      "ids": [
+        75,
+        20808
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "basket",
+      "ids": [
+        59764
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "bottle",
+      "ids": [
+        65,
+        62118
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "silver",
+      "ids": [
+        81914
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "copper",
+      "ids": [
+        66,
+        18487
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "marble",
+      "ids": [
+        5612,
+        891
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "cotton",
+      "ids": [
+        66,
+        16881
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "velvet",
+      "ids": [
+        889,
+        17115
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "timber",
+      "ids": [
+        20091,
+        652
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "carbon",
+      "ids": [
+        73341
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "oxygen",
+      "ids": [
+        78,
+        18936
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "winter",
+      "ids": [
+        82928
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "summer",
+      "ids": [
+        62566
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "autumn",
+      "ids": [
+        2717,
+        21371
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "spring",
+      "ids": [
+        29223
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "morning",
+      "ids": [
+        56802,
+        1229
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "evening",
+      "ids": [
+        16788,
+        287
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "shadow",
+      "ids": [
+        32952
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "thunder",
+      "ids": [
+        339,
+        7995
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "planet",
+      "ids": [
+        50074
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "galaxy",
+      "ids": [
+        16470,
+        13773
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "comet",
+      "ids": [
+        874,
+        295
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "eclipse",
+      "ids": [
+        68,
+        9473
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "gravity",
+      "ids": [
+        70791
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "magnet",
+      "ids": [
+        76,
+        63233
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "crystal",
+      "ids": [
+        5082,
+        13946
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "horizon",
+      "ids": [
+        19530,
+        16973
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "doctor",
+      "ids": [
+        36983
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "artist",
+      "ids": [
+        18622
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "farmer",
+      "ids": [
+        23559,
+        1174
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "sailor",
+      "ids": [
+        82,
+        604,
+        269
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "scholar",
+      "ids": [
+        21062,
+        7417
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "painter",
+      "ids": [
+        33617,
+        261
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "teacher",
+      "ids": [
+        23360
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "builder",
+      "ids": [
+        17850
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "violin",
+      "ids": [
+        9971,
+        36637
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "trumpet",
+      "ids": [
+        376,
+        1510,
+        295
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "canvas",
+      "ids": [
+        19943
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "statue",
+      "ids": [
+        9878,
+        361
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "poetry",
+      "ids": [
+        5368,
+        15149
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "novel",
+      "ids": [
+        38042,
+        301
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "chorus",
+      "ids": [
+        6150,
+        355
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "rhythm",
+      "ids": [
+        81,
+        60154
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "engine",
+      "ids": [
+        8512
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "rocket",
+      "ids": [
+        46790
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "compass",
+      "ids": [
+        30829
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "lantern",
+      "ids": [
+        10715,
+        4160
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "anchor",
+      "ids": [
+        17109
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "pulley",
+      "ids": [
+        79,
+        360,
+        3179
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "circuit",
+      "ids": [
+        66,
+        37268
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "battery",
+      "ids": [
+        74359
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "system",
+      "ids": [
+        8948
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "method",
+      "ids": [
+        4393
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "theory",
+      "ids": [
+        93204
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "signal",
+      "ids": [
+        26622
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "matrix",
+      "ids": [
+        18110
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "vector",
+      "ids": [
+        3215
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "kernel",
+      "ids": [
+        23248
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "network",
+      "ids": [
+        17511
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "number",
+      "ids": [
+        4082
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "circle",
+      "ids": [
+        25857
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "square",
+      "ids": [
+        37476
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "angle",
+      "ids": [
+        4044
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "volume",
+      "ids": [
+        25060
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "energy",
+      "ids": [
+        17489
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "motion",
+      "ids": [
+        48875
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "balance",
+      "ids": [
+        21571
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "memory",
+      "ids": [
+        17269
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "reason",
+      "ids": [
+        19895
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "courage",
+      "ids": [
+        66,
+        60040
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "justice",
+      "ids": [
+        38768
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "freedom",
+      "ids": [
+        24716,
+        8769
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "wisdom",
+      "ids": [
+        48043,
+        5600
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "honesty",
+      "ids": [
+        71,
+        35124,
+        88
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "patience",
+      "ids": [
+        4676,
+        1835
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "travel",
+      "ids": [
+        48510
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "voyage",
+      "ids": [
+        79797,
+        424
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "rescue",
+      "ids": [
+        416,
+        31724
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "harvest",
+      "ids": [
+        12982,
+        7019
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "whisper",
+      "ids": [
+        1312,
+        27370
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "laughter",
+      "ids": [
+        51783
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "silence",
+      "ids": [
+        34804,
+        763
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "mystery",
+      "ids": [
+        76,
+        95257
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "orange",
+      "ids": [
+        34164
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "yellow",
+      "ids": [
+        27869
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "purple",
+      "ids": [
+        56507
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "crimson",
+      "ids": [
+        5082,
+        45445
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "emerald",
+      "ids": [
+        336,
+        24380
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "golden",
+      "ids": [
+        97235
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "scarlet",
+      "ids": [
+        24513,
+        1149
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "indigo",
+      "ids": [
+        484,
+        7836
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "falcon",
+      "ids": [
+        69,
+        46214
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "dolphin",
+      "ids": [
+        67,
+        42970,
+        258
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "panther",
+      "ids": [
+        848,
+        696
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "sparrow",
+      "ids": [
+        77884,
+        651
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "turtle",
+      "ids": [
+        81109
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "beetle",
+      "ids": [
+        1371,
+        295,
+        273
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "salmon",
+      "ids": [
+        19222,
+        1645
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "rabbit",
+      "ids": [
+        86345
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "coffee",
+      "ids": [
+        78117
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "butter",
+      "ids": [
+        65,
+        6207
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "pepper",
+      "ids": [
+        375,
+        6922
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "ginger",
+      "ids": [
+        3173,
+        261
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "almond",
+      "ids": [
+        278,
+        12388
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "cherry",
+      "ids": [
+        331,
+        5400
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "walnut",
+      "ids": [
+        26397,
+        23333
+      ],
+      "how": "raw"
+    },
+    {
+      "word": "noodle",
+      "ids": [
+        77,
+        30607
+      ],
+      "how": "raw"
+    }
+  ],
+  "eff_ratio_sum": 0.5401125010102987,
+  "eff_pre_sum": 0.5378514397889376,
+  "changed_sum": 29.170306503772736,
+  "eff_count": 32,
+  "eff_ratio_mean": 0.016878515656571835,
+  "eff_pre_mean": 0.0168078574934043,
+  "changed_mean": 0.911572078242898
+}
