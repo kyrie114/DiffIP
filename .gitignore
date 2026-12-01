@@ -35,3 +35,7 @@ llm_migration_v5/feats_all/
 llm_migration_v5/feats_qwen3/
 llm_migration_v5/reef_acts/
 llm_migration_v5/**/__pycache__/
+
+# Verification skill proof artifacts & disposable scratch
+/.verify-artifacts/
+/.verify-scratch/
