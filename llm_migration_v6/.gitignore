@@ -1,4 +1,5 @@
 feats_pilot/
 logs/
+results/
 __pycache__/
 *.pyc
