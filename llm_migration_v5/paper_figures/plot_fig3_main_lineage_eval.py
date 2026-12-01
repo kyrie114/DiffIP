@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from collections import defaultdict
 
 from style_config import (
-    V4_DIR, SOTA_DIR, PALETTE, setup_publication_style, style_open_axes,
+    V4_RES, SOTA_DIR, PALETTE, setup_publication_style, style_open_axes,
     save_figure, load_json
 )
 
@@ -17,7 +17,7 @@ def build_fig3():
     meas = load_json(SOTA_DIR / "measured_fill.json")
     mr = load_json(SOTA_DIR / "matched_rule.json")
     sro = load_json(SOTA_DIR / "same_rule_others.json")
-    udata = load_json(V4_DIR / "exp_unrel_result.json")
+    udata = load_json(V4_RES / "exp_unrel_result.json")
 
     # Sanity assertions
     assert mr["ours"]["n_pass"] == 18 and mr["ours"]["n_directions"] == 20

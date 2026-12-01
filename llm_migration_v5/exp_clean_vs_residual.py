@@ -30,7 +30,7 @@ from llm_migration_v4.transforms import make_anisotropic_scale, make_permutation
 from paths import extra_feat_dirs  # noqa: E402
 from suite_sota import linear_cka, load_ours_4layers, locate_ours_feat  # noqa: E402
 
-OUT_JSON = H / "exp_clean_vs_residual_result.json"
+OUT_JSON = H / "sota_scores" / "exp_clean_vs_residual_result.json"
 
 # Mapping between v4/exp_d names and suite_sota keys
 KEY_MAP = {

@@ -1815,8 +1815,10 @@ def plot_all_figures():
     # 图 3（Module C 消融实验：① PCA 维数 + ② 层间选择）—— 直接用真实已跑完数据！
     # ------------------------------------------------------------------
     def _v4_or_v5(fname: str) -> Path:
-        p = H / fname
-        return p if p.exists() else (V4_DIR / fname)
+        for cand in (SOTA_DIR / fname, H / fname, V4_DIR / "results" / fname, V4_DIR / fname):
+            if cand.exists():
+                return cand
+        return V4_DIR / "results" / fname
 
     dim_file = _v4_or_v5("exp_dim_result.json")
     lay_file = _v4_or_v5("exp_layers_result.json")

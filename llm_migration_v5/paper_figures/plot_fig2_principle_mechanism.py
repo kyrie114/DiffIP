@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Polygon
 
 from style_config import (
-    V4_DIR, SOTA_DIR, PALETTE, setup_publication_style, style_open_axes,
+    V4_RES, SOTA_DIR, PALETTE, setup_publication_style, style_open_axes,
     add_panel_label, save_figure, load_json
 )
 
@@ -73,7 +73,7 @@ def build_fig2():
     setup_publication_style(base_fontsize=9.3)
 
     # Load VERIFIED empirical datasets from the repository
-    cache_dir = V4_DIR / "mechanism_small_20261113" / "cache"
+    cache_dir = V4_RES / "mechanism_small_cache"
     c_inst = load_json(cache_dir / "instruct.json")
     c_qwen = load_json(cache_dir / "neg_qwen2_0.5b.json")
     c_gpt2 = load_json(cache_dir / "neg_gpt2.json")

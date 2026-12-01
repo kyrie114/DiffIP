@@ -12,6 +12,7 @@ from matplotlib.patches import FancyBboxPatch, Polygon, FancyArrowPatch, Circle
 ROOT = Path(__file__).resolve().parents[2]
 V5_DIR = ROOT / "llm_migration_v5"
 V4_DIR = ROOT / "llm_migration_v4"
+V4_RES = V4_DIR / "results"
 SOTA_DIR = V5_DIR / "sota_scores"
 OUT_DIR = Path(__file__).resolve().parent
 

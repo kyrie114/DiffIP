@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from style_config import (
-    V4_DIR, SOTA_DIR, PALETTE, setup_publication_style, style_open_axes,
+    V4_RES, SOTA_DIR, PALETTE, setup_publication_style, style_open_axes,
     save_figure, load_json
 )
 
@@ -15,10 +15,10 @@ def build_fig6():
     setup_publication_style(base_fontsize=10.2)
 
     meas = load_json(SOTA_DIR / "measured_fill.json")
-    edim = load_json(V4_DIR / "exp_dim_result.json")
-    elay = load_json(V4_DIR / "exp_layers_result.json")
-    emid2 = load_json(V4_DIR / "exp_d_calib_mid2.json")
-    sa = load_json(V4_DIR / "small_adv" / "results.json")
+    edim = load_json(V4_RES / "exp_dim_result.json")
+    elay = load_json(V4_RES / "exp_layers_result.json")
+    emid2 = load_json(V4_RES / "exp_d_calib_mid2.json")
+    sa = load_json(V4_RES / "small_adv_results.json")
 
     fig, axes = plt.subplots(2, 3, figsize=(15.4, 8.6), dpi=300,
                              gridspec_kw={"wspace": 0.29, "hspace": 0.34})

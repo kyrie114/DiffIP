@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from collections import defaultdict
 
 from style_config import (
-    V4_DIR, V5_DIR, SOTA_DIR, PALETTE, setup_publication_style, style_open_axes,
+    V4_RES, SOTA_DIR, PALETTE, setup_publication_style, style_open_axes,
     save_figure, load_json
 )
 
@@ -15,9 +15,9 @@ def build_fig5():
     setup_publication_style(base_fontsize=9.2)
 
     mech2x2 = load_json(SOTA_DIR / "mechanism_2x2.json")
-    f_data = load_json(V4_DIR / "exp_f_premise.json")
-    eb = load_json(V4_DIR / "exp_b_roc_even4.json")
-    egs = load_json(V5_DIR / "exp_gap_seeds_result.json")
+    f_data = load_json(V4_RES / "exp_f_premise.json")
+    eb = load_json(V4_RES / "exp_b_roc_even4.json")
+    egs = load_json(SOTA_DIR / "exp_gap_seeds_result.json")
 
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16.4, 5.3), dpi=300,
                                         gridspec_kw={"width_ratios": [1.05, 1.12, 1.05], "wspace": 0.28})

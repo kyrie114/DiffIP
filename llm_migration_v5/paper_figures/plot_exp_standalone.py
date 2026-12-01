@@ -7,7 +7,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from style_config import (
-    V4_DIR, V5_DIR, SOTA_DIR, OUT_DIR, PALETTE,
+    V4_RES, SOTA_DIR, OUT_DIR, PALETTE,
     setup_publication_style, style_open_axes, load_json
 )
 
@@ -774,14 +774,14 @@ def build_all():
     cd = load_json(SOTA_DIR / "cross_base_diagnosis.json")
     mech2x2 = load_json(SOTA_DIR / "mechanism_2x2.json")
 
-    udata = load_json(V4_DIR / "exp_unrel_result.json")
-    f_data = load_json(V4_DIR / "exp_f_premise.json")
-    eb = load_json(V4_DIR / "exp_b_roc_even4.json")
-    edim = load_json(V4_DIR / "exp_dim_result.json")
-    elay = load_json(V4_DIR / "exp_layers_result.json")
-    emid2 = load_json(V4_DIR / "exp_d_calib_mid2.json")
-    sa = load_json(V4_DIR / "small_adv" / "results.json")
-    egs = load_json(V5_DIR / "exp_gap_seeds_result.json")
+    udata = load_json(V4_RES / "exp_unrel_result.json")
+    f_data = load_json(V4_RES / "exp_f_premise.json")
+    eb = load_json(V4_RES / "exp_b_roc_even4.json")
+    edim = load_json(V4_RES / "exp_dim_result.json")
+    elay = load_json(V4_RES / "exp_layers_result.json")
+    emid2 = load_json(V4_RES / "exp_d_calib_mid2.json")
+    sa = load_json(V4_RES / "small_adv_results.json")
+    egs = load_json(SOTA_DIR / "exp_gap_seeds_result.json")
 
     build_exp01(mr, sro)
     build_exp02(camo)
