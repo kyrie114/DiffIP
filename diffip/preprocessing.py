@@ -18,12 +18,29 @@ class ProjectionResult:
     n_components: int
 
 
+# sklearn's `svd_solver='auto'` picks the randomized solver whenever
+# max(n_samples, n_features) > 500 and n_components < 0.8 * min(shape), which is
+# the case for every probe cloud in this project. The randomized solver draws
+# its projection from `random_state`, and leaving it at None pulls from numpy's
+# global RNG, so an unseeded call changes the basis on every run and moves the
+# ALS residual with it. Pinning the seed makes both solvers deterministic
+# (`full` ignores it and is exact).
+DEFAULT_PCA_RANDOM_STATE = 0
+
+
 def project_sequences(
     suspect: npt.ArrayLike,
     victim: npt.ArrayLike,
     n_components: int | None = 20,
+    *,
+    random_state: int | None = DEFAULT_PCA_RANDOM_STATE,
 ) -> ProjectionResult:
-    """Validate two sequences and optionally project each with its own PCA."""
+    """Validate two sequences and optionally project each with its own PCA.
+
+    Both sides share `random_state` so a repeat of the same comparison reaches
+    the same basis. It is fixed by default; pass an explicit int to give one job
+    its own projection, or None to restore the old unseeded behaviour.
+    """
     suspect_array = validate_sequence("suspect", suspect)
     victim_array = validate_sequence("victim", victim)
     if suspect_array.shape[1] != victim_array.shape[1]:
@@ -56,8 +73,12 @@ def project_sequences(
     if used_components < 1:
         raise ValueError("not enough observations for PCA projection")
 
-    suspect_projected = PCA(n_components=used_components).fit_transform(suspect_flat)
-    victim_projected = PCA(n_components=used_components).fit_transform(victim_flat)
+    suspect_projected = PCA(
+        n_components=used_components, random_state=random_state
+    ).fit_transform(suspect_flat)
+    victim_projected = PCA(
+        n_components=used_components, random_state=random_state
+    ).fit_transform(victim_flat)
     return ProjectionResult(
         suspect=suspect_projected.reshape(
             suspect_array.shape[0], suspect_array.shape[1], used_components
