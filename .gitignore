@@ -39,3 +39,6 @@ llm_migration_v5/**/__pycache__/
 # Verification skill proof artifacts & disposable scratch
 /.verify-artifacts/
 /.verify-scratch/
+
+# Personal pstack reference (not part of DiffIP)
+/pstack-reference.md
