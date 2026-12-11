@@ -42,3 +42,10 @@ llm_migration_v5/**/__pycache__/
 
 # Personal pstack reference (not part of DiffIP)
 /pstack-reference.md
+
+# MiMoCode harness session state
+/.mimocode/
+
+# llm_migration_v7 regenerable intermediates (EAPT work in progress)
+/llm_migration_v7/eapt_cache/
+/llm_migration_v7/figs/
