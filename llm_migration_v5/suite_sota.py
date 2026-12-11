@@ -460,8 +460,14 @@ def locate_ours_feat(key: str) -> Path | None:
     return None
 
 
-def load_ours_4layers(key_or_path: str | Path) -> np.ndarray:
-    """Load [32, 3, 4, 128, D] float32 array for `key_or_path`, slicing even4 if from feats_all."""
+def load_ours_4layers(key_or_path: str | Path, n_layers: int = N_LAYERS) -> np.ndarray:
+    """Load [32, 3, n_layers, 128, D] float32 array for `key_or_path`.
+
+    n_layers is the probe depth. When the cache already holds exactly that many
+    layers it is returned as is; otherwise it is sliced out of a full-layer cache
+    with `even_layers(total, n_layers)`. Set N_LAYERS at collection time and pass
+    the same value here to keep both sides on the same probe positions.
+    """
     if isinstance(key_or_path, Path):
         path = key_or_path
     else:
@@ -470,10 +476,10 @@ def load_ours_4layers(key_or_path: str | Path) -> np.ndarray:
         raise FileNotFoundError(f"Missing Ours feature for {key_or_path}. Run: python suite_sota.py collect_ours {key_or_path}")
     z = np.load(path)
     pert = z["pert"]
-    if pert.shape[2] == 4:
+    if pert.shape[2] == n_layers:
         return pert
     total = int(z["total"]) if "total" in z else pert.shape[2]
-    idx = even_layers(total, 4)
+    idx = even_layers(total, n_layers)
     return pert[:, :, idx]
 
 
@@ -1091,13 +1097,14 @@ def evaluate_mechanism_2x2() -> dict:
 # ==============================================================================
 
 def per_layer_joint_scores(sus_4l: np.ndarray, vic_4l: np.ndarray, dims: int = 8) -> tuple[np.ndarray, np.ndarray]:
-    """Per-layer exp(-d_l) and exp(-(1-R_l^2)) after one PCA on all four layers.
+    """Per-layer exp(-d_l) and exp(-(1-R_l^2)) after one PCA on all probe layers.
 
     This is the layer split inside score_ours_pair / score_ours_pair_normalized, not a fresh PCA per layer.
+    The probe depth is taken from the arrays (axis 2), so any K works.
     """
-    n_prompt, n_seed = sus_4l.shape[0], sus_4l.shape[1]
-    raw = np.zeros((n_prompt, n_seed, 4), dtype=np.float64)
-    norm = np.zeros((n_prompt, n_seed, 4), dtype=np.float64)
+    n_prompt, n_seed, n_layers = sus_4l.shape[0], sus_4l.shape[1], sus_4l.shape[2]
+    raw = np.zeros((n_prompt, n_seed, n_layers), dtype=np.float64)
+    norm = np.zeros((n_prompt, n_seed, n_layers), dtype=np.float64)
     for p in range(n_prompt):
         for k in range(n_seed):
             pr = project_sequences(sus_4l[p, k, :, :128], vic_4l[p, k, :, :128], dims)
@@ -1113,13 +1120,17 @@ def per_layer_joint_scores(sus_4l: np.ndarray, vic_4l: np.ndarray, dims: int = 8
 
 
 def score_ours_pair(sus_4l: np.ndarray, vic_4l: np.ndarray, dims: int = 8) -> tuple[np.ndarray, float]:
-    """Return [32, 3] similarity matrix exp(-mean_l MSE_l) and elapsed seconds."""
+    """Return [32, 3] similarity matrix exp(-mean_l MSE_l) and elapsed seconds.
+
+    Probe depth comes from sus_4l.shape[2], so K=3, 4, 8, ... all work unchanged.
+    """
     t0 = time.time()
+    n_layers = sus_4l.shape[2]
     sims = np.zeros((32, 3), dtype=np.float64)
     for p in range(32):
         for k in range(3):
             pr = project_sequences(sus_4l[p, k, :, :128], vic_4l[p, k, :, :128], dims)
-            dl = [fit_step_alignment(pr.suspect[i], pr.victim[i]).distance for i in range(4)]
+            dl = [fit_step_alignment(pr.suspect[i], pr.victim[i]).distance for i in range(n_layers)]
             sims[p, k] = math.exp(-sum(dl) / len(dl))
     return sims, float(time.time() - t0)
 
@@ -1128,21 +1139,22 @@ def score_ours_pair_normalized(sus_4l: np.ndarray, vic_4l: np.ndarray, dims: int
     """Per-layer victim-variance normalized residual 1 - R_l^2 = MSE_l / Var(Y_l) in [0, 1].
 
     Fixes cross-architecture scale imbalance (Qwen3 high-norm intermediate layers vs MPT low-norm layers)
-    without altering suspect-side GL(d) affine invariance.
+    without altering suspect-side GL(d) affine invariance. Probe depth comes from the arrays (axis 2).
     Returns:
         sims_norm: [32, 3] bounded similarity exp(-mean_l(1 - R_l^2)) in [exp(-1), 1]
-        nmse_layers: [32, 3, 4] per-layer 1 - R_l^2
-        vic_vars: [32, 3, 4] victim PCA-d energy Var(Y_l)
+        nmse_layers: [32, 3, K] per-layer 1 - R_l^2
+        vic_vars: [32, 3, K] victim PCA-d energy Var(Y_l)
         elapsed_sec: float
     """
     t0 = time.time()
+    n_layers = sus_4l.shape[2]
     sims_norm = np.zeros((32, 3), dtype=np.float64)
-    nmse_layers = np.zeros((32, 3, 4), dtype=np.float64)
-    vic_vars = np.zeros((32, 3, 4), dtype=np.float64)
+    nmse_layers = np.zeros((32, 3, n_layers), dtype=np.float64)
+    vic_vars = np.zeros((32, 3, n_layers), dtype=np.float64)
     for p in range(32):
         for k in range(3):
             pr = project_sequences(sus_4l[p, k, :, :128], vic_4l[p, k, :, :128], dims)
-            for i in range(4):
+            for i in range(n_layers):
                 vic_i = pr.victim[i]
                 vc = vic_i - vic_i.mean(axis=0, keepdims=True)
                 vvar = float(np.mean(np.sum(vc * vc, axis=1)))

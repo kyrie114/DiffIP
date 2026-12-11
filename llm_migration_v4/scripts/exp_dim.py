@@ -19,7 +19,7 @@
   若这样一个都不剩，就在全部通过维里按同一顺序取。原因 best_passing。
 
 N=128。特征用已经采好的均匀 4 层，不覆盖 `scores/`。
-若重打的 8 维、20 维和已存分数的最大绝对差超过 1e-3，不改默认维。
+复算门：重打与已存分数的最大绝对差超过 1e-3 就不改默认维，d=8 和 d=20 一视同仁。
 """
 from __future__ import annotations
 
@@ -35,8 +35,14 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 import numpy as np
 
-H = Path(__file__).resolve().parent
-sys.path.insert(0, str(H))
+SCRIPTS = Path(__file__).resolve().parent
+# Data root is the parent of scripts/. The historical scripts were moved into
+# scripts/ during the repo cleanup, which broke `H = Path(__file__).parent` as a
+# data path; keep SCRIPTS for imports and H for data.
+H = SCRIPTS.parent
+for _p in (SCRIPTS, H):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 import score  # noqa: E402
 from exp_d_prompt_calib import margins_for, one_direction  # noqa: E402
 
@@ -55,9 +61,18 @@ NEG_PAIRS = (
 MARGIN_GAIN = 0.02
 STD_SLACK = 0.01
 STORED = H / "scores"
-OUT_DIR = H / "scores_dim"
-RESULT = H / "exp_dim_result.json"
+# Dimension sweep outputs are overridable so a verification rerun cannot
+# clobber the frozen exp_dim_result.json / scores_dim/.
+OUT_DIR = H / os.environ.get("V4_DIM_OUTDIR", "scores_dim")
+RESULT = H / os.environ.get("V4_DIM_RESULT", "exp_dim_result.json")
 IDENT_TOL = 1e-3
+# Every dimension with a stored baseline must reproduce within IDENT_TOL.
+# d=20 used to be exempt as "known-unstable" because it drifted run to run. The
+# drift came from sklearn's randomized PCA solver, which was unseeded and is
+# worse conditioned the deeper it truncates into the flat tail of the spectrum.
+# The solver is pinned now (diffip.preprocessing.DEFAULT_PCA_RANDOM_STATE) and
+# scores/ was regenerated under it, so both dimensions gate equally.
+IDENT_GATE_DIMS = (8, 20)
 
 
 def choose(records):
@@ -130,7 +145,12 @@ def _stored_map(name, dims):
 
 
 def ident_max(per_pair):
-    worst = 0.0
+    """Per-dim max |sim - stored| for every dimension that has stored scores.
+
+    Returns ({dims: worst}, detail). Callers gate on IDENT_GATE_DIMS, which now
+    covers both stored dimensions.
+    """
+    by_dim = {}
     detail = {}
     for name, rows in per_pair.items():
         for dims in (8, 20):
@@ -143,8 +163,8 @@ def ident_max(per_pair):
             m = float(max(diffs)) if diffs else None
             detail[f"{name}/d{dims}"] = m
             if m is not None:
-                worst = max(worst, m)
-    return worst, detail
+                by_dim[dims] = max(by_dim.get(dims, 0.0), m)
+    return by_dim, detail
 
 
 def record_for(table, dims):
@@ -208,13 +228,15 @@ def main():
     OUT_DIR.mkdir(exist_ok=True)
     for name, rows in per_pair.items():
         (OUT_DIR / f"main_{name}.json").write_text(json.dumps(rows))
-    worst, detail = ident_max(per_pair)
-    print(f"ident max |dsim| vs stored d8/d20 = {worst:.3e}", flush=True)
+    ident_by_dim, detail = ident_max(per_pair)
+    gate_worst = max((ident_by_dim.get(d, 0.0) for d in IDENT_GATE_DIMS), default=0.0)
+    for d in sorted(ident_by_dim):
+        print(f"ident d{d} max |dsim| vs stored = {ident_by_dim[d]:.3e}", flush=True)
     table = {name: rows for name, rows in per_pair.items()}
     records = [record_for(table, d) for d in DIMS]
     stat_dims, stat_reason = choose(records)
     chosen, reason = stat_dims, stat_reason
-    if worst > IDENT_TOL:
+    if gate_worst > IDENT_TOL:
         chosen, reason = 8, "rescore_mismatch"
     result = {
         "N": N,
@@ -222,7 +244,9 @@ def main():
         "margin_gain": MARGIN_GAIN,
         "std_slack": STD_SLACK,
         "ident_tol": IDENT_TOL,
-        "ident_max_abs": worst,
+        "ident_gate_dims": list(IDENT_GATE_DIMS),
+        "ident_max_abs": gate_worst,
+        "ident_max_abs_by_dim": {str(k): v for k, v in sorted(ident_by_dim.items())},
         "ident_worst_cells": {k: v for k, v in detail.items() if v is not None and v > 1e-5},
         "statistical_choice": {"dims": stat_dims, "reason": stat_reason},
         "chosen_dims": chosen,
@@ -230,7 +254,10 @@ def main():
         "records": [{k: v for k, v in r.items()} for r in records],
     }
     RESULT.write_text(json.dumps(result, indent=1, ensure_ascii=False))
-    print(f"DONE chosen={chosen} reason={reason} ident={worst:.3e}", flush=True)
+    print(f"DONE chosen={chosen} reason={reason} "
+          f"ident_gate={gate_worst:.3e} ident_by_dim="
+          + " ".join(f"d{d}={ident_by_dim.get(d, 0.0):.2e}" for d in sorted(ident_by_dim)),
+          flush=True)
 
 
 if __name__ == "__main__":

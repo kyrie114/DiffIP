@@ -43,8 +43,14 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 import numpy as np
 
-H = Path(__file__).resolve().parent
-sys.path.insert(0, str(H))
+SCRIPTS = Path(__file__).resolve().parent
+# Data root is the parent of scripts/. The historical scripts were moved into
+# scripts/ during the repo cleanup, which broke `H = Path(__file__).parent` as a
+# data path; keep SCRIPTS for imports and H for data.
+H = SCRIPTS.parent
+for _p in (SCRIPTS, H):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 import score  # noqa: E402
 from common import even_layers  # noqa: E402
 from exp_d_prompt_calib import auc  # noqa: E402
@@ -53,8 +59,10 @@ from exp_dim import MARGIN_GAIN, STD_SLACK  # noqa: E402
 N = 128
 FEATS = H / "feats_all"
 OLD = H / "feats"
-OUT_DIR = H / "scores_layers"
-RESULT = H / "exp_layers_result.json"
+# Depth sweep outputs are overridable so a supplementary run (e.g. uniform3)
+# cannot clobber the frozen exp_layers_result.json / scores_layers/.
+OUT_DIR = H / os.environ.get("V4_LAYER_OUTDIR", "scores_layers")
+RESULT = H / os.environ.get("V4_LAYER_RESULT", "exp_layers_result.json")
 IDENT_TOL = 1e-3
 COLLECTED = [
     "fine_tune", "neg_pruned_sparsegpt", "neg_qwen2_5_7b", "neg_llama3_8b",
@@ -68,7 +76,13 @@ NEG_PAIRS = (
 )
 UNIFORM8_32 = [0, 4, 9, 13, 18, 22, 26, 31]
 CAN_REPLACE = ("uniform8", "all")
-SUBSETS = ("control", "uniform8", "all", "last4")
+# Frozen protocol subsets. V4_LAYER_SUBSETS overrides the list for a
+# supplementary depth run; anything not in CAN_REPLACE is report-only.
+SUBSETS = tuple(
+    s for s in os.environ.get(
+        "V4_LAYER_SUBSETS", "control,uniform8,all,last4"
+    ).split(",") if s
+)
 
 # Filled in the parent before the pool is forked. Workers only read.
 ARRAYS: dict[str, np.ndarray] = {}
@@ -105,11 +119,13 @@ def subset_index(total, control, subset, peer_total):
     """Layer indices for one model. `peer_total` is the other side's depth.
 
     Lengths match across the pair. See the module docstring for the Qwen case.
+
+    `uniform{N}` is the generic depth knob: it picks N evenly spaced layers
+    including both ends via `even_layers(total, N)`, e.g. `uniform3` -> [0, 16, 31]
+    on a 32-layer model. `uniform8` keeps its historical spelling.
     """
     if subset == "control":
         idx = list(control)
-    elif subset == "uniform8":
-        idx = list(UNIFORM8_32) if total == 32 else even_layers(total, 8)
     elif subset == "last4":
         idx = list(range(total - 4, total))
     elif subset == "all":
@@ -119,6 +135,11 @@ def subset_index(total, control, subset, peer_total):
             idx = list(range(total))
         else:
             idx = even_layers(total, peer_total)
+    elif subset.startswith("uniform"):
+        n = int(subset[len("uniform"):])
+        if n < 1 or n > total:
+            raise SystemExit(f"{subset}: need 1 <= N <= {total}")
+        idx = list(UNIFORM8_32) if (subset == "uniform8" and total == 32) else even_layers(total, n)
     else:
         raise SystemExit(subset)
     if any(i < 0 or i >= total for i in idx):
@@ -180,7 +201,11 @@ def direction(table, anchor, test, subset):
 
 
 def choose_subset(records):
-    """Baseline is control. Only uniform8 and all may become the default."""
+    """Baseline is control. Only uniform8 and all may become the default.
+
+    Subsets absent from `records` are skipped, so a supplementary depth run
+    (e.g. control + uniform3) does not have to replay the whole frozen roster.
+    """
     by = {r["subset"]: r for r in records}
     base = by["control"]
     passing = [r for r in records if r["passed"]]
@@ -194,8 +219,8 @@ def choose_subset(records):
             and r["std"] <= base["std"] + STD_SLACK
         ]
         if not better:
-            last = by["last4"]
-            if (last["passed"]
+            last = by.get("last4")
+            if (last is not None and last["passed"]
                     and last["margin"] >= base["margin"] + MARGIN_GAIN
                     and last["std"] <= base["std"] + STD_SLACK):
                 return "control", "last4_not_a_default"
@@ -203,6 +228,8 @@ def choose_subset(records):
         better.sort(key=lambda r: (-r["margin"], r["std"], r["subset"]))
         return better[0]["subset"], "clear_gain"
     eligible = [r for r in passing if r["subset"] in CAN_REPLACE]
+    if not eligible:
+        return "control", "none_passed"
     best_std = min(r["std"] for r in eligible)
     stable = [r for r in eligible if r["std"] <= best_std + STD_SLACK]
     pool = stable or eligible
@@ -230,6 +257,9 @@ def _self_test():
 def main():
     _self_test()
     dim_path = H / "exp_dim_result.json"
+    if not dim_path.exists():
+        # frozen outputs were consolidated into results/ during the repo cleanup
+        dim_path = H / "results" / "exp_dim_result.json"
     if not dim_path.exists():
         raise SystemExit("missing exp_dim_result.json — run exp_dim.py first")
     dims = int(json.loads(dim_path.read_text())["chosen_dims"])

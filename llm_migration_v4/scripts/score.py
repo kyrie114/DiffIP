@@ -37,7 +37,15 @@ except Exception:
 
 import numpy as np
 
-from common import (H, MAIN, DISTILL, DIMS, N_GRID, PROMPTS, SEED_SETS)
+# `common` lives in the data root, one level up from scripts/. The historical
+# scripts were moved into scripts/ during the repo cleanup, so `from common`
+# no longer resolves from the script directory alone.
+SCRIPTS = Path(__file__).resolve().parent
+for _p in (SCRIPTS, SCRIPTS.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+from common import (H, MAIN, DISTILL, DIMS, N_GRID, PROMPTS, SEED_SETS)  # noqa: E402
 sys.path.insert(0, str(H.parent))
 from diffip.preprocessing import project_sequences  # noqa: E402
 from diffip.reversion import fit_step_alignment  # noqa: E402
