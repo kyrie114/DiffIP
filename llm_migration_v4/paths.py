@@ -24,15 +24,54 @@ PRIVATE_ROOT = Path("/data/lushunxin_data")
 LEGACY_MODELS = Path("/data/luo_lixuan/llms")
 
 
-def resolve_models_dir() -> Path:
+def model_roots() -> list[Path]:
+    """Every directory that may hold a checkpoint.
+
+    New downloads live on the lushunxin data disk. Checkpoints already stored
+    under luo_lixuan stay there. A name is resolved from the first root that
+    actually contains it, so the two disks are used together.
+    """
+    roots: list[Path] = []
+    seen: set[str] = set()
+
+    def add(path: Path) -> None:
+        key = str(path)
+        if key in seen or not path.exists():
+            return
+        roots.append(path)
+        seen.add(key)
+
+    add(PRIVATE_ROOT / "models")
     for var in ("DIFFIP_MODELS_DIR", "V4_MODELS"):
         val = os.environ.get(var, "").strip()
         if val:
-            return Path(val)
-    for cand in (ROOT / "data" / "models", PRIVATE_ROOT / "models"):
+            add(Path(val))
+    add(ROOT / "data" / "models")
+    add(LEGACY_MODELS)
+    return roots
+
+
+def find_model(name: str) -> Path:
+    """Return the checkpoint directory for ``name`` on either data disk."""
+    for root in model_roots():
+        cand = root / name
         if cand.exists():
             return cand
-    return LEGACY_MODELS
+    home = PRIVATE_ROOT / "models"
+    home.mkdir(parents=True, exist_ok=True)
+    return home / name
+
+
+def resolve_models_dir() -> Path:
+    """Preferred root for new checkpoints: the lushunxin data disk.
+
+    Lookups of an existing name still search every root via ``find_model``.
+    """
+    home = PRIVATE_ROOT / "models"
+    if home.exists():
+        return home
+    roots = model_roots()
+    return roots[0] if roots else LEGACY_MODELS
 
 
 def resolve_data_dir() -> Path | None:
