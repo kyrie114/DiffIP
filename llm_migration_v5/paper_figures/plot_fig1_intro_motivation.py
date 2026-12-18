@@ -16,7 +16,7 @@ def build_fig1_motivation():
     )
 
     # =========================================================================
-    # PANEL (a): Clean Representations (REEF) vs. Paired Perturbation (PertGeo)
+    # PANEL (a): Clean Representations (REEF) vs. Paired Perturbation (LLMIP)
     # =========================================================================
     style_open_axes(ax1, grid_axis="x")
     rows = [
@@ -49,10 +49,10 @@ def build_fig1_motivation():
     )
     bars_o = ax1.barh(
         y - h / 2, ours_vals, height=h, facecolor="#FFFFFF", edgecolor="#1F77B4",
-        linewidth=1.1, hatch="+++", label="PertGeo", zorder=3
+        linewidth=1.1, hatch="+++", label="LLMIP", zorder=3
     )
 
-    # Selective crisp value callouts highlighting REEF inversion vs PertGeo margin
+    # Selective crisp value callouts highlighting REEF inversion vs LLMIP margin
     for idx, (name, rv, ov, is_pos) in enumerate(rows):
         yi = y[idx]
         if is_pos:
@@ -89,7 +89,7 @@ def build_fig1_motivation():
         ("HuRef",      [0.9959, 0.3153, 0.5248], "#FF7F0E", "\\\\\\"),
         ("AWM",        [0.9993, 0.2184, 0.0362], "#9467BD", "xx"),
         ("REEF",       [0.9676, 0.9104, 0.9410], "#2CA02C", "////"),
-        ("PertGeo",    [0.634905, 0.6025000555, 0.6201], "#1F77B4", "+++"),
+        ("LLMIP",    [0.634905, 0.6025000555, 0.6201], "#1F77B4", "+++"),
     ]
 
     ax2.axhline(0.970, color="#2CA02C", ls=":", lw=1.35, label="REEF neg. 0.970", zorder=2)
@@ -100,7 +100,7 @@ def build_fig1_motivation():
         ax2.bar(x2 + offset, vals, width=w2, facecolor="#FFFFFF", edgecolor=ec,
                 linewidth=1.1, hatch=ht, label=lbl, zorder=3)
         for bi, v in enumerate(vals):
-            if lbl == "PertGeo":
+            if lbl == "LLMIP":
                 ax2.text(x2[bi] + offset, v + 0.020, f"{v:.3f}", ha="center", va="bottom",
                          fontsize=7.0, fontweight="bold", color="#1B4F72", zorder=4)
             elif bi >= 1 and lbl in ("HuRef", "AWM"):

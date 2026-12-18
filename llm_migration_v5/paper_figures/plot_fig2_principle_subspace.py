@@ -28,7 +28,7 @@ HALO_G = [pe.withStroke(linewidth=2.2, foreground=GOLD_FILL)]
 
 
 def als_align(X: np.ndarray, Y: np.ndarray, max_iter: int = 80):
-    """Exact closed-form ALS matching PertGeo: min_{Q in O(d), S=diag(lam)} ||Q S X - Y||_F^2."""
+    """Exact closed-form ALS matching LLMIP: min_{Q in O(d), S=diag(lam)} ||Q S X - Y||_F^2."""
     Xc = X - X.mean(axis=1, keepdims=True)
     Yc = Y - Y.mean(axis=1, keepdims=True)
     d = X.shape[0]
@@ -140,7 +140,7 @@ def build_fig2_subspace():
     ]).T
     uv_pts -= uv_pts.mean(axis=1, keepdims=True)
 
-    # Authentic PertGeo d=8, N=128 closed-form ALS residual verification
+    # Authentic LLMIP d=8, N=128 closed-form ALS residual verification
     rng = np.random.default_rng(42)
     d_pca, n_probes = 8, 128
     Y_full = np.zeros((d_pca, n_probes))

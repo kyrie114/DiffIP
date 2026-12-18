@@ -1,6 +1,6 @@
-# DiffIP: Representation Fingerprinting for Diffusion Models & LLMs
+# LLMIP: Representation Fingerprinting for Large Language Models
 
-本项目研究将 DiffIP（表示对齐与几何回退指纹）迁移到大语言模型（LLM）的白盒谱系溯源与版权检测。
+LLMIP（*LLM Intellectual Property*）是扩散模型表示指纹方法 DiffIP（*Diff*usion model *IP* protection，见 `Li2025DiffIP`）在大语言模型上的对应工作，研究 LLM 的白盒谱系溯源与版权检测。代码与环境命名（`diffip/`、`DiffIPMetric`、`diffip-llm`、`DIFFIP_*`）沿用历史名。
 
 ---
 
