@@ -4,7 +4,55 @@
 
 ---
 
-## 2026-12-12 · EAPT 陪审团判定：从手调阈值到标签置换检验
+## 2026-12-18 · 反事实提示词探针（AttnDiff 语义冲突对）
+
+### 问题
+
+LLMIP 的 32 条探针提示全是干净中性文本。姊妹项目 AttnDiff 用「事实陈述 ↔ 最小语义翻转的反事实陈述」配对（如 `will never intersect` → `will always intersect`）构造探针。要回答：把干净提示换成反事实提示，微扰几何指纹的正负分离是否改变？
+
+### 做法
+
+三臂对照（`experiments/v4/scripts/exp_cf_prompts.py`，collect/score/report 三个子命令）：
+
+- `clean`：原 32 条干净提示（基线）；
+- `orig`：AttnDiff 的事实陈述侧；
+- `cf`：**反事实陈述**侧（corrupted，最小语义翻转）。
+
+提示集取自 `~/work/AttnDiff/dataset/dataset_120.json`，按 5 主题（数学/编程/经济/医学/日常）分层抽 32 对，落盘 `experiments/v4/datasets/prompts_attndiff_pairs.json`。协议与 v4 冻结版一致（σ=2e-3、SEED_SETS 3 组、N_MAX=128、even4、PCA+ALS、S=exp(−mean FVU)），噪声仍在 CPU 用冻结生成器抽取、前向走 GPU（v7 `collect_missing.py` 模式）。面板：victim + fine_tune + derivative_cn（正）+ qwen2.5-7B / llama3-8B / llama1-7B（负）。特征写 `/data/lushunxin_data/outputs/diffip/feats_v4_cfexp/{clean,orig,cf}/`，只写新路径。
+
+### 结果
+
+N=128、d=8（跨 32 提示 × 3 seeds 均值）：
+
+| 模型 | clean | orig（事实） | cf（反事实） |
+|---|---|---|---|
+| fine_tune | 0.365 | 0.752 | 0.753 |
+| derivative_cn | 0.312 | 0.748 | 0.749 |
+| neg_qwen2_5_7b | 0.255 | 0.691 | 0.697 |
+| neg_llama3_8b | 0.255 | 0.692 | 0.697 |
+| neg_llama1_7b | 0.254 | 0.691 | 0.697 |
+| **正负间隔（min正−max负）** | **0.057** | **0.056** | **0.052** |
+
+1. **换反事实提示不影响判定**：三臂间隔几乎持平（0.057 / 0.056 / 0.052）；cf 比同句式事实版少 ~0.004，约 1 个 seed 噪声量级。低 N 时（N=20）cf 甚至略好于 orig（0.034 vs 0.031）。
+2. **陈述句式抬高全体绝对相似度 ~0.39（正负同涨）**：orig/cf 两臂全体从 0.25–0.37 涨到 0.69–0.75——这就是已知的跨提示难度共变；间隔/裕度口径不受影响，佐证绝对分不能直接当判据。
+3. **干净臂复现校验通过**：GPU 采集的 clean 臂与历史 CPU 基线一致（fine_tune 0.3652 vs 0.3634，间隔 0.0574 vs 0.0574），说明「CPU 抽噪声 + GPU 前向」与冻结协议数值等价。
+
+### 产物
+
+| 文件 | 内容 |
+|---|---|
+| `experiments/v4/scripts/exp_cf_prompts.py` | 三臂 collect/score/report 驱动 |
+| `experiments/v4/datasets/prompts_attndiff_pairs.json` | 32 对语义冲突提示（topic 分层，源自 AttnDiff dataset_120） |
+| `experiments/v4/results/exp_cf_prompts_result.json` | 全量行数据 + 分臂汇总 + 历史基线对照 |
+| `/data/lushunxin_data/outputs/diffip/feats_v4_cfexp/{clean,orig,cf}/` | 三臂特征（新路径，未触碰既有 feats*/scores*） |
+
+### 坑（供后来者）
+
+1. **绝对相似度受提示句式主导**：同为 7B 谱系面板，陈述句提示把正负分一起抬高 ~0.39。任何跨提示集比较只能看间隔/裕度，不能比绝对分。
+2. **`common.build_main` 解包 bug（已修）**：普通分支返回 4 元组但 `collect.py` 解包 5 个（`weight_perm`/`prune_dpoff` 分支返回 5 元组，而 `v5/collect_reef.py` 解包 4 个）——两边都会崩。现统一 5 元组 `(model, tok, embed_fn, perm_idx, kept_layers)`，回归测试 `tests/test_build_main.py`。
+3. **scoring 池别开 BLAS 多线程**：PCA 的 `svd_solver="full"` 在多进程 worker 里各开满线程会把机器打到 load 500+，job 吞吐反而掉到个位数；worker 设 `OMP_NUM_THREADS=1` 后 5760 jobs / 12 workers ≈ 6 分钟。
+
+---
 
 ### 问题
 

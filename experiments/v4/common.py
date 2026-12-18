@@ -363,4 +363,4 @@ def build_main(name):
         return m, t, (lambda ids: E(ids)), None, kept
     m, t = load(model_path(name))
     E = m.get_input_embeddings()
-    return m, t, (lambda ids: E(ids)), None
+    return m, t, (lambda ids: E(ids)), None, None

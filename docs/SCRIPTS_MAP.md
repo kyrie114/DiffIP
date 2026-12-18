@@ -48,6 +48,7 @@
   - [`common.py`](../experiments/v4/common.py)：32 条固定探针 `PROMPTS`、3 组种子、均匀 4 层 `even_layers` 及离线模型加载 `load()`。
   - [`exp_d_prompt_calib.py`](../experiments/v4/exp_d_prompt_calib.py)：实验 D 零泄漏同题相对校准 `one_direction()`。
 - **历史 7B 采集、评分与消融脚本：`experiments/v4/scripts/`（30 个）**，结果集中存于 `experiments/v4/results/`（包含已冻结的 `exp_*.json`、`adv_scores/`、`small_adv_results.json` 与 `mechanism_small_cache/`）。
+  - [`exp_cf_prompts.py`](../experiments/v4/scripts/exp_cf_prompts.py)：反事实提示词三臂对照（clean / AttnDiff 事实 orig / 反事实 cf），提示集 [`datasets/prompts_attndiff_pairs.json`](../experiments/v4/datasets/prompts_attndiff_pairs.json)，结果 [`results/exp_cf_prompts_result.json`](../experiments/v4/results/exp_cf_prompts_result.json)（结论见 [`WORKLOG.md`](WORKLOG.md) 2026-12-18 条目）。
 
 ---
 
