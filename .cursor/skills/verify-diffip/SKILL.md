@@ -12,10 +12,9 @@ DiffIP is a Python library (`diffip/`) and research CLI suite (`examples/`, `llm
 
 DiffIP has no long-running server daemon; every entry point is a short-lived Python CLI.
 
-1. **Resolve the Python interpreter**:
-   - On Windows, use `D:\Dev\Miniconda3\envs\ai-eng\python.exe` (or set `DIFFIP_PYTHON`).
-   - On the Linux GPU server, activate the `diffip-llm` conda environment (or set `DIFFIP_PYTHON=/path/to/diffip-llm/bin/python`).
-2. **Isolate mutating runs from the main working tree**:
+1. **Resolve the Python interpreter.** `control_diffip.py` picks it in this order: `$DIFFIP_PYTHON` if set; on Windows `D:\Dev\Miniconda3\envs\ai-eng\python.exe` when that file exists; on this Linux host `~/miniconda3/envs/diffip-llm/bin/python` (currently `/home/lushunxin/miniconda3/envs/diffip-llm/bin/python`) when that file exists; otherwise the interpreter that launched the helper. Invoke the helper with any `python3`; do not rely on the base conda env, which lacks `torch`.
+2. **Ready means `doctor` exits 0** with `healthy: true`. `gpu_ready` may stay false when torch is the CPU build (`cuda_available: false`). That is still a usable state for offline CLI features. Full 7B/8B extraction additionally needs `gpu_ready: true`.
+3. **Isolate mutating runs from the main working tree**:
    Any feature that writes output files (`diffip-core`, `stage0-clean-vs-residual`, `stage1-pilot-score`) MUST run inside an isolated git worktree and disposable `DIFFIP_DATA_DIR` created by:
    ```bash
    python .cursor/skills/verify-diffip/scripts/control_diffip.py setup-worktree --run-id <run-id>
@@ -90,3 +89,4 @@ All verification logic lives in one executable helper script: [`.cursor/skills/v
 - **Stage 1 offline stand-in scaffolding**: `python .cursor/skills/verify-diffip/scripts/control_diffip.py seed-stage1 --data-dir <data-dir> [--variant brd_raw_0.05] [--dim 32]`
 - **Execute & record**: `python .cursor/skills/verify-diffip/scripts/control_diffip.py run --run-id <run-id> --feature <feature-id> [--cwd <dir>] [--data-dir <dir>] [--models-dir <dir>] [--copy-out <src:dst>] -- <cmd...>`
 - **Teardown**: `python .cursor/skills/verify-diffip/scripts/control_diffip.py cleanup --run-id <run-id>`
+- **Overleaf figure check**: `python .cursor/skills/verify-diffip/scripts/check_overleaf_figs.py` (also invoked through `run`, see `features/paper-audit.md`). Prints `overleaf_imgs_ok: 9` when every `\\includegraphics` target under `paper_overleaf/figures/` exists.

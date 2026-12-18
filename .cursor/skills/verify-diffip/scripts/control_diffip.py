@@ -29,14 +29,18 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 SCRATCH_BASE = REPO_ROOT / ".verify-scratch"
 ARTIFACTS_BASE = REPO_ROOT / ".verify-artifacts"
 WINDOWS_DEFAULT_PY = Path(r"D:\Dev\Miniconda3\envs\ai-eng\python.exe")
+LINUX_DEFAULT_PY = Path.home() / "miniconda3" / "envs" / "diffip-llm" / "bin" / "python"
 
 
 def resolve_python() -> str:
+    """Prefer an explicit override, then the machine env that can import torch."""
     env_py = os.environ.get("DIFFIP_PYTHON", "").strip()
     if env_py:
         return env_py
     if os.name == "nt" and WINDOWS_DEFAULT_PY.exists():
         return str(WINDOWS_DEFAULT_PY)
+    if LINUX_DEFAULT_PY.is_file():
+        return str(LINUX_DEFAULT_PY)
     return sys.executable
 
 

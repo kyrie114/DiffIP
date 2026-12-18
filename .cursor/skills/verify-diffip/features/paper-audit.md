@@ -6,7 +6,7 @@ Paper audit verifies that every headline metric in the experimental chapter matc
 
 - `chapter-consistency` validates `llm_migration_v5/docs/实验章节.md` against frozen JSONs via `check_paper_chapter.py`.
 - `boundary-unit` validates packed QKV splitting and joint-layer ALS score equivalence via `test_boundary_scores.py`.
-- `paper-figures-integrity` verifies all `\includegraphics` targets in `paper_overleaf/main.tex` and all JSON inputs in `llm_migration_v5/paper_figures/`.
+- `paper-figures-integrity` verifies every `\includegraphics` target in `paper_overleaf/main.tex` exists under `paper_overleaf/figures/` (`\graphicspath{{figures/}}`).
 
 ## How to get to it (user POV)
 
@@ -22,7 +22,7 @@ Preconditions:
 
 - **Check experimental chapter consistency.** Run `control_diffip.py run --run-id <run-id> --feature paper-audit --cwd . -- python llm_migration_v5/scripts/check_paper_chapter.py`. Exit code `0` and stdout ends with `CHECK_OK` (including `20-pair 18/20 accuracy 11409/11520` and `four-base Ours 0.9995 / 0.9999 / 0.9999 / 0.9757`).
 - **Run boundary unit tests.** Run `control_diffip.py run --run-id <run-id> --feature paper-audit-unit --cwd . -- python llm_migration_v5/scripts/test_boundary_scores.py`. Exit code `0` and stderr reports `Ran 2 tests ... OK`.
-- **Check Overleaf figures and plotting JSON inputs.** Run `control_diffip.py run --run-id <run-id> --feature paper-audit-figs --cwd . -- python -c "import re, pathlib; tex=pathlib.Path('paper_overleaf/main.tex').read_text(encoding='utf-8'); imgs=re.findall(r'\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}', tex); miss=[i for i in imgs if not (pathlib.Path('paper_overleaf/figures')/i).exists()]; assert imgs and not miss, (imgs, miss); print('overleaf_imgs_ok:', len(imgs))"`. Exit code `0` and stdout prints `overleaf_imgs_ok: 9`.
+- **Check Overleaf figures.** Run `control_diffip.py run --run-id <run-id> --feature paper-audit-figs --cwd . -- python .cursor/skills/verify-diffip/scripts/check_overleaf_figs.py`. Exit code `0` and stdout prints `overleaf_imgs_ok: 9`. Do not inline the `\\includegraphics` regex in a shell one-liner; the shell eats the backslashes and the pattern fails to compile.
 
 ## Gotchas
 
