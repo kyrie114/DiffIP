@@ -8,6 +8,7 @@ from matplotlib.patches import Polygon, FancyArrowPatch, Patch
 from matplotlib.lines import Line2D
 
 from style_config import setup_publication_style, save_figure
+from audit_figures import audit_figure
 
 # Refined top-venue muted academic palette on pure white canvas
 NAVY = "#1B4F72"
@@ -27,7 +28,7 @@ HALO_G = [pe.withStroke(linewidth=2.2, foreground=GOLD_FILL)]
 
 
 def als_align(X: np.ndarray, Y: np.ndarray, max_iter: int = 80):
-    """Exact closed-form ALS matching DiffIP-LLM: min_{Q in O(d), S=diag(lam)} ||Q S X - Y||_F^2."""
+    """Exact closed-form ALS matching PertGeo: min_{Q in O(d), S=diag(lam)} ||Q S X - Y||_F^2."""
     Xc = X - X.mean(axis=1, keepdims=True)
     Yc = Y - Y.mean(axis=1, keepdims=True)
     d = X.shape[0]
@@ -75,14 +76,14 @@ def draw_plane_mesh(ax, u0, u1, v0, v1, w_fn, color, lw=0.45, alpha=0.65, n_line
         ax.plot(xs, ys, color=color, lw=lw, alpha=alpha, zorder=zorder)
 
 
-def draw_triad(ax, origin=(-1.44, -1.16, -0.78), length=0.35):
+def draw_triad(ax, origin=(-1.44, -1.14, -0.78), length=0.42):
     """Minimal serif PCA basis triad (z_1, z_2, z_3)."""
     ox, oy, oz = origin
     p0 = proj(ox, oy, oz)
     items = [
-        ((ox + length, oy, oz), r"$z_1$", (0.08, -0.02)),
-        ((ox, oy + length * 1.12, oz), r"$z_2$", (0.08, 0.04)),
-        ((ox, oy, oz + length * 1.05), r"$z_3$", (0.00, 0.08)),
+        ((ox + length, oy, oz), r"$z_1$", (0.14, -0.02)),
+        ((ox, oy + length * 1.12, oz), r"$z_2$", (0.14, 0.06)),
+        ((ox, oy, oz + length * 1.05), r"$z_3$", (0.00, 0.14)),
     ]
     for tgt, lbl, (dx, dy) in items:
         pt = proj(*tgt)
@@ -90,16 +91,18 @@ def draw_triad(ax, origin=(-1.44, -1.16, -0.78), length=0.35):
             p0, pt, arrowstyle="-|>,head_length=3.6,head_width=2.0",
             color=SLATE, lw=0.85, mutation_scale=1.0, zorder=15
         ))
-        ax.text(pt[0] + dx, pt[1] + dy, lbl, fontsize=8.0, color=SLATE,
+        ax.text(pt[0] + dx, pt[1] + dy, lbl, fontsize=10.0, color=SLATE,
                 ha="center", va="center", zorder=16)
 
 
 def setup_clean_panel(ax, title: str):
     ax.set_xlim(-1.85, 1.85)
-    ax.set_ylim(-1.38, 1.38)
+    ax.set_ylim(-1.45, 1.50)
     ax.set_aspect("equal")
+    ax.set_xticks([])
+    ax.set_yticks([])
     ax.set_axis_off()
-    ax.set_title(title, fontsize=10.0, fontweight="bold", color="#0F172A", pad=4)
+    ax.set_title(title, fontsize=10.6, fontweight="bold", color="#0F172A", pad=4)
 
 
 def draw_victim_plane_and_points(ax, u_pts, v_pts, zorder_plane=2, zorder_oval=4, zorder_pts=9):
@@ -121,12 +124,12 @@ def draw_victim_plane_and_points(ax, u_pts, v_pts, zorder_plane=2, zorder_oval=4
                          alpha=0.68, linewidth=1.15, zorder=zorder_oval))
 
     vx, vy = proj(u_pts, v_pts, np.zeros_like(u_pts))
-    ax.scatter(vx, vy, color=NAVY, s=42, edgecolors="#FFFFFF", linewidths=0.75, zorder=zorder_pts)
+    ax.scatter(vx, vy, color=NAVY, s=34, edgecolors="#FFFFFF", linewidths=0.75, zorder=zorder_pts)
     return vx, vy
 
 
 def build_fig2_subspace():
-    setup_publication_style(base_fontsize=9.2)
+    setup_publication_style(base_fontsize=10.2)
 
     uv_pts = np.array([
         [-0.62,  0.18],
@@ -137,7 +140,7 @@ def build_fig2_subspace():
     ]).T
     uv_pts -= uv_pts.mean(axis=1, keepdims=True)
 
-    # Authentic DiffIP-LLM d=8, N=128 closed-form ALS residual verification
+    # Authentic PertGeo d=8, N=128 closed-form ALS residual verification
     rng = np.random.default_rng(42)
     d_pca, n_probes = 8, 128
     Y_full = np.zeros((d_pca, n_probes))
@@ -164,8 +167,8 @@ def build_fig2_subspace():
     scr_u = uv_pts[0, perm5] * 0.34 + np.array([0.02, -0.02, 0.03, -0.02, -0.01])
     scr_v = uv_pts[1, perm5] * 0.34 + np.array([0.04, 0.02, -0.02, -0.03, -0.01])
 
-    fig = plt.figure(figsize=(14.4, 4.95), dpi=300, facecolor="#FFFFFF")
-    gs = fig.add_gridspec(1, 3, left=0.012, right=0.988, top=0.91, bottom=0.22, wspace=0.04)
+    fig = plt.figure(figsize=(9.20, 3.75), dpi=300, facecolor="#FFFFFF")
+    gs = fig.add_gridspec(1, 3, left=0.010, right=0.990, top=0.90, bottom=0.22, wspace=0.03)
 
     ax_a = fig.add_subplot(gs[0, 0])
     ax_b = fig.add_subplot(gs[0, 1])
@@ -173,13 +176,13 @@ def build_fig2_subspace():
 
     # Ultra-subtle vertical hairline panel dividers (no boxy containers)
     for frac in (0.338, 0.662):
-        fig.add_artist(Line2D([frac, frac], [0.20, 0.92], transform=fig.transFigure,
+        fig.add_artist(Line2D([frac, frac], [0.21, 0.91], transform=fig.transFigure,
                               color="#E2E8F0", lw=0.85, zorder=1))
 
     # =========================================================================
     # PANEL (a): Derived Model (Aligned via ALS)
     # =========================================================================
-    setup_clean_panel(ax_a, r"(a) Derived Model $\hat{M}_{\mathrm{der}}$ (Aligned via ALS)")
+    setup_clean_panel(ax_a, r"(a) Derived $\hat{M}_{\mathrm{der}}$ (ALS Aligned)")
 
     w_pre = lambda u, v: -0.23 * u + 0.35 * v + 0.06
     gp = plane_poly_uv(-1.00, 1.00, -0.76, 0.76, w_pre)
@@ -195,49 +198,41 @@ def build_fig2_subspace():
     dx_a, dy_a = proj(drv_u, drv_v, np.full(5, 0.03))
     for k in range(5):
         ax_a.plot([vx_a[k], dx_a[k]], [vy_a[k], dy_a[k]], color=TEAL, lw=1.3, zorder=8)
-    ax_a.scatter(dx_a, dy_a, color=TEAL, marker="^", s=48, edgecolors="#FFFFFF", linewidths=0.65, zorder=10)
+    ax_a.scatter(dx_a, dy_a, color=TEAL, marker="^", s=38, edgecolors="#FFFFFF", linewidths=0.65, zorder=10)
 
-    for k, (ox, oy) in enumerate([(-0.04, 0.13), (0.0, -0.14), (-0.12, 0.11), (0.08, -0.13), (-0.11, -0.10)]):
-        ax_a.text(vx_a[k] + ox, vy_a[k] + oy, str(k + 1), fontsize=7.6,
+    for k, (ox, oy) in enumerate([(-0.06, 0.17), (0.0, -0.18), (-0.15, 0.14), (0.12, -0.17), (-0.14, -0.14)]):
+        ax_a.text(vx_a[k] + ox, vy_a[k] + oy, str(k + 1), fontsize=10.0,
                   fontweight="bold", color="#1E293B", ha="center", va="center", zorder=11)
 
     p_from = proj(1.00, 0.76, w_pre(1.00, 0.76))
     p_to = proj(1.20, 0.54, 0.02)
     ax_a.add_patch(FancyArrowPatch(
         p_from, p_to, connectionstyle="arc3,rad=-0.34",
-        arrowstyle="-|>,head_length=4.6,head_width=2.6",
+        arrowstyle="-|>,head_length=4.2,head_width=2.4",
         color=GOLD, lw=1.35, mutation_scale=1.0, zorder=12
     ))
-    t_als = ax_a.text(p_from[0] + 0.12, p_from[1] + 0.13, r"ALS $(\mathbf{Q}_\ell, \mathbf{S}_\ell)$",
-                      fontsize=8.3, fontweight="bold", color=GOLD, ha="center", va="bottom", zorder=14)
+    t_als = ax_a.text(p_from[0] - 0.18, p_from[1] + 0.14, r"ALS $(\mathbf{Q}_\ell, \mathbf{S}_\ell)$",
+                      fontsize=10.0, fontweight="bold", color=GOLD, ha="center", va="bottom", zorder=14)
     t_als.set_path_effects(HALO_W)
 
     p_gl = proj(-0.96, 0.62, w_pre(-0.96, 0.62))
-    t_pre = ax_a.text(-1.26, 0.90, r"Pre-ALS $\hat{M}_{\mathrm{der}}$" + "\n(rotated / scaled)",
-                      fontsize=7.8, color=SLATE, ha="center", va="bottom", zorder=13)
+    t_pre = ax_a.text(-1.02, 0.96, r"Pre-ALS $\hat{M}_{\mathrm{der}}$" + "\n(rot. / scaled)",
+                      fontsize=10.0, color=SLATE, ha="center", va="bottom", zorder=13)
     t_pre.set_path_effects(HALO_W)
     ax_a.add_patch(FancyArrowPatch(
-        (-1.04, 0.87), (p_gl[0] - 0.02, p_gl[1] - 0.02),
+        (-0.98, 0.92), (p_gl[0] - 0.02, p_gl[1] - 0.02),
         arrowstyle="-|>,head_length=3.6,head_width=2.0", color="#94A3B8", lw=0.85, ls=":", zorder=12
     ))
 
-    t_pair = ax_a.text(-0.08, 0.90, "1-to-1 paired match\n" + r"$(\mathbf{y}_j \leftrightarrow \mathbf{Q}_\ell\mathbf{S}_\ell\mathbf{x}_j)$",
-                       fontsize=7.9, fontweight="bold", color=TEAL, ha="center", va="bottom", zorder=14)
-    t_pair.set_path_effects(HALO_W)
-    ax_a.add_patch(FancyArrowPatch(
-        (-0.04, 0.87), (dx_a[2], dy_a[2] + 0.06),
-        arrowstyle="-|>,head_length=3.8,head_width=2.1", color=TEAL, lw=0.95, zorder=13
-    ))
-
-    ax_a.text(0.0, -1.24,
-              rf"Matched Subspace: $1 - R_\ell^2 = {res_drv:.2f} \ll 1,\;\; \Delta_p \geq \tau_0$",
-              fontsize=8.2, fontweight="bold", color=TEAL, ha="center", va="center", zorder=13)
+    ax_a.text(0.0, -1.28,
+              rf"Matched: $1-R_\ell^2 = {res_drv:.2f} \ll 1,\;\Delta_p \geq \tau_0$",
+              fontsize=10.0, fontweight="bold", color=TEAL, ha="center", va="center", zorder=13)
     draw_triad(ax_a)
 
     # =========================================================================
     # PANEL (b): Independent Model (Seam-Split Incompatible Plane)
     # =========================================================================
-    setup_clean_panel(ax_b, r"(b) Independent Model $\hat{M}_{\mathrm{ind}}$ (Incompatible Plane)")
+    setup_clean_panel(ax_b, r"(b) Independent $\hat{M}_{\mathrm{ind}}$ (Incompatible)")
 
     w_ind = lambda u, v: -0.38 * u + 0.44 * v + 0.03
     u_rng = 0.86
@@ -255,8 +250,8 @@ def build_fig2_subspace():
                            alpha=0.55, linewidth=1.0, zorder=1))
 
     vx_b, vy_b = draw_victim_plane_and_points(ax_b, uv_pts[0], uv_pts[1], zorder_plane=2, zorder_oval=4, zorder_pts=9)
-    for k, (ox, oy) in enumerate([(-0.13, -0.02), (-0.12, -0.14), (0.04, 0.14), (0.14, -0.13), (-0.13, -0.11)]):
-        ax_b.text(vx_b[k] + ox, vy_b[k] + oy, str(k + 1), fontsize=7.5,
+    for k, (ox, oy) in enumerate([(-0.17, -0.02), (-0.15, -0.18), (0.06, 0.18), (0.18, -0.16), (-0.16, -0.14)]):
+        ax_b.text(vx_b[k] + ox, vy_b[k] + oy, str(k + 1), fontsize=10.0,
                   fontweight="bold", color=NAVY, ha="center", va="center", zorder=11)
 
     sx_line, sy_line = proj(np.array([-u_rng, u_rng]), np.array([v_int_l, v_int_r]), np.zeros(2))
@@ -281,33 +276,33 @@ def build_fig2_subspace():
         ax_b.plot([fx_b[k], ix_b[k]], [fy_b[k], iy_b[k]], color=CRIMSON, ls=":", lw=1.35, zorder=10)
         # Small orthogonal projection foot tick on Victim plane
         ax_b.scatter([fx_b[k]], [fy_b[k]], color=CRIMSON, s=11, alpha=0.80, zorder=10)
-    ax_b.scatter(ix_b, iy_b, color=CRIMSON, marker="X", s=54, edgecolors="#FFFFFF", linewidths=0.6, zorder=12)
+    ax_b.scatter(ix_b, iy_b, color=CRIMSON, marker="X", s=44, edgecolors="#FFFFFF", linewidths=0.6, zorder=12)
 
-    for k, (ox, oy) in enumerate([(-0.13, 0.11), (0.15, -0.09), (-0.13, 0.13), (-0.13, 0.11), (0.14, 0.05)]):
-        ax_b.text(ix_b[k] + ox, iy_b[k] + oy, f"{k + 1}'", fontsize=7.4,
+    for k, (ox, oy) in enumerate([(-0.17, 0.14), (0.20, -0.12), (-0.17, 0.17), (0.18, 0.14), (0.18, 0.06)]):
+        ax_b.text(ix_b[k] + ox, iy_b[k] + oy, f"{k + 1}'", fontsize=10.0,
                   fontweight="bold", color="#991B1B", ha="center", va="center", zorder=13)
 
     p_ind_top = proj(0.68, 0.60, w_ind(0.68, 0.60))
-    t_ind = ax_b.text(0.88, 0.90, "Incompatible subspace\n" + r"$T_{\mathbf{E}_p}\mathcal{M}_{\mathrm{ind}}\;(\mathbf{J}_V \nsim \mathbf{J}_{\hat{M}})$",
-                      fontsize=7.9, fontweight="bold", color=CRIMSON, ha="center", va="bottom", zorder=14)
+    t_ind = ax_b.text(0.86, 0.96, "Incompat. $T\\mathcal{M}_{\\mathrm{ind}}$\n" + r"$(\mathbf{J}_V \nsim \mathbf{J}_{\hat{M}})$",
+                      fontsize=10.0, fontweight="bold", color=CRIMSON, ha="center", va="bottom", zorder=14)
     t_ind.set_path_effects(HALO_W)
     ax_b.add_patch(FancyArrowPatch(
-        (0.86, 0.87), p_ind_top, arrowstyle="-|>,head_length=3.6,head_width=2.0",
+        (0.84, 0.92), p_ind_top, arrowstyle="-|>,head_length=3.6,head_width=2.0",
         color=CRIMSON, lw=0.85, zorder=13
     ))
 
     mid_y = 0.5 * (fy_b[0] + iy_b[0])
-    t_res = ax_b.text(-1.25, 0.90, "Orthogonal residual\ndrop to $T_{\\mathbf{E}_p}\\mathcal{M}_V$",
-                      fontsize=7.8, fontweight="bold", color="#881337", ha="center", va="bottom", zorder=14)
+    t_res = ax_b.text(-1.02, 0.96, "Orth. residual\nto $T_{\\mathbf{E}_p}\\mathcal{M}_V$",
+                      fontsize=10.0, fontweight="bold", color="#881337", ha="center", va="bottom", zorder=14)
     t_res.set_path_effects(HALO_W)
     ax_b.add_patch(FancyArrowPatch(
-        (-1.10, 0.87), (ix_b[0] - 0.04, mid_y + 0.02),
+        (-0.98, 0.92), (ix_b[0] - 0.04, mid_y + 0.02),
         arrowstyle="-|>,head_length=3.6,head_width=2.0", color="#881337", lw=0.85, ls="--", zorder=13
     ))
 
-    ax_b.text(0.0, -1.24,
-              rf"Large Orthogonal Residual: $1 - R_\ell^2 = {res_ind:.2f},\;\; \Delta_p < \tau_0$",
-              fontsize=8.2, fontweight="bold", color=CRIMSON, ha="center", va="center", zorder=13)
+    ax_b.text(0.0, -1.28,
+              rf"Large Residual: $1-R_\ell^2 = {res_ind:.2f},\;\Delta_p < \tau_0$",
+              fontsize=10.0, fontweight="bold", color=CRIMSON, ha="center", va="center", zorder=13)
     draw_triad(ax_b)
 
     # =========================================================================
@@ -316,8 +311,8 @@ def build_fig2_subspace():
     setup_clean_panel(ax_c, r"(c) Scrambled Pairing ($\pi(j)\neq j$)")
 
     vx_c, vy_c = draw_victim_plane_and_points(ax_c, uv_pts[0], uv_pts[1])
-    for k, (ox, oy) in enumerate([(-0.13, 0.04), (-0.04, -0.14), (0.04, 0.14), (0.14, -0.02), (0.06, -0.14)]):
-        ax_c.text(vx_c[k] + ox, vy_c[k] + oy, str(k + 1), fontsize=7.6,
+    for k, (ox, oy) in enumerate([(-0.17, 0.05), (-0.05, -0.18), (0.06, 0.18), (0.18, -0.02), (0.08, -0.18)]):
+        ax_c.text(vx_c[k] + ox, vy_c[k] + oy, str(k + 1), fontsize=10.0,
                   fontweight="bold", color=NAVY, ha="center", va="center", zorder=11)
 
     th = np.linspace(0, 2 * np.pi, 100)
@@ -330,41 +325,42 @@ def build_fig2_subspace():
     sx_c, sy_c = proj(scr_u, scr_v, np.full(5, 0.035))
     for k in range(5):
         ax_c.plot([vx_c[k], sx_c[k]], [vy_c[k], sy_c[k]], color=CRIMSON, ls="--", lw=1.05, alpha=0.85, zorder=7)
-    ax_c.scatter(sx_c, sy_c, color=CRIMSON, marker="X", s=46, edgecolors="#FFFFFF", linewidths=0.55, zorder=10)
+    ax_c.scatter(sx_c, sy_c, color=CRIMSON, marker="X", s=38, edgecolors="#FFFFFF", linewidths=0.55, zorder=10)
 
-    for k, (ox, oy) in enumerate([(0.02, 0.13), (-0.15, 0.04), (0.02, -0.13), (-0.12, -0.11), (0.15, 0.02)]):
-        t_pi = ax_c.text(sx_c[k] + ox, sy_c[k] + oy, rf"$\pi({k + 1})$", fontsize=7.2,
+    for k, (ox, oy) in enumerate([(-0.24, 0.16), (-0.28, -0.02), (-0.16, -0.17), (-0.22, -0.14), (0.27, 0.04)]):
+        t_pi = ax_c.text(sx_c[k] + ox, sy_c[k] + oy, rf"$\pi({k + 1})$", fontsize=10.0,
                          fontweight="bold", color="#991B1B", ha="center", va="center", zorder=12)
         t_pi.set_path_effects(HALO_G)
 
-    t_scr = ax_c.text(0.0, 0.90,
-                      "Same marginal cloud, shuffled seed:\n" + r"$\pi(j) \neq j \;\Rightarrow\; \mathbb{E}[\mathbf{X}_{\ell,\pi}\mathbf{Y}_\ell^\top]\!\approx\!\mathbf{0}$",
-                      fontsize=7.9, fontweight="bold", color="#991B1B", ha="center", va="bottom", zorder=14)
+    t_scr = ax_c.text(0.0, 0.96,
+                      "Shuffled seed:\n" + r"$\pi(j)\neq j \Rightarrow \mathbb{E}[\mathbf{X}_{\ell,\pi}\mathbf{Y}_\ell^\top]\!\approx\!\mathbf{0}$",
+                      fontsize=10.0, fontweight="bold", color="#991B1B", ha="center", va="bottom", zorder=14)
     t_scr.set_path_effects(HALO_W)
 
-    ax_c.text(0.0, -1.24,
-              rf"ALS Shrinkage Collapse: $1 - R_\ell^2 = {res_scr:.2f},\;\; \Delta_p < \tau_0$",
-              fontsize=8.2, fontweight="bold", color=CRIMSON, ha="center", va="center", zorder=13)
+    ax_c.text(0.0, -1.28,
+              rf"ALS Collapse: $1-R_\ell^2 = {res_scr:.2f},\;\Delta_p < \tau_0$",
+              fontsize=10.0, fontweight="bold", color=CRIMSON, ha="center", va="center", zorder=13)
     draw_triad(ax_c)
 
     # Clean single bottom legend with hairline frame
     legend_handles = [
-        Patch(facecolor=GOLD_FILL, edgecolor=GOLD, lw=1.05, label=r"Victim Key Subspace ($T_{\mathbf{E}_p}\mathcal{M}_V$)"),
-        Patch(facecolor="none", edgecolor="#94A3B8", lw=1.0, ls="--", label=r"Pre-ALS Rotated / Scaled Plane"),
-        Patch(facecolor=TEAL_FILL, edgecolor=TEAL, lw=1.0, label=r"Post-ALS Derived Subspace ($\mathbf{Q}_\ell,\mathbf{S}_\ell$)"),
-        Patch(facecolor=CRIMSON_FILL, edgecolor=CRIMSON, lw=1.0, label=r"Incompatible / Collapsed Subspace"),
-        Line2D([0], [0], marker="o", color="w", markerfacecolor=NAVY, markersize=7.0, label=r"Victim Paired Probes ($\mathbf{y}_j$)"),
-        Line2D([0], [0], marker="^", color=TEAL, lw=1.2, markerfacecolor=TEAL, markersize=6.8, label=r"Aligned Derived ($\mathbf{Q}_\ell\mathbf{S}_\ell\mathbf{x}_j$, $j\!\leftrightarrow\!j$)"),
-        Line2D([0], [0], marker="X", color="w", markerfacecolor=CRIMSON, markersize=7.0, label=r"Independent / Unpaired ($\mathbf{x}'_j,\mathbf{x}_{\pi(j)}$)"),
-        Line2D([0], [0], color=CRIMSON, lw=1.3, ls=":", label=r"Orthogonal / Mismatched Residual ($1-R_\ell^2$)"),
+        Patch(facecolor=GOLD_FILL, edgecolor=GOLD, lw=1.05, label=r"Victim Key ($T_{\mathbf{E}_p}\mathcal{M}_V$)"),
+        Patch(facecolor="none", edgecolor="#94A3B8", lw=1.0, ls="--", label=r"Pre-ALS Plane"),
+        Patch(facecolor=TEAL_FILL, edgecolor=TEAL, lw=1.0, label=r"Aligned ($\mathbf{Q}_\ell,\mathbf{S}_\ell$)"),
+        Patch(facecolor=CRIMSON_FILL, edgecolor=CRIMSON, lw=1.0, label=r"Incompat. / Collapsed"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=NAVY, markersize=6.5, label=r"Victim Probes ($\mathbf{y}_j$)"),
+        Line2D([0], [0], marker="^", color=TEAL, lw=1.2, markerfacecolor=TEAL, markersize=6.3, label=r"Aligned Derived ($j\!\leftrightarrow\!j$)"),
+        Line2D([0], [0], marker="X", color="w", markerfacecolor=CRIMSON, markersize=6.5, label=r"Indep. / Unpaired"),
+        Line2D([0], [0], color=CRIMSON, lw=1.3, ls=":", label=r"Residual ($1-R_\ell^2$)"),
     ]
     leg = fig.legend(
         handles=legend_handles, loc="lower center", bbox_to_anchor=(0.50, 0.015),
         ncol=4, frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1", framealpha=1.0,
-        fontsize=8.1, columnspacing=1.25, handletextpad=0.50, borderpad=0.40,
+        fontsize=10.0, columnspacing=0.90, handletextpad=0.40, borderpad=0.32,
     )
     leg.get_frame().set_linewidth(0.75)
 
+    audit_figure(fig, "fig2_principle_subspace", print_width_in=6.44, min_eff_pt=6.8)
     save_figure(fig, "fig2_principle_subspace", tight_pad=0.05)
 
 
