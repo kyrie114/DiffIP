@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "LLMIP: Protecting Large Language Model Intellectual Property via Paired Perturbation Geometry"
+version: "0.1.0"
+authors:
+  - family-names: "Lu"
+    given-names: "Shunxin"
+  - family-names: "Yan"
+    given-names: "Anli"
+license: "MIT"
+repository-code: "https://github.com/kyrie114/DiffIP"
+abstract: >-
+  A training-free, weight-free post-hoc LLM fingerprinting framework grounded in
+  first-order local perturbation geometry. Injects matched continuous micro-perturbations
+  into prompt embeddings, compresses hidden trajectories into a compact PCA subspace,
+  resolves reparameterization symmetries via closed-form ALS Procrustes reversion, and
+  produces statistical verdicts via EAPT jury label-permutation tests.
+keywords:
+  - "large language models"
+  - "model fingerprinting"
+  - "intellectual property"
+  - "provenance"
+  - "Procrustes alignment"

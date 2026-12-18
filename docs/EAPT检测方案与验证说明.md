@@ -1,6 +1,6 @@
 # LLMIP 检测方案与 EAPT 判定方法说明
 
-_2026-12-11 · 代码与实验现状的本地总说明。机器可读的验证表见 `llm_migration_v7/results/eapt_report.md`。_
+_2026-12-11 · 代码与实验现状的本地总说明。机器可读的验证表见 `experiments/v7/results/eapt_report.md`。_
 
 ---
 
@@ -66,7 +66,7 @@ _2026-12-11 · 代码与实验现状的本地总说明。机器可读的验证�
 
 **汇总**：抓取率 75%（tok 配置 100%），误报率 20–40%（均源自 llama1 及其零效应交叉对）。与旧 τ 法对照：τ 法在方向 (R=M5,C=M6) 把 llama1 自己误判 derived、在方向 (R=M6,C=M5) 因 τ=+0.48 全灭——EAPT 对照列胜出且结论自洽。
 
-**工件**：`llm_migration_v7/results/eapt_<variant>.json`（全量数值）、`eapt_report.md`（验证表）、`results/blocks/`（证据张量）、`eapt_selftest.py`（6 项断言全绿）。
+**工件**：`experiments/v7/results/eapt_<variant>.json`（全量数值）、`eapt_report.md`（验证表）、`results/blocks/`（证据张量）、`eapt_selftest.py`（6 项断言全绿）。
 
 ---
 
@@ -85,20 +85,20 @@ _2026-12-11 · 代码与实验现状的本地总说明。机器可读的验证�
 | 文件 | 用途 |
 |---|---|
 | `diffip/eapt.py` | 统计原语：`label_perm_test`、`per_anchor_label_perm_test`、`perm_test_block`（体检）、`iut_verdict` |
-| `llm_migration_v7/eapt_eval.py` | 实验驱动（`--variant --B --prompts --seeds --save-blocks`） |
-| `llm_migration_v7/eapt_selftest.py` | 自测（置换等价 / v6 分数回归 / GL 陷阱 / 体检 / 两代置换检验） |
-| `llm_migration_v7/extract_missing.py` | 特征提取（调 v6 冻结管线，只提缺的 key，不碰 v6 结果快照） |
-| `llm_migration_v7/report.py` | 验证报告生成 |
+| `experiments/v7/eapt_eval.py` | 实验驱动（`--variant --B --prompts --seeds --save-blocks`） |
+| `experiments/v7/eapt_selftest.py` | 自测（置换等价 / v6 分数回归 / GL 陷阱 / 体检 / 两代置换检验） |
+| `experiments/v7/extract_missing.py` | 特征提取（调 v6 冻结管线，只提缺的 key，不碰 v6 结果快照） |
+| `experiments/v7/report.py` | 验证报告生成 |
 
 ```bash
 # 全量单配置（CPU，~14 分钟）
-python llm_migration_v7/eapt_eval.py --variant brd_raw_0.05 --B 999 --save-blocks
-python llm_migration_v7/report.py llm_migration_v7/results/eapt_*.json
+python experiments/v7/eapt_eval.py --variant brd_raw_0.05 --B 999 --save-blocks
+python experiments/v7/report.py experiments/v7/results/eapt_*.json
 
 # 特征提取（GPU，diffip-llm 环境）
 DIFFIP_MODELS_DIR=/data/luo_lixuan/llms CUDA_VISIBLE_DEVICES=0 \
   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-  /home/lushunxin/miniconda3/envs/diffip-llm/bin/python llm_migration_v7/extract_missing.py --chunk 8
+  /home/lushunxin/miniconda3/envs/diffip-llm/bin/python experiments/v7/extract_missing.py --chunk 8
 ```
 
 ---

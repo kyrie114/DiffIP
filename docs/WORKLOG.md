@@ -16,7 +16,7 @@ EAPT v2：**陪审团标签可交换置换**。证据量 δ = q(嫌疑, victim) 
 
 ### 结果
 
-完整数值见 `llm_migration_v7/results/eapt_<variant>.json` 与验证表 `eapt_report.md`。要点：
+完整数值见 `experiments/v7/results/eapt_<variant>.json` 与验证表 `eapt_report.md`。要点：
 
 | 嫌疑 | 性质 | 五配置判定 |
 |---|---|---|
@@ -37,10 +37,10 @@ EAPT v2：**陪审团标签可交换置换**。证据量 δ = q(嫌疑, victim) 
 |---|---|
 | [`docs/EAPT检测方案与验证说明.md`](EAPT检测方案与验证说明.md) | 检测原理、判定演进（τ → v1 → v2）、结果与边界的总说明 |
 | `diffip/eapt.py` | 统计原语（`label_perm_test` 等） |
-| `llm_migration_v7/`（`eapt_eval.py`、`report.py`、`eapt_selftest.py` 等） | 驱动、报告、自测（6 项断言全绿） |
-| `llm_migration_v7/results/eapt_*.json`、`eapt_report.md` | 5 配置全量数值与验证表 |
-| `llm_migration_v7/heldout_standard.{md,py}` | 留出集判定标准（奇偶行样本外 FVU + 难负例裕度 + bootstrap p） |
-| `llm_migration_v5/scripts/exp_usable_pool.py`、`exp_ceiling.py` | 判定规则预注册扫池与 close-ceiling 对照 |
+| `experiments/v7/`（`eapt_eval.py`、`report.py`、`eapt_selftest.py` 等） | 驱动、报告、自测（6 项断言全绿） |
+| `experiments/v7/results/eapt_*.json`、`eapt_report.md` | 5 配置全量数值与验证表 |
+| `experiments/v7/heldout_standard.{md,py}` | 留出集判定标准（奇偶行样本外 FVU + 难负例裕度 + bootstrap p） |
+| `experiments/v5/scripts/exp_usable_pool.py`、`exp_ceiling.py` | 判定规则预注册扫池与 close-ceiling 对照 |
 
 ### 坑（供后来者）
 
@@ -167,13 +167,13 @@ d=4 且 K∈{3,4} 反而通过，说明 K=3、4 本身够强。
 
 | 文件 | 内容 |
 |---|---|
-| `llm_migration_v4/scripts/exp_kd_grid.py` | 网格脚本（只读 `feats_all/`，只写一个新结果文件） |
-| `llm_migration_v4/results/exp_kd_grid_result.json` | 30 格完整指标，含逐方向 τ / recall / FPR 与逐无关模型 AUC |
+| `experiments/v4/scripts/exp_kd_grid.py` | 网格脚本（只读 `feats_all/`，只写一个新结果文件） |
+| `experiments/v4/results/exp_kd_grid_result.json` | 30 格完整指标，含逐方向 τ / recall / FPR 与逐无关模型 AUC |
 | `paper_overleaf/main.tex` §`sec:ablation` | 补入 Even-3 对比与 K×d 扫参结论 |
 
-未触碰：`feats*/`、`scores*/`、`results/` 下已有文件、`llm_migration_v5/sota_scores/`、论文既有数字。
+未触碰：`feats*/`、`scores*/`、`results/` 下已有文件、`experiments/v5/sota_scores/`、论文既有数字。
 
 ### 过程中的两个坑（已修，供后来者）
 
 1. **`scores` / `scores_dim` / `scores_layers` 是符号链接**，指向 `/data/lushunxin_data/outputs/diffip/scores_v4/`。`cp -a` 复制的是链接不是内容，所谓「备份」会和原件一起被写穿。备份要用 `cp -aL`。此前因此丢失了 `scores_dim/`（11 文件）与 `scores_layers/`（6 文件）的重跑前原始打分，结论仍完整保存在 `results/*_pre_pca_fix.json` 与 git 历史 `584c79f`。
-2. **PCA 必须钉住随机种子。** sklearn 的 `svd_solver='auto'` 在本项目的探针形状下选 `randomized`，该求解器从 `random_state` 取随机投影；留空则吃 numpy 全局 RNG，基每次都在变，ALS 残差跟着漂。已固定为 `DEFAULT_PCA_RANDOM_STATE = 0`（`diffip/preprocessing.py`）。本轮所有数字都是在这个前提下算的。
+2. **PCA 必须钉住确定性。** sklearn 的 `svd_solver='auto'` 在本项目的探针形状下选 `randomized`，该求解器从 `random_state` 取随机投影；留空则吃 numpy 全局 RNG，基每次都在变，ALS 残差跟着漂。本轮数字是在 `DEFAULT_PCA_RANDOM_STATE = 0` 前提下算的。**后续更新：当前代码已改为 `svd_solver='full'`（精确 SVD，天然确定性，不再依赖 `random_state`），见 `src/llmip/core/preprocessing.py`。**

@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 
-from diffip import DiffIPMetric, align_local_distances, fit_step_alignment
+from llmip import DiffIPMetric, align_local_distances, fit_step_alignment
 
 
 def unreverted_similarity(suspect: np.ndarray, victim: np.ndarray) -> float:

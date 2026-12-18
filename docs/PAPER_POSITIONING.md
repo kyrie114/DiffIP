@@ -2,8 +2,8 @@
 
 > **状态**：口径已通过 `/grill-me` 对齐锁定（待作者终审确认后执行 `paper_overleaf/main.tex` 与图 1 同步重构）。  
 > **正式方法名**：**`LLMIP`**（*LLM Intellectual Property*，大语言模型知识产权指纹；技术要点为成对局部扰动几何 *Paired Perturbation Geometry*）  
-> **数据与代码基线**：冻结的 `v5` 全量指标（[summary_metrics.json](file:///d:/study/Diffip/llm_migration_v5/sota_scores/summary_metrics.json)、[matched_rule.json](file:///d:/study/Diffip/llm_migration_v5/sota_scores/matched_rule.json)、[camouflage_test.json](file:///d:/study/Diffip/llm_migration_v5/sota_scores/camouflage_test.json)、[cross_base_diagnosis.json](file:///d:/study/Diffip/llm_migration_v5/sota_scores/cross_base_diagnosis.json)）+ **Stage 0** 受控消融（[Stage0_干净输入与局部响应间隔_20261130.md](file:///d:/study/Diffip/llm_migration_v5/docs/Stage0_干净输入与局部响应间隔_20261130.md)）+ **Section III 源码审计备注**（[SectionIII_诚实版备注_20261130.md](file:///d:/study/Diffip/llm_migration_v5/docs/SectionIII_诚实版备注_20261130.md)）。  
-> **明确排除项**：`llm_migration_v6` 的 Stage 1 词锚 CRN 探索试验因语义趋同与非有限激活中止，**不进入论文主结论与任何贡献宣称**。
+> **数据与代码基线**：冻结的 `v5` 全量指标（[summary_metrics.json](../experiments/v5/sota_scores/summary_metrics.json)、[matched_rule.json](../experiments/v5/sota_scores/matched_rule.json)、[camouflage_test.json](../experiments/v5/sota_scores/camouflage_test.json)、[cross_base_diagnosis.json](../experiments/v5/sota_scores/cross_base_diagnosis.json)）+ **Stage 0** 受控消融（[Stage0_干净输入与局部响应间隔_20261130.md](../experiments/v5/docs/Stage0_干净输入与局部响应间隔_20261130.md)）+ **Section III 源码审计备注**（[SectionIII_诚实版备注_20261130.md](../experiments/v5/docs/SectionIII_诚实版备注_20261130.md)）。  
+> **明确排除项**：`experiments/v6` 的 Stage 1 词锚 CRN 探索试验因语义趋同与非有限激活中止，**不进入论文主结论与任何贡献宣称**。
 
 ---
 
@@ -22,7 +22,7 @@
    - 该局部响应云直接探测各层输入-隐状态雅可比算子 $\mathbf{J}_{x,\ell}$ 的几何结构：**同一参数血缘下的衍生模型（SFT、量化、剪枝、领域续训）平滑继承该局部切空间响应；而独立训练模型即使宏观语义趋同，其参数微分的局部几何依然彼此正交/不相容。**
 
 3. **解决部署落地的两个 LLM 原生统计突破（禁止写成“扩散迁移修补”）**
-   - **发现并消除跨提示词难度共变（$r = 0.9556$）**：在多领域提示集上，微调子模型与无关负模型的原始对齐分呈现出强正相关（$r = 0.9556$，且与文本长度无关 $r = 0.022$），导致固定全局阈值或减常数均值退化为 $\mathrm{AUC} = 0.702$。**`LLMIP`** 通过**同 prompt、同随机种子锚点差分** $\Delta_{x,k}(A; R, M) = S_{x,k}(A, M) - S_{x,k}(R, M)$ 消除提示词难度混杂因子，在 `Llama-2-7B` 的 20 方向零泄漏跨负例校准下将 AUC 提升至 **`0.9998`**、准确率达 **`99.04%`**（$S$ 口径 `11409/11520`，`18/20` 方向通过，`2.58%` FPR；对比单标量基线在同规则下触发 `50.00%` FPR）。
+   - **发现并消除跨提示词难度共变（$r = 0.9556$）**：在多领域提示集上，微调子模型与无关负模型的原始对齐分呈现出强正相关（$r = 0.9556$，且与文本长度无关 $r = 0.022$），导致固定全局阈值或减常数均值退化为 $\mathrm{AUC} = 0.702$。**`LLMIP`** 通过**同 prompt、同随机种子锚点差分** $\Delta_{x,k}(A; R, M) = S_{x,k}(A, M) - S_{x,k}(R, M)$ 消除提示词难度混杂因子，在 `Llama-2-7B` 的 20 方向跨负例校准（阈值仅在校准种子 $k_0$ 上设定，评估用未见种子）下将 AUC 提升至 **`0.9998`**、准确率达 **`99.04%`**（$S$ 口径 `11409/11520`，`18/20` 方向通过，`2.58%` FPR；对比单标量基线在同规则下触发 `50.00%` FPR）。
    - **发现并消除跨架构 $10^5$ 倍层激活能量悬殊**：不同基座家族中间层隐藏状态方差相差约 5 个数量级（如 `Qwen3-8B` 中层能量剧增、`MPT-7B` 能量极小），导致未归一化残差 MSE 无法跨家族设置统一标尺。**`LLMIP`** 提出以受害源模型层方差归一化残差（即裁剪后的未解释方差比 $1 - R_\ell^2$）构造有界分数 $S_{x,k}^{\mathrm{norm}} \in [\exp(-1), 1] \approx [0.3679, 1]$，将所有跨家族无关基线统一锁定在 **`0.376–0.379`** 水平线上，在四大异构底座（`Llama-2-7B`、`Meta-Llama-3-8B`、`Qwen3-8B-Base`、`MPT-7B`）上取得 **`0.9995 / 0.9999 / 0.9999 / 0.9757`**（即主表展示的 `1.000 / 1.000 / 1.000 / 0.976`）平均提示级 AUC。
 
 > **英文摘要/引言可用核心定位句**：
@@ -36,14 +36,14 @@
 | :--- | :--- | :--- | :--- |
 | **1. 主动水印 / 后门触发器**<br>`IF` (NAACL'24)、`TRAP` (ACL'24)、`Chain & Hash` (ICLR'26) | 必须在训练/微调阶段侵入式注入信号；会损失或扰动良性性能；无法保护已发布开源模型；面临微调/擦除攻击（如 `MEraser`, ACL'25） | **完全事后、零训练、零改权重**：对已开源遗留底座即插即用，不改变任何参数与生成分布 | 需待测模型的前向隐藏层（`inputs_embeds` + 残差 hook）访问权 |
 | **2. 黑盒查询 / 输出统计**<br>`LLMmap` (USENIX Sec'25)、`Independence Tests` (ICML'25)、`ProFLingo`、`RoFL` | 依赖多轮自回归采样或词表分布统计，推理开销高，易受解码温度、系统提示词和输出后处理扰动 | **非自回归 32 条短探针前向**（单次前向取池化轨迹）：不受采样解码策略与输出模板干扰；`INT4`/`INT8` 量化与 50% 剪枝下均值 AUC 均为 **`1.000`** | 属于灰盒/白盒前向表征审计，不替代纯 API 黑盒调用场景 |
-| **3. 静态权重 / 谱不变量**<br>`HuRef` (NeurIPS'24)、`AWM` (ICLR'26)、`GhostSpec` (AAAI'26 Oral) | ① 必须直接解析 GB 级原始权重矩阵，依赖 Q/K/V/MLP 架构映射；② 在**各向异性通道缩放**及**带非均匀 RMSNorm ($\gamma'$) 补偿的正交旋转**下崩溃（`GhostSpec` 依赖 $W_q W_k^\top, W_v W_o^\top$ 静态乘积谱，若不先抵消非均匀 $\gamma'$ 同样失真）；③ 单标量指纹无提示分布轴，零裕度锚点减法触发 `50.00%` 开集 FPR | ① **零权重读取**：仅挂 4 层前向 hook；<br>② **极小存储与快 5.6–16.4× 在线审计**：单探针 `16–32 KB`（全量 `32×3` 为 `1.5/3.0 MB`），在线 CPU **`16.42 s`**（[section5_empirical_results.tex](file:///d:/study/Diffip/paper_overleaf/drafts/section5_empirical_results.tex#L269)，或伪装对单测 `17.0 s`），对比 `HuRef` `12.0 MB / 91.73 s`、`AWM` 读 `2,304.0 MB` 权重 / `268.71 s`；<br>③ **抗白盒伪装**：[camouflage_test.json](file:///d:/study/Diffip/llm_migration_v5/sota_scores/camouflage_test.json) 显示 `Aniso-Scale / Rot+RMSNorm` 下 `HuRef` 跌至 **`0.315 / 0.525`**、`AWM` 跌至 **`0.218 / 0.036`**，而 `LLMIP` 保持 **`0.603 / 0.620`**（归一化保留 **`97.7%`**、原始保留 **`99.8%`**，稳居 `0.378` 无关底线之上）；<br>④ **20 方向开集校准**：同规则下通过 **`18/20`**（FPR `2.58%`），单标量 `HuRef` 仅 `7/20`、`AWM` 仅 `9/20`（两者 FPR 均为 `50.00%`） | **① 严禁再说 HuRef/AWM 在领域 CPT 上退化**（实测 4 基座主表中二者 Domain AUC 均为 `1.000`）；<br>② 旋转抗性仅在**表示层 / 嵌入与探针对齐同一 $Q$** 下成立（不宣称盲输入端 `embed_tokens` 旋转不变） |
-| **4. 零阶干净激活表征**<br>`REEF` (ICLR'25) | ① 受限于宏观语义趋同（Platonic Representation），无关模型在干净文本上高分拥挤、`Llama-1-7B` 等同词表/相近分布模型出现假阳性倒挂；② 跨底座在剪枝（`0.799 ± 0.137`，$\Delta=-0.045$）与量化（`0.915 ± 0.091`）上明显掉点；③ 线性 CKA 对各向异性对角缩放不具不变性，伪装后跌破自身负例上限；④ 全样本激活存档体积达 `100.0 MB` | ① **Stage 0 同提示/同层/同池化受控消融**（[Stage0_干净输入与局部响应间隔_20261130.md](file:///d:/study/Diffip/llm_migration_v5/docs/Stage0_干净输入与局部响应间隔_20261130.md)）：去掉第 0 个干净样本后，`CKA-std` 正负类分离间隔扩大 **8.3 倍**（`C32` `0.0462` → `Residual` `0.3831`），独立 `Llama-1-7B` 的 `CKA-std` 虚高分从 **`0.9355` 降至 `0.2487`**；Q2 实验 D（`Qwen2.5-7B ↔ Llama-3-8B`）在仅用 `Residual`（$N=127$）时 **6/6 全部通过**（AUC `0.9997–1.0000`）；<br>② **4 基座 × 4 衍生 SOTA 主表**（[main_table_and_efficiency.md](file:///d:/study/Diffip/llm_migration_v5/sota_scores/main_table_and_efficiency.md)）：剪枝 **`1.000` vs `0.799`**、量化 **`1.000` vs `0.915`**、微调 **`1.000` vs `0.982`**、领域 **`0.976` vs `0.964`**；<br>③ **20 方向开集校准**：`18/20` (`99.04%`) vs `REEF` 种子规则 `2/20` (`81.67%`, FPR `50%`) / 提示规则 `6/20` (`80.43%`)；<br>④ **存储体积小 33–67 倍**：全量档案 `1.5–3.0 MB` vs `REEF 100.0 MB` | **诚实说明 Stage 0 细节**：在 32 条探针上 `CKA-center` 已经有一定可分性（`C32` `0.3993` → `Residual` `0.4063`），局部位移主要把极度拥挤的 `CKA-std` 间隔拉开 8.3 倍并压低 `Llama-1` 假阳性；另外如实披露 `LLMIP` 离线一次性需 `4,096` 次批次前向 vs `REEF` `200` 次前向，在线则靠压缩投影实现轻量对比 |
+| **3. 静态权重 / 谱不变量**<br>`HuRef` (NeurIPS'24)、`AWM` (ICLR'26)、`GhostSpec` (AAAI'26 Oral) | ① 必须直接解析 GB 级原始权重矩阵，依赖 Q/K/V/MLP 架构映射；② 在**各向异性通道缩放**及**带非均匀 RMSNorm ($\gamma'$) 补偿的正交旋转**下崩溃（`GhostSpec` 依赖 $W_q W_k^\top, W_v W_o^\top$ 静态乘积谱，若不先抵消非均匀 $\gamma'$ 同样失真）；③ 单标量指纹无提示分布轴，零裕度锚点减法触发 `50.00%` 开集 FPR | ① **零权重读取**：仅挂 4 层前向 hook；<br>② **极小存储与快 5.6–16.4× 在线审计**：单探针 `16–32 KB`（全量 `32×3` 为 `1.5/3.0 MB`），在线 CPU **`16.42 s`**（[section5_empirical_results.tex](../paper_overleaf/drafts/section5_empirical_results.tex#L269)，或伪装对单测 `17.0 s`），对比 `HuRef` `12.0 MB / 91.73 s`、`AWM` 读 `2,304.0 MB` 权重 / `268.71 s`；<br>③ **抗白盒伪装**：[camouflage_test.json](../experiments/v5/sota_scores/camouflage_test.json) 显示 `Aniso-Scale / Rot+RMSNorm` 下 `HuRef` 跌至 **`0.315 / 0.525`**、`AWM` 跌至 **`0.218 / 0.036`**，而 `LLMIP` 保持 **`0.603 / 0.620`**（归一化保留 **`97.7%`**、原始保留 **`99.8%`**，稳居 `0.378` 无关底线之上）；<br>④ **20 方向开集校准**：同规则下通过 **`18/20`**（FPR `2.58%`），单标量 `HuRef` 仅 `7/20`、`AWM` 仅 `9/20`（两者 FPR 均为 `50.00%`） | **① 严禁再说 HuRef/AWM 在领域 CPT 上退化**（实测 4 基座主表中二者 Domain AUC 均为 `1.000`）；<br>② 旋转抗性仅在**表示层 / 嵌入与探针对齐同一 $Q$** 下成立（不宣称盲输入端 `embed_tokens` 旋转不变） |
+| **4. 零阶干净激活表征**<br>`REEF` (ICLR'25) | ① 受限于宏观语义趋同（Platonic Representation），无关模型在干净文本上高分拥挤、`Llama-1-7B` 等同词表/相近分布模型出现假阳性倒挂；② 跨底座在剪枝（`0.799 ± 0.137`，$\Delta=-0.045$）与量化（`0.915 ± 0.091`）上明显掉点；③ 线性 CKA 对各向异性对角缩放不具不变性，伪装后跌破自身负例上限；④ 全样本激活存档体积达 `100.0 MB` | ① **Stage 0 同提示/同层/同池化受控消融**（[Stage0_干净输入与局部响应间隔_20261130.md](../experiments/v5/docs/Stage0_干净输入与局部响应间隔_20261130.md)）：去掉第 0 个干净样本后，`CKA-std` 正负类分离间隔扩大 **8.3 倍**（`C32` `0.0462` → `Residual` `0.3831`），独立 `Llama-1-7B` 的 `CKA-std` 虚高分从 **`0.9355` 降至 `0.2487`**；Q2 实验 D（`Qwen2.5-7B ↔ Llama-3-8B`）在仅用 `Residual`（$N=127$）时 **6/6 全部通过**（AUC `0.9997–1.0000`）；<br>② **4 基座 × 4 衍生 SOTA 主表**（[main_table_and_efficiency.md](../experiments/v5/sota_scores/main_table_and_efficiency.md)）：剪枝 **`1.000` vs `0.799`**、量化 **`1.000` vs `0.915`**、微调 **`1.000` vs `0.982`**、领域 **`0.976` vs `0.964`**；<br>③ **20 方向开集校准**：`18/20` (`99.04%`) vs `REEF` 种子规则 `2/20` (`81.67%`, FPR `50%`) / 提示规则 `6/20` (`80.43%`)；<br>④ **存储体积小 33–67 倍**：全量档案 `1.5–3.0 MB` vs `REEF 100.0 MB` | **诚实说明 Stage 0 细节**：在 32 条探针上 `CKA-center` 已经有一定可分性（`C32` `0.3993` → `Residual` `0.4063`），局部位移主要把极度拥挤的 `CKA-std` 间隔拉开 8.3 倍并压低 `Llama-1` 假阳性；另外如实披露 `LLMIP` 离线一次性需 `4,096` 次批次前向 vs `REEF` `200` 次前向，在线则靠压缩投影实现轻量对比 |
 
 ---
 
 ## 三、 Section III 已锁定的诚实口径与工程规范
 
-按确认后的方案，**Section III 采用“紧凑工程叙事 + 坦诚双标尺”，不重跑任何 7B 实验**，严格对齐 [SectionIII_诚实版备注_20261130.md](file:///d:/study/Diffip/llm_migration_v5/docs/SectionIII_诚实版备注_20261130.md)：
+按确认后的方案，**Section III 采用“紧凑工程叙事 + 坦诚双标尺”，不重跑任何 7B 实验**，严格对齐 [SectionIII_诚实版备注_20261130.md](../experiments/v5/docs/SectionIII_诚实版备注_20261130.md)：
 
 1. **计算不变性的三条前提（直接写入 Section III 正文，不硬凑 `Proposition` 环境）**
    - **通道置换**：RMSNorm 增益向量必须随通道下标同步置换；
@@ -57,7 +57,7 @@
      - **4 基座 × 4 衍生主表 & 跨基座矩阵**：全部使用 **$S^{\mathrm{norm}}$**。
 
 3. **求解器与校准协议如实披露**
-   - **PCA 求解器**：记录使用的是 `scikit-learn` 默认 `svd_solver="auto"`（在 `512 × {3584, 4096}` 形状、取 `d=8` 时走不设种子的 randomized range finder；已验证相对固定种子/精确 Gram 主成分最大漂移仅 `4.7e-4`，**不改变 11,520 次判决中的任何一票**）。
+   - **PCA 求解器**：当前代码固定 `svd_solver="full"`（精确 SVD，确定性）。已发表表按 `svd_solver="auto"` 口径产出（在 `512 × {3584, 4096}` 形状、取 `d=8` 时走 randomized range finder；已验证相对精确 Gram 主成分最大漂移仅 `4.7e-4`，**不改变 11,520 次判决中的任何一票**）。
    - **ALS 求解器**：正交 Procrustes + 无约束对角缩放 $s_\ell \in \mathbb{R}^d$（实测 13 模型 1,248 对 4,992 块拟合中 $s_\ell$ 全非负），容差 `1e-8`、上限 `T_max = 100` 步（如实说明 `1727/4992` 个块在 100 步时未达 `1e-8`，是已实现截断协议的一部分）。
    - **无动态规划**：明确说明底层库中的跨层动态规划（DP）**未在 LLM 评分中调用**（按 `even4` 固定槽位一一对齐）。
    - **无 split-conformal 有限样本保证**：发布承诺是探针日程 + 注册参考云，同一 32 条提示的不同种子不满足可交换性，不宣称 `1/33` split-conformal 有限样本 FPR 界。
@@ -89,16 +89,16 @@
 
 ## 五、 待你确认后的下一步执行清单（修改论文与图 1）
 
-若你审阅本总纲无异议，下一步我将**不动任何 `llm_migration_v4/v5/v6` 实验算法、随机种子或冻结 JSON**，仅精准改造以下论文资产并校验编译：
+若你审阅本总纲无异议，下一步我将**不动任何 `experiments/v4/v5/v6` 实验算法、随机种子或冻结 JSON**，仅精准改造以下论文资产并校验编译：
 
-1. **[main.tex](file:///d:/study/Diffip/paper_overleaf/main.tex)**：
+1. **[main.tex](../paper_overleaf/main.tex)**：
    - 第 28、37 行及全文：方法名 `DiffIP-LLM` $\rightarrow$ **`LLMIP`**；
    - Abstract（第 42 行）& Introduction（第 53–62 行）：重写为 **LLM 原生第一性原理立论**（删掉 *"transferring perturbation geometry from diffusion models"* 叙事），融入 **Stage 0** 受控消融亮点、**GhostSpec (AAAI'26)** 在引言/相关工作中的位置（已有 BibTeX Key `Wang2026GhostSpec`）、以及对权重派精确无误的三大真优势；
-   - Background & Section III（第 68–238 行）：按 [SectionIII_诚实版备注_20261130.md](file:///d:/study/Diffip/llm_migration_v5/docs/SectionIII_诚实版备注_20261130.md) 落实紧凑工程叙事、三条不变性前提、双标尺 $S$ / $S^{\mathrm{norm}}$ 说明、`auto` SVD / `T_max=100` 如实披露；
+   - Background & Section III（第 68–238 行）：按 [SectionIII_诚实版备注_20261130.md](../experiments/v5/docs/SectionIII_诚实版备注_20261130.md) 落实紧凑工程叙事、三条不变性前提、双标尺 $S$ / $S^{\mathrm{norm}}$ 说明、`full` SVD（已发表表按 `auto` 口径）/ `T_max=100` 如实披露；
    - Limitations / Conclusion：集中纳入未对齐反例摘要、$\tanh$ 边界及三项固有物理局限。
-2. **[intro_bilingual.tex](file:///d:/study/Diffip/paper_overleaf/drafts/intro_bilingual.tex)**：
+2. **[intro_bilingual.tex](../paper_overleaf/drafts/intro_bilingual.tex)**：
    - 同步清理第 15 行错误的 CPT 退化宣称、第 24 行升级为 Stage 0 受控消融 + 4 基座剪枝量化对比、第 43 行去除 DiffIP 迁移表述并改名 **`LLMIP`**。
-3. **[plot_fig1_intro_motivation.py](file:///d:/study/Diffip/llm_migration_v5/paper_figures/plot_fig1_intro_motivation.py)**：
+3. **[plot_fig1_intro_motivation.py](../experiments/v5/paper_figures/plot_fig1_intro_motivation.py)**：
    - 将第 19、52、55、92、103 行的 `"DiffIP-LLM"` 替换为 `"LLMIP"`，重生成并同步更新 `paper_overleaf/figures/fig1_intro_motivation.pdf`（其余图脚本经检索仅 `plot_fig2_principle_subspace.py` 注释中有 `DiffIP-LLM`，图面本身不含旧名；生成前顺带目检 `fig1_method_overview.pdf` 与 `fig_manifold_jacobian.pdf` 确认图内无残留字样）。
-4. **[references.bib](file:///d:/study/Diffip/paper_overleaf/references.bib)**：
+4. **[references.bib](../paper_overleaf/references.bib)**：
    - `Wang2026GhostSpec`（AAAI'26）与 `Zhu2025Independence`（ICML'25）已入库；如需在 Related Work 增加 `Chain & Hash` (ICLR'26) 或 `ProFLingo` / `RoFL`，再补齐核实后的 BibTeX 条目。
