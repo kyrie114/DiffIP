@@ -42,8 +42,12 @@ def fmt(ins):
 ex = []
 for r in D:
     p = tok(fmt(r["instruction"]))["input_ids"]
-    a = tok(r[KEY] + tok.eos_token)["input_ids"]
-    ex.append(((p + a)[:320], len(p)))
+    # add_special_tokens=False avoids a second BOS in the answer segment
+    a = tok(r[KEY] + tok.eos_token, add_special_tokens=False)["input_ids"]
+    combined = (p + a)[:320]
+    pl = min(len(p), len(combined))  # clamp so label slice is never empty
+    if pl < len(combined):  # skip samples with zero supervision after truncation
+        ex.append((combined, pl))
 
 BS, LR = 8, 1e-4
 steps = EPOCHS * math.ceil(len(ex) / BS)

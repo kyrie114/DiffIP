@@ -62,9 +62,21 @@ def wins(lines, names, negs, n, dims):
 def auc(pos, neg):
     pos = np.asarray(sorted(pos))
     neg = np.asarray(sorted(neg))
-    # tie-aware Mann-Whitney AUC
+    # tie-aware Mann-Whitney AUC with average ranks for ties
     allv = np.concatenate([pos, neg])
-    ranks = np.argsort(np.argsort(allv)) + 1
+    order = np.argsort(allv)
+    ranks = np.empty(len(allv), dtype=np.float64)
+    # Assign average ranks to tied groups
+    sorted_vals = allv[order]
+    i = 0
+    while i < len(sorted_vals):
+        j = i
+        while j < len(sorted_vals) and sorted_vals[j] == sorted_vals[i]:
+            j += 1
+        avg_rank = (i + j) / 2.0 + 1  # 1-based average rank
+        for k in range(i, j):
+            ranks[order[k]] = avg_rank
+        i = j
     r_pos = ranks[:len(pos)].sum()
     return (r_pos - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg))
 

@@ -167,9 +167,17 @@ def length_check(table):
 def main():
     table = load_main()
     perm = np.random.default_rng(42).permutation(32)
+    # Ensure derangement: no fixed points, so misaligned is truly misaligned
+    for i in range(32):
+        if perm[i] == i:
+            # Swap with next position (cyclic) to break the fixed point
+            j = (i + 1) % 32
+            perm[i], perm[j] = perm[j], perm[i]
+    fixed_points = int(np.sum(perm == np.arange(32)))
+    assert fixed_points == 0, f"derangement failed: {fixed_points} fixed points remain"
     report = {
         "prompt_perm_seed": 42,
-        "fixed_points": int(np.sum(perm == np.arange(32))),
+        "fixed_points": fixed_points,
         "perm": perm.tolist(),
         "length": length_check(table),
         "rows": [],

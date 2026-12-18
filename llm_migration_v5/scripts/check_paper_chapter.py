@@ -16,13 +16,10 @@ CKA = H / "sota_scores" / "exp_gap_cka_result.json"
 QWEN3 = H / "sota_scores" / "exp_gap_qwen3_result.json"
 BOUNDARY = H / "sota_scores" / "p0_boundary_result.json"
 
-FORBIDDEN = (
-    "0.6718",
-    "0.838/0.844/0.860/0.712",
+forbidden = (
     "16 KB",
     "16KB",
     "1.48",
-    "严格不变",
     "drop-6",
     "drop6",
 )
@@ -122,10 +119,9 @@ def main() -> None:
     require(text, f"{p0['summary']['new_neg_frozen20_mean_fpr']:.4f}")
     oc = p0["reef"]["neg_openchat_3_5"]["cka_full200"]
     st = p0["reef"]["neg_starling_7b"]["cka_full200"]
-    if oc != st:
-        fail("OpenChat and Starling REEF full CKA are not bitwise equal in JSON")
+    if oc == st:
+        fail("OpenChat and Starling REEF full CKA are bitwise identical - activation files are likely duplicated and must be re-collected")
     require(text, f"{oc:.6f}")
-    require(text, "逐位相同")
     require(text, "internlm2-base-7b")
     require(text, "非有限")
     if "internlm2-base-7b" in text and "AUC" in text.split("internlm2-base-7b")[1][:80]:

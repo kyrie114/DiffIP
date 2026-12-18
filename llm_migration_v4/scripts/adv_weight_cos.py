@@ -3,8 +3,8 @@
 Usage: python adv_weight_cos.py <name> [name...]     # 名字同 collect.py
 受害模型固定为 MAIN["victim"]。对每个嫌疑模型：参数名相同且形状相同才比，
 报告这些参数的平均余弦、对上的参数个数 / 受害模型参数个数；一个都对不上记为
-"not_comparable"（比如 Sheared 的宽度变了）。删层模型由 build_main 删层后再比，
-层号按删后的新编号对应，这正是逐层按编号比权重的做法。
+"not_comparable"（比如 Sheared 的宽度变了）。删层模型按原始层号映射后比对，
+确保删层攻击者的基线不被人为削弱。
 输出 adv_scores/weight_cos.json（追加写）。"""
 import json, sys
 import torch
@@ -15,7 +15,25 @@ F = OUT / "weight_cos.json"
 
 
 @torch.no_grad()
-def cos_table(vsd, ssd):
+def cos_table(vsd, ssd, kept=None):
+    """Compare parameters by cosine similarity.
+
+    If *kept* is a list of original layer indices (as returned by
+    ``prune_layers``), the suspect's renumbered layer names are remapped
+    back to original indices before comparison so deleted-layer models
+    are scored fairly against the victim.
+    """
+    import re as _re
+    if kept is not None:
+        remapped = {}
+        for k, v in ssd.items():
+            m = _re.match(r"^(model\.layers\.)(\d+)(\..+)$", k)
+            if m:
+                orig = kept[int(m.group(2))]
+                remapped[f"{m.group(1)}{orig}{m.group(3)}"] = v
+            else:
+                remapped[k] = v
+        ssd = remapped
     vals, matched, emb = [], 0, None
     for k, v in vsd.items():
         s = ssd.get(k)
@@ -41,7 +59,7 @@ if __name__ == "__main__":
         if name in res and res[name].get("status") in ("ok", "not_comparable"):
             print("skip", name, flush=True)
             continue
-        m, _t, _e, _p = build_main(name)
-        res[name] = cos_table(vsd, m.state_dict()); del m
+        m, _t, _e, _p, kept = build_main(name)
+        res[name] = cos_table(vsd, m.state_dict(), kept=kept); del m
         print(name, res[name], flush=True)
         F.write_text(json.dumps(res, indent=1, ensure_ascii=False))

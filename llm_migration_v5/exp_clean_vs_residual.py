@@ -126,6 +126,7 @@ def identity_check(ft_full: np.ndarray, vic_full: np.ndarray) -> dict:
     stored_candidates = [V4 / "scores" / "main_fine_tune.json", H / "sota_scores" / "matched_rule.json"]
     max_diff = None
     ref_source = None
+    passed = False
     p_scores = V4 / "scores" / "main_fine_tune.json"
     if p_scores.exists():
         rows = json.loads(p_scores.read_text(encoding="utf-8"))
@@ -136,7 +137,12 @@ def identity_check(ft_full: np.ndarray, vic_full: np.ndarray) -> dict:
             ref_source = str(p_scores.relative_to(ROOT))
             if max_diff > 1e-4:
                 raise RuntimeError(f"Identity check FAILED: max_diff={max_diff:.3e} > 1e-4 against {ref_source}")
-    return {"fine_tune_full_mean": float(raw.mean()), "max_abs_diff": max_diff, "ref_source": ref_source, "passed": True}
+            passed = True
+        else:
+            print(f"[Identity] WARN: reference has {len(ref)} entries (expected 96), check skipped", flush=True)
+    else:
+        print(f"[Identity] WARN: reference file {p_scores} not found, check skipped", flush=True)
+    return {"fine_tune_full_mean": float(raw.mean()), "max_abs_diff": max_diff, "ref_source": ref_source, "passed": passed}
 
 
 def main() -> None:

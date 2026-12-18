@@ -604,7 +604,8 @@ def cmd_evaluate(include_large: bool):
             if s_acts.shape[0] > 18:
                 layer, rule = 18, "absolute_18"
             else:
-                sc = [S.linear_cka(x18_all, _std_col(s_acts[j])) for j in range(s_acts.shape[0])]
+                # Select layer using only calibration (even) samples to avoid leakage
+                sc = [S.linear_cka(xv_even, _std_col(s_acts[j, even_idx])) for j in range(s_acts.shape[0])]
                 layer, rule = int(np.argmax(sc)), "max_vs_victim_18"
             c_full = float(S.linear_cka(x18_all, _std_col(s_acts[layer])))
             c_boot = S.reef_bootstrap_scores(v_acts, s_acts, layer_idx=layer)

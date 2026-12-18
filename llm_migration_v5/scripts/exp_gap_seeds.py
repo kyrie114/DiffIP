@@ -81,8 +81,8 @@ def rule_dirs(table, t_of, eval_seeds):
     for anchor, test in itertools.permutations(NEG5, 2):
         t = float(t_of(table, anchor, test))
         held, ok = _held(table, anchor, test, t, eval_seeds)
-        pos = _margins(table, STRONG + SFT, anchor, set(eval_seeds) | {0})
-        neg = _margins(table, [test], anchor, set(eval_seeds) | {0})
+        pos = _margins(table, STRONG + SFT, anchor, set(eval_seeds))
+        neg = _margins(table, [test], anchor, set(eval_seeds))
         dirs.append({"anchor": anchor, "test": test, "t": t, "pass": ok,
                      "held": held, "auc_deploy": auc(pos, neg)})
         if not ok:

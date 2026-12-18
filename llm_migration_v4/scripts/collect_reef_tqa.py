@@ -71,7 +71,7 @@ def collect_one(name, texts):
         print("skip", name, flush=True)
         return
     t0 = time.time()
-    model, tok, emb, perm_idx = build_main(name)
+    model, tok, emb, perm_idx, _kept = build_main(name)
     total = n_decoder_layers(model)
     D = model.get_input_embeddings().weight.shape[1]
     last = np.zeros((len(texts), total, D), dtype=np.float32)
