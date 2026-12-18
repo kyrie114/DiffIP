@@ -4,6 +4,51 @@
 
 ---
 
+## 2026-12-12 · EAPT 陪审团判定：从手调阈值到标签置换检验
+
+### 问题
+
+判定层不能手调阈值。旧 τ 法（校准裕度最大值 + 0.002）答不出「τ 凭什么是 max」「0.002 从哪来」「巧合怎么排除」。更糟的是 EAPT v1（行对应置换）已被证伪：双方收到同一批噪声 ε_j，任意两模型的配对响应天然相关，无关对 llama1×llama2 打分 0.857、z≈200σ，和真衍生一样"显著"——行置换只能体检探针，不能判谱系。
+
+### 做法
+
+EAPT v2：**陪审团标签可交换置换**。证据量 δ = q(嫌疑, victim) − max_k q(陪审团_k, victim)，逐 (提示词, 种子) 块保留；H0 下 {嫌疑 ∪ 陪审团} 标签块内可交换，B=999 重排重算 T = mean δ，p = (1+#{T_置换 ≥ T_观测})/(1+B)。判决 `derived ⟺ 双视角(std/corr) 都 p ≤ 0.01 且 效应量 > 0`，无经验常数。5 探测配置（brd/tok × raw/white × σ_rel∈{0.02,0.05,0.10}）× 9 模型对，32 提示 × 3 种子 × even4 × N=128，victim = Llama-2-7B，陪审团 = {llama1, qwen2.5, llama3, mpt}。
+
+### 结果
+
+完整数值见 `llm_migration_v7/results/eapt_<variant>.json` 与验证表 `eapt_report.md`。要点：
+
+| 嫌疑 | 性质 | 五配置判定 |
+|---|---|---|
+| M1_chat / M3_codellama / M4_sheared | 真衍生 | **derived 5/5** |
+| M2_chinese | 真衍生 | inconclusive 4/5（仅 tok_raw_0.05 抓到，效应量 +0.136） |
+| M5_llama1 | 无关 | **derived 5/5（误报）** |
+| M6_qwen2.5 / M7_llama3 / M8_mpt | 无关 | unrelated |
+
+- **llama1 是硬负例**：探测分 0.812 高于 M2（0.790），池内压不掉。**llama3 近亲假设被证伪**：score(M7, victim) ≈ 0.377 ≈ 打乱地板 0.374，tokenizer 大改后离 llama2 意外地远，救不了场。唯一出路是池内加 llama2 同族近亲（如 llama2-13b），或在论文里把"近亲误报"写成诚实边界。
+- **M2 是硬正例**：分数低于最像的无关 → 判决只能"存疑"；tok 探测模式是唯一抓到它的配置——**探测模式是硬正例的功效旋钮**。
+- **近零效应抖动**：M5×M6 交叉对效应量 ±0.001，符号门在噪声里翻转（3/5 配置误翻 derived）；后续需加最小效应量下限。
+- 汇总抓取率 75%（tok 配置 100%），误报率 20–40%（全部源自 llama1 及其零效应交叉对）。旧 τ 法对照：同样误判 llama1，且在方向 (R=M6,C=M5) 因 τ=+0.48 全灭。
+- M9 internlm2 提取失败：transformers 5.20 / torch 2.14 / bf16 下前向约 L19 起确定性 NaN（自定义建模兼容问题），暂弃，4 人陪审团已可用。
+
+### 产物
+
+| 文件 | 内容 |
+|---|---|
+| [`docs/EAPT检测方案与验证说明.md`](EAPT检测方案与验证说明.md) | 检测原理、判定演进（τ → v1 → v2）、结果与边界的总说明 |
+| `diffip/eapt.py` | 统计原语（`label_perm_test` 等） |
+| `llm_migration_v7/`（`eapt_eval.py`、`report.py`、`eapt_selftest.py` 等） | 驱动、报告、自测（6 项断言全绿） |
+| `llm_migration_v7/results/eapt_*.json`、`eapt_report.md` | 5 配置全量数值与验证表 |
+| `llm_migration_v7/heldout_standard.{md,py}` | 留出集判定标准（奇偶行样本外 FVU + 难负例裕度 + bootstrap p） |
+| `llm_migration_v5/scripts/exp_usable_pool.py`、`exp_ceiling.py` | 判定规则预注册扫池与 close-ceiling 对照 |
+
+### 坑（供后来者）
+
+1. **行对应置换不能当零分布**：配对微扰信号天然存在，无关对也 z≈200σ。它只配做 G4 探针有效性诊断（零分布均值须贴 0.374 地板）。
+2. **效应量符号门没有死区**：零效应交叉对会在噪声里翻转符号，必须配最小效应量下限或不确定区间。
+
+---
+
 ## 2026-12-11 · K×d 二维扫参：探针层数与 PCA 秩的冻结依据
 
 ### 问题

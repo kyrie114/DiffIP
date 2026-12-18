@@ -15,6 +15,7 @@ flowchart LR
     V3 --> V4["llm_migration_v4<br/>7B 主线 + 蒸馏 + A–G 消融"]
     V4 --> V5["llm_migration_v5<br/>4×4 SOTA + P0 扩池 + Stage 0"]
     V5 --> V6["llm_migration_v6<br/>词锚等变探测 + 双视角 PCA (Stage 1)"]
+    V6 --> V7["llm_migration_v7<br/>EAPT 陪审团判定 + 留出集验证"]
 ```
 
 ---
