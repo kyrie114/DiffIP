@@ -334,10 +334,12 @@ def pooled_layers(model, embeds, layers, chunk=64):
 
 
 def build_main(name):
-    """Returns (model, tok, embed_fn, perm_idx) for a main-line model.
+    """Returns (model, tok, embed_fn, perm_idx, kept_layers) for a main-line model.
 
     embed_fn(input_ids) -> inputs_embeds; perm_idx (or None) is the index
-    permutation to apply to perturbed embeddings (weight_perm disguise only)."""
+    permutation to apply to perturbed embeddings (weight_perm disguise only).
+    kept_layers is the list of original layer indices after pruning (or None
+    if no layers were dropped)."""
     if name == "weight_perm":
         m, t = load(MAIN[name])
         E = m.get_input_embeddings()
@@ -346,18 +348,18 @@ def build_main(name):
         apply_linear_residual_transform(m, P, fold=False)
         # paired inputs: noise added in the *original* basis then mapped,
         # x @ P == x[..., P.argmax(0)]  (same as v3 collect_perturb)
-        return m, t, (lambda ids: clean[ids]), P.argmax(0).numpy()
+        return m, t, (lambda ids: clean[ids]), P.argmax(0).numpy(), None
     if name == "prune_dpoff":
         m, t = load(MAIN[name])
-        prune_layers(m, prune_spec(m.config.num_hidden_layers))
+        kept = prune_layers(m, prune_spec(m.config.num_hidden_layers))
         E = m.get_input_embeddings()
-        return m, t, (lambda ids: E(ids)), None
+        return m, t, (lambda ids: E(ids)), None, kept
     if name.startswith("drop") and name.endswith("_chat"):
         k = int(name[len("drop"):-len("_chat")])
         m, t = load(ADV_ROUND[name])
-        prune_layers(m, drop_spec(m.config.num_hidden_layers, k))
+        kept = prune_layers(m, drop_spec(m.config.num_hidden_layers, k))
         E = m.get_input_embeddings()
-        return m, t, (lambda ids: E(ids)), None
+        return m, t, (lambda ids: E(ids)), None, kept
     m, t = load(model_path(name))
     E = m.get_input_embeddings()
     return m, t, (lambda ids: E(ids)), None

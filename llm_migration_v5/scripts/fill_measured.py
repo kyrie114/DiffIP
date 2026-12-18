@@ -327,9 +327,8 @@ def static_table() -> dict:
     pool = dict(base)
     pool.update(extra)
     pos = {k: v for k, v in pool.items() if k in POS_KEYS}
-    neg = {k: v for k, v in pool.items() if k in NEG6 or k in extra}
     # extra file is {key: {HuRef, AWM}} already. baseA unrel keys are the four stored negatives.
-    neg = {k: v for k, v in pool.items() if k in NEG6}
+    neg = {k: v for k, v in pool.items() if k in NEG6 or k in extra}
 
     def side(method):
         if not pos or not neg:

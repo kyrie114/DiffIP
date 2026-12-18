@@ -53,16 +53,26 @@ def fit_step_alignment(
         row_rotation, _ = orthogonal_procrustes(scaled_rows, victim_columns.T)
         rotation = row_rotation.T
 
-        normal = (rotation.T @ rotation) * (suspect_columns @ suspect_columns.T)
-        right_hand_side = np.diag(
-            suspect_columns @ victim_columns.T @ rotation
+        # R is orthogonal, so rotation.T @ rotation = I and the normal matrix is
+        # diagonal. Solve directly to avoid lstsq rcond truncation of low-variance
+        # directions (which silently zeroes their scale).
+        diag_ss = np.sum(suspect_columns * suspect_columns, axis=1)
+        right_hand_side = np.sum(
+            suspect_columns * (victim_columns @ rotation), axis=1
         )
-        scale = np.linalg.lstsq(normal, right_hand_side, rcond=rcond)[0]
+        # Use machine epsilon * max(diag) as default threshold when rcond is None
+        if rcond is None:
+            effective_rcond = np.finfo(diag_ss.dtype).eps * max(diag_ss.max(), 1.0)
+        else:
+            effective_rcond = rcond
+        safe_diag = np.where(diag_ss > effective_rcond, diag_ss, 1.0)
+        scale = right_hand_side / safe_diag
+        scale = np.where(diag_ss > effective_rcond, scale, 0.0)
         current = _objective(
             suspect_columns, victim_columns, rotation, scale
         )
         history.append(current)
-        if len(history) > 1 and abs(history[-2] - current) <= tolerance:
+        if len(history) > 1 and abs(history[-2] - current) <= tolerance * max(1.0, abs(history[-2])):
             converged = True
             break
 

@@ -31,7 +31,7 @@ def collect(name):
     f = ACTS / f"{name}.npz"
     if f.exists():
         print("skip", name); return
-    m, tok, emb, perm_idx = build_main(name)
+    m, tok, emb, perm_idx, _kept = build_main(name)
     acts = []
     for t in tqa200():
         ids = tok(t, return_tensors="pt").input_ids

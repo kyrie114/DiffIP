@@ -26,10 +26,10 @@ class DiffIPMetric:
     ) -> None:
         if n_components is not None and (
             isinstance(n_components, bool)
-            or not isinstance(n_components, int)
+            or not isinstance(n_components, (int, np.integer))
             or n_components < 1
         ):
-            raise ValueError("n_components must be a positive integer or None")
+            raise TypeError("n_components must be a positive integer or None")
         if tolerance <= 0:
             raise ValueError("tolerance must be positive")
         if max_iterations < 1:
@@ -63,9 +63,14 @@ class DiffIPMetric:
 
         local_distances = np.asarray(local_rows, dtype=np.float64)
         temporal = align_local_distances(local_distances)
-        normalization = math.sqrt(suspect_steps * victim_steps)
-        similarity = math.exp(-temporal.distance / normalization)
+        # Normalize by DP path length so similarity is comparable across
+        # sequences of different lengths. The raw path cost grows with
+        # max(Ts, Tv) while the geometric mean sqrt(Ts*Tv) does not, which
+        # systematically penalises asymmetric-length pairs.
+        path_length = max(len(temporal.path), 1)
+        normalized_distance = temporal.distance / path_length
+        similarity = math.exp(-normalized_distance)
         return DiffIPResult(
             similarity=similarity,
-            distance=temporal.distance,
+            distance=normalized_distance,
         )

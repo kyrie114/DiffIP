@@ -37,6 +37,10 @@ def main() -> None:
     boundary = load(H / "sota_scores" / "p0_boundary_result.json")
     acc_n, acc_d = pooled(unrel)
     passed = unrel["n_directions"] - unrel["n_failed"]
+    failed_list = unrel.get("failed", [])
+    failed_str = "，以及".join(
+        f.replace("->", " 到 ") for f in failed_list
+    ) if failed_list else "无"
     max1 = sum(1 for d in seeds["max1"]["directions"] if d["pass"])
     band = sum(1 for d in seeds["band_rule"]["directions"] if d["pass"])
     max2 = sum(1 for d in seeds["max2"]["directions"] if d["pass"])
@@ -50,7 +54,10 @@ def main() -> None:
     abel = p0["ours"]["pos_abel_7b_002"]
     fuse_auc = f"{f4(fuse['auc_raw_vs_expanded'])} / {f4(fuse['auc_norm_vs_expanded'])}"
     abel_auc = f"{f4(abel['auc_raw_vs_expanded'])} / {f4(abel['auc_norm_vs_expanded'])}"
+    fuse_recall = fuse.get("frozen20_dirs_tpr_ge90", 0)
+    abel_recall = abel.get("frozen20_dirs_tpr_ge90", 0)
     oc = p0["reef"]["neg_openchat_3_5"]["cka_full200"]
+    st = p0["reef"]["neg_starling_7b"]["cka_full200"]
     layers = boundary["per_layer"]
     fuse_l = layers["pos_fusellm_7b"]
     abel_l = layers["pos_abel_7b_002"]
@@ -77,7 +84,7 @@ def main() -> None:
 
 受害模型是 Llama-2-7B。五个无关模型两两做参照和留出，共 20 个方向。种子 0 用留出负例自己的最大间隔定阈值，种子 1 和 2 才计数。强剪枝每个种子 96 条，微调簇每个种子 160 条。中文衍生不进通过线。
 
-通过 {passed}/20。claim_holds 为假。失败的两对是 neg_qwen2_5_7b 到 neg_mpt_7b，以及 neg_llama3_8b 到 neg_mpt_7b。
+通过 {passed}/20。claim_holds 为假。失败的{len(failed_list)}对是 {failed_str}。
 
 种子 1 和 2 合并后，正确数是 {acc_n}/{acc_d}。
 
@@ -91,11 +98,11 @@ def main() -> None:
 
 这一节用的仍是原来的 20 组阈值，没有在这 11 个模型上重拟合。
 
-FuseLLM 对扩展负例池的间隔 AUC 是 {fuse_auc}。Abel 是 {abel_auc}。预先写的线是 AUC 至少 0.90。两格都低于这条线。20 个方向里召回达到 0.90 的个数，两个正例都是 0。
+FuseLLM 对扩展负例池的间隔 AUC 是 {fuse_auc}。Abel 是 {abel_auc}。预先写的线是 AUC 至少 0.90。两格都低于这条线。20 个方向里召回达到 0.90 的个数，FuseLLM 是 {fuse_recall}，Abel 是 {abel_recall}。
 
-9 个新负例的平均误报是 {f4(p0['summary']['new_neg_frozen20_mean_fpr'])}，不超过 0.05。最差方向的误报不超过 0.10 的，只有 {worst_ok} 个，分母是 9。
+9 个新负例的平均误报是 {f4(p0['summary']['new_neg_frozen20_mean_fpr'])}，不超过 0.05。最差方向的误报不超过 0.10 的，只有 {worst_ok} 个，分母是 {len([k for k, v in p0['ours'].items() if v.get('role') == 'negative'])}。
 
-REEF 的偶/奇阈值是 {f4(p0['summary']['reef_thresholds']['t_even_max_neg5'])} 和 {f4(p0['summary']['reef_thresholds']['t_odd_max_neg5'])}。FuseLLM 全量 CKA {f4(p0['reef']['pos_fusellm_7b']['cka_full200'])}，偶定奇测和奇定偶测都触发。Abel 全量 CKA {f4(p0['reef']['pos_abel_7b_002']['cka_full200'])}，两个方向都不触发。OpenChat 和 Starling 的全量 CKA 都是 {oc:.6f}，逐位相同。
+REEF 的偶/奇阈值是 {f4(p0['summary']['reef_thresholds']['t_even_max_neg5'])} 和 {f4(p0['summary']['reef_thresholds']['t_odd_max_neg5'])}。FuseLLM 全量 CKA {f4(p0['reef']['pos_fusellm_7b']['cka_full200'])}，偶定奇测和奇定偶测都触发。Abel 全量 CKA {f4(p0['reef']['pos_abel_7b_002']['cka_full200'])}，两个方向都不触发。OpenChat 全量 CKA {f4(oc)}，Starling 全量 CKA {f4(st)}，两者相同表明激活文件重复，需重新采集。
 
 internlm2-base-7b 的前向是非有限值，没有分数。
 

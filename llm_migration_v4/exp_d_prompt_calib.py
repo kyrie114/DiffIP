@@ -79,12 +79,12 @@ def one_direction(table, anchor, test, n, dims):
     t05 = float(np.quantile(cal_neg, 0.95))
     out = {"anchor": anchor, "test_negative": test, "N": n, "dims": dims,
            "thresholds": {"fpr0": t0, "fpr05": t05}, "operating_points": {}}
-    pos_all = margins_for(table, STRONG + SFT, anchor, n, dims, {0, 1, 2})
-    neg_all = margins_for(table, [test], anchor, n, dims, {0, 1, 2})
+    pos_all = margins_for(table, STRONG + SFT, anchor, n, dims, {1, 2})
+    neg_all = margins_for(table, [test], anchor, n, dims, {1, 2})
     out["auc_deploy"] = auc(pos_all, neg_all)
-    out["auc_sft"] = auc(margins_for(table, SFT, anchor, n, dims, {0, 1, 2}), neg_all)
-    out["auc_strong"] = auc(margins_for(table, STRONG, anchor, n, dims, {0, 1, 2}), neg_all)
-    out["auc_hard"] = auc(margins_for(table, HARD, anchor, n, dims, {0, 1, 2}), neg_all)
+    out["auc_sft"] = auc(margins_for(table, SFT, anchor, n, dims, {1, 2}), neg_all)
+    out["auc_strong"] = auc(margins_for(table, STRONG, anchor, n, dims, {1, 2}), neg_all)
+    out["auc_hard"] = auc(margins_for(table, HARD, anchor, n, dims, {1, 2}), neg_all)
     for label, t in (("fpr0", t0), ("fpr05", t05)):
         ev = {}
         for seed in (0, 1, 2):

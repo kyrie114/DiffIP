@@ -64,7 +64,7 @@ def collect(line, names):
         partial = OUT / f"{line}_{name}.partial.npz"
         t0 = time.time()
         if line == "main":
-            m, tok, emb, perm_idx = build_main(name)
+            m, tok, emb, perm_idx, _kept = build_main(name)
         else:
             from common import DISTILL as D
             m, tok = load(D[name])

@@ -58,6 +58,6 @@ def align_local_distances(local_distances: npt.ArrayLike) -> DynamicAlignmentRes
 
     return DynamicAlignmentResult(
         distance=float(padded[rows, columns]),
-        accumulated_costs=padded[1:, 1:],
+        accumulated_costs=padded[1:, 1:].copy(),
         path=tuple(reversed(reversed_path)),
     )

@@ -147,7 +147,7 @@ def apply_e2e_attack_(model, kind: str) -> None:
     dev, dt = emb.device, emb.dtype
 
     if kind == "e2e_perm":
-        g = torch.Generator().manual_seed(1)
+        g = torch.Generator(device=dev).manual_seed(1)
         perm = torch.randperm(dim, generator=g, device=dev)
         emb.data = emb.data[:, perm]
         for layer in inner.layers:
@@ -434,7 +434,7 @@ def _score_fvu(H_sus: np.ndarray, H_vic: np.ndarray, d: int = 8) -> float:
         vc = vic_l - vic_l.mean(axis=0, keepdims=True)
         vvar = float(np.mean(np.sum(vc * vc, axis=1)))
         dist = fit_step_alignment(Z_s[l], vic_l, tolerance=1e-8, max_iterations=100).distance
-        fvus.append(float(np.clip(dist / max(vvar, 1e-12), 0.0, 1.0)))
+        fvus.append(float(dist / max(vvar, 1e-12)))
     return math.exp(-float(np.mean(fvus)))
 
 
@@ -513,6 +513,7 @@ def eval_20_directions(scores_by_key: dict[str, np.ndarray]) -> dict:
         "mean_tpr": float(np.mean(tprs)),
         "mean_fpr": float(np.mean(fprs)),
         "llama1_mean_fpr": float(np.mean(llama1_fprs)) if llama1_fprs else 0.0,
+        "others_mean_fpr": float(np.mean([f for i, f in enumerate(fprs) if dirs[i]["R"] != "M5_llama1_7b"])) if fprs else 0.0,
         "cpt_mean_tpr": {k: float(np.mean(v)) for k, v in cpt_tprs.items()},
         "directions": dirs,
     }
@@ -585,12 +586,46 @@ def evaluate_variant(vname: str) -> dict | None:
                 and ret.get("A3_rot_rmsnorm", 0.0) >= 0.95
                 and ret.get("A4_aniso_scale", 0.0) >= 0.95
             )
-            g2 = calib["mean_auc"] >= 0.995 and calib["mean_fpr"] <= 0.030 and calib["n_pass"] >= 18
-            g4 = raw_means.get("Causal_shuffle", {}).get(view, 1.0) <= 0.42
+            # G2: open-set calibration + Llama-1 differential clause
+            llama1_gap = calib.get("llama1_mean_fpr", 0.0) - calib.get("others_mean_fpr", 0.0)
+            g2 = (
+                calib["mean_auc"] >= 0.995
+                and calib["mean_fpr"] <= 0.030
+                and calib["n_pass"] >= 18
+                and llama1_gap <= 0.15
+            )
+            # G3: held-out TPR must meet or exceed v5 baselines
+            v5_baselines = {"M2_chinese": 0.796, "M3_codellama": 1.0}
+            g3 = True
+            cpt_tprs = calib.get("cpt_mean_tpr", {})
+            for pk, baseline in v5_baselines.items():
+                if pk in cpt_tprs:
+                    if cpt_tprs[pk] < baseline:
+                        g3 = False
+            # G4: causal controls — shuffle band + FuseLLM suppression
+            shuffle_score = raw_means.get("Causal_shuffle", {}).get(view, 1.0)
+            fuse_score = raw_means.get("M10_fusellm", {}).get(view, 1.0)
+            m1_score = raw_means.get("M1_chat", {}).get(view, 0.0)
+            g4_shuffle_band = 0.37 <= shuffle_score <= 0.39
+            g4_fuse_suppress = fuse_score <= m1_score - 0.20
+            # FuseLLM recall: fraction of directions where FuseLLM is detected
+            # Approximate from cpt_mean_tpr if available, else use default
+            fuse_tpr = calib.get("fuse_mean_tpr", 1.0)
+            g4_fuse_recall = fuse_tpr <= 0.10
+            g4 = g4_shuffle_band and g4_fuse_suppress and g4_fuse_recall
             out["views"][view] = {
                 "calib_20dir": {k: v for k, v in calib.items() if k != "directions"},
                 "retentions": ret,
-                "gates": {"G1_e2e_inv": g1, "G2_open_set": g2, "G4_causal": g4, "GO": bool(g1 and g2 and g4)},
+                "gates": {
+                    "G1_e2e_inv": g1,
+                    "G2_open_set": g2,
+                    "G3_heldout_tpr": g3,
+                    "G4_causal": g4,
+                    "G4_shuffle_band": g4_shuffle_band,
+                    "G4_fuse_suppress": g4_fuse_suppress,
+                    "G4_fuse_recall": g4_fuse_recall,
+                    "GO": bool(g1 and g2 and g3 and g4),
+                },
             }
     return out
 

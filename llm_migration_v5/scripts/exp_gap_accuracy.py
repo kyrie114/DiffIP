@@ -103,8 +103,8 @@ def rule_dirs(table, t_of, eval_seeds):
     for anchor, test in itertools.permutations(NEG5, 2):
         t = float(t_of(table, anchor, test))
         held, ok = _held(table, anchor, test, t, eval_seeds)
-        pos = _margins(table, STRONG + SFT, anchor, set(eval_seeds) | {0})
-        neg = _margins(table, [test], anchor, set(eval_seeds) | {0})
+        pos = _margins(table, STRONG + SFT, anchor, set(eval_seeds))
+        neg = _margins(table, [test], anchor, set(eval_seeds))
         dirs.append({"anchor": anchor, "test": test, "t": t, "pass": ok,
                      "held": held, "auc_deploy": auc(pos, neg)})
         if not ok:
@@ -181,7 +181,8 @@ def part2():
         if L > HEADLINE:
             layer, rule = HEADLINE, "absolute_18"
         else:
-            sc = [lin_cka(x18_all, _std(X[:, j, :])) for j in range(L)]
+            # Select layer using only calibration (even) samples to avoid leakage
+            sc = [lin_cka(x18_all[even], _std(X[even, j, :])) for j in range(L)]
             layer, rule = int(np.argmax(sc)), "max_vs_victim_18"
         ce = lin_cka(_std(last["victim"][even, HEADLINE, :]), _std(X[even, layer, :]))
         co = lin_cka(_std(last["victim"][odd, HEADLINE, :]), _std(X[odd, layer, :]))

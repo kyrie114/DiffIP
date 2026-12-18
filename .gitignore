@@ -54,3 +54,7 @@ llm_migration_v5/**/__pycache__/
 /llm_migration_v7/results/*/blocks/
 /llm_migration_v7/results/*/feats/
 /llm_migration_v7/results/*/qcache/
+
+# Regenerable figure build outputs (final figures live in paper_overleaf/figures/)
+/DiffIP-LLM_方法总览图*
+llm_migration_v5/paper_figures/*.png

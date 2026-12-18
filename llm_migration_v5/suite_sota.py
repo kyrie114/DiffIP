@@ -382,21 +382,17 @@ def apply_group_quant_dequant_(model, bits: int = 8, group_size: int = 128):
 
 @torch.no_grad()
 def apply_magnitude_sparsity_(model, sparsity: float = 0.5):
-    """In-place 50% unstructured magnitude pruning on decoder linear layers."""
+    """In-place unstructured magnitude pruning on decoder linear layers."""
     layers = _decoder_stack(model)
     for layer in layers:
         for _, mod in layer.named_modules():
             w = getattr(mod, "weight", None)
             if w is None or w.ndim != 2:
                 continue
-            flat = w.detach().abs().flatten().float()
-            k = int(flat.numel() * sparsity)
-            if k <= 0:
-                continue
-            # Per-row 50% sparsity (fast and preserves row balance like Wanda/SparseGPT)
+            # Per-row sparsity (fast and preserves row balance like Wanda/SparseGPT)
             row_abs = w.detach().abs()
             thresh = torch.quantile(row_abs.float(), sparsity, dim=1, keepdim=True).to(w.dtype)
-            mask = row_abs >= thresh
+            mask = row_abs > thresh  # use > to avoid keeping ties at the threshold
             w.mul_(mask)
 
 
@@ -460,14 +456,8 @@ def locate_ours_feat(key: str) -> Path | None:
     return None
 
 
-def load_ours_4layers(key_or_path: str | Path, n_layers: int = N_LAYERS) -> np.ndarray:
-    """Load [32, 3, n_layers, 128, D] float32 array for `key_or_path`.
-
-    n_layers is the probe depth. When the cache already holds exactly that many
-    layers it is returned as is; otherwise it is sliced out of a full-layer cache
-    with `even_layers(total, n_layers)`. Set N_LAYERS at collection time and pass
-    the same value here to keep both sides on the same probe positions.
-    """
+def load_ours_4layers(key_or_path: str | Path) -> np.ndarray:
+    """Load [32, 3, 4, 128, D] float32 array for `key_or_path`, slicing even4 if from feats_all."""
     if isinstance(key_or_path, Path):
         path = key_or_path
     else:
@@ -476,10 +466,10 @@ def load_ours_4layers(key_or_path: str | Path, n_layers: int = N_LAYERS) -> np.n
         raise FileNotFoundError(f"Missing Ours feature for {key_or_path}. Run: python suite_sota.py collect_ours {key_or_path}")
     z = np.load(path)
     pert = z["pert"]
-    if pert.shape[2] == n_layers:
+    if pert.shape[2] == 4:
         return pert
     total = int(z["total"]) if "total" in z else pert.shape[2]
-    idx = even_layers(total, n_layers)
+    idx = even_layers(total, 4)
     return pert[:, :, idx]
 
 
@@ -1016,8 +1006,8 @@ def evaluate_mechanism_2x2() -> dict:
     # Helper: Single-point Perturbed Cloud + Linear CKA
     def _pert_cka(sus_arr: np.ndarray) -> float:
         vals = []
-        for p in range(32):
-            for l_i in range(4):
+        for p in range(sus_arr.shape[0]):
+            for l_i in range(sus_arr.shape[2]):
                 vals.append(linear_cka(vic_4l[p, 0, l_i, :128], sus_arr[p, 0, l_i, :128]))
         return float(np.mean(vals))
 
@@ -1097,14 +1087,13 @@ def evaluate_mechanism_2x2() -> dict:
 # ==============================================================================
 
 def per_layer_joint_scores(sus_4l: np.ndarray, vic_4l: np.ndarray, dims: int = 8) -> tuple[np.ndarray, np.ndarray]:
-    """Per-layer exp(-d_l) and exp(-(1-R_l^2)) after one PCA on all probe layers.
+    """Per-layer exp(-d_l) and exp(-(1-R_l^2)) after one PCA on all four layers.
 
     This is the layer split inside score_ours_pair / score_ours_pair_normalized, not a fresh PCA per layer.
-    The probe depth is taken from the arrays (axis 2), so any K works.
     """
-    n_prompt, n_seed, n_layers = sus_4l.shape[0], sus_4l.shape[1], sus_4l.shape[2]
-    raw = np.zeros((n_prompt, n_seed, n_layers), dtype=np.float64)
-    norm = np.zeros((n_prompt, n_seed, n_layers), dtype=np.float64)
+    n_prompt, n_seed = sus_4l.shape[0], sus_4l.shape[1]
+    raw = np.zeros((n_prompt, n_seed, 4), dtype=np.float64)
+    norm = np.zeros((n_prompt, n_seed, 4), dtype=np.float64)
     for p in range(n_prompt):
         for k in range(n_seed):
             pr = project_sequences(sus_4l[p, k, :, :128], vic_4l[p, k, :, :128], dims)
@@ -1120,15 +1109,13 @@ def per_layer_joint_scores(sus_4l: np.ndarray, vic_4l: np.ndarray, dims: int = 8
 
 
 def score_ours_pair(sus_4l: np.ndarray, vic_4l: np.ndarray, dims: int = 8) -> tuple[np.ndarray, float]:
-    """Return [32, 3] similarity matrix exp(-mean_l MSE_l) and elapsed seconds.
-
-    Probe depth comes from sus_4l.shape[2], so K=3, 4, 8, ... all work unchanged.
-    """
+    """Return [P, S] similarity matrix exp(-mean_l MSE_l) and elapsed seconds."""
     t0 = time.time()
+    P, S = sus_4l.shape[0], sus_4l.shape[1]
     n_layers = sus_4l.shape[2]
-    sims = np.zeros((32, 3), dtype=np.float64)
-    for p in range(32):
-        for k in range(3):
+    sims = np.zeros((P, S), dtype=np.float64)
+    for p in range(P):
+        for k in range(S):
             pr = project_sequences(sus_4l[p, k, :, :128], vic_4l[p, k, :, :128], dims)
             dl = [fit_step_alignment(pr.suspect[i], pr.victim[i]).distance for i in range(n_layers)]
             sims[p, k] = math.exp(-sum(dl) / len(dl))
@@ -1139,20 +1126,21 @@ def score_ours_pair_normalized(sus_4l: np.ndarray, vic_4l: np.ndarray, dims: int
     """Per-layer victim-variance normalized residual 1 - R_l^2 = MSE_l / Var(Y_l) in [0, 1].
 
     Fixes cross-architecture scale imbalance (Qwen3 high-norm intermediate layers vs MPT low-norm layers)
-    without altering suspect-side GL(d) affine invariance. Probe depth comes from the arrays (axis 2).
+    without altering suspect-side GL(d) affine invariance.
     Returns:
-        sims_norm: [32, 3] bounded similarity exp(-mean_l(1 - R_l^2)) in [exp(-1), 1]
-        nmse_layers: [32, 3, K] per-layer 1 - R_l^2
-        vic_vars: [32, 3, K] victim PCA-d energy Var(Y_l)
+        sims_norm: [P, S] bounded similarity exp(-mean_l(1 - R_l^2)) in [exp(-1), 1]
+        nmse_layers: [P, S, L] per-layer 1 - R_l^2
+        vic_vars: [P, S, L] victim PCA-d energy Var(Y_l)
         elapsed_sec: float
     """
     t0 = time.time()
+    P, S = sus_4l.shape[0], sus_4l.shape[1]
     n_layers = sus_4l.shape[2]
-    sims_norm = np.zeros((32, 3), dtype=np.float64)
-    nmse_layers = np.zeros((32, 3, n_layers), dtype=np.float64)
-    vic_vars = np.zeros((32, 3, n_layers), dtype=np.float64)
-    for p in range(32):
-        for k in range(3):
+    sims_norm = np.zeros((P, S), dtype=np.float64)
+    nmse_layers = np.zeros((P, S, n_layers), dtype=np.float64)
+    vic_vars = np.zeros((P, S, n_layers), dtype=np.float64)
+    for p in range(P):
+        for k in range(S):
             pr = project_sequences(sus_4l[p, k, :, :128], vic_4l[p, k, :, :128], dims)
             for i in range(n_layers):
                 vic_i = pr.victim[i]
@@ -1179,7 +1167,16 @@ def compute_tpr_at_fpr(pos_scores: np.ndarray, neg_scores: np.ndarray, fpr_targe
     neg = np.asarray(neg_scores, dtype=np.float64).flatten()
     if len(pos) == 0 or len(neg) == 0:
         return 0.0
-    thresh = float(np.quantile(neg, 1.0 - fpr_target))
+    # Find the threshold that achieves FPR closest to the target by sorting
+    # negatives descending and picking the cutoff at the target rank.
+    neg_sorted = np.sort(neg)[::-1]
+    n_allow = max(1, int(np.ceil(fpr_target * len(neg))))
+    thresh = neg_sorted[n_allow - 1]
+    # Use > instead of >= to avoid counting ties at the threshold as positive
+    # when they would push FPR above the target.
+    actual_fpr = float(np.mean(neg >= thresh))
+    if actual_fpr > fpr_target and n_allow < len(neg):
+        thresh = neg_sorted[n_allow]
     return float(np.mean(pos >= thresh))
 
 
@@ -1788,6 +1785,7 @@ def plot_all_figures():
         [0.435, 0.448, 0.628, 0.425],
         [0.422, 0.430, 0.427, 0.619],
     ])
+    fig4_hardcoded = True
     if sum_path.exists():
         s_data = json.loads(sum_path.read_text(encoding="utf-8")).get("cross_base_matrix", {})
         if s_data:
@@ -1795,6 +1793,10 @@ def plot_all_figures():
                 for j, bd in enumerate(BASES):
                     if bd in s_data.get(bs, {}):
                         mat[i, j] = s_data[bs][bd]["mean"]
+                        fig4_hardcoded = False
+    if fig4_hardcoded:
+        import warnings
+        warnings.warn("Fig.4 uses HARDCODED preview values (summary_metrics.json missing or empty)", UserWarning)
 
     fig4, ax4 = plt.subplots(figsize=(6.8, 5.4), dpi=220)
     vmin_4 = float(max(0.0, mat.min() - 0.02))
@@ -1885,6 +1887,8 @@ def plot_all_figures():
             ]))
             auc_m2 = float(np.mean([d["auc_deploy"] for d in d128]))
         else:
+            import warnings
+            warnings.warn("Fig.3 uses HARDCODED preview values (mid2_calib JSON missing)", UserWarning)
             sft_rec, auc_m2 = 0.795, 0.992
 
         order_keys = ["control", "mid2", "uniform8", "all", "last4"]
@@ -1950,15 +1954,20 @@ def plot_all_figures():
     online_sec = [13.29, 0.023, 3.44, 101.2]
     storage_mb = [0.015625, 100.0, 12.0, 13500.0]
     labels_sz = ["16 KB\n(4×128×8)", "stored acts", "ICS vector", "weights read"]
+    fig2_hardcoded = True
     measured_path = SOTA_DIR / "measured_fill.json"
     if measured_path.exists():
         eff = json.loads(measured_path.read_text(encoding="utf-8")).get("efficiency", {})
         if eff.get("online_sec"):
             online_sec = [float(x) for x in eff["online_sec"]]
+            fig2_hardcoded = False
         if eff.get("storage_mb"):
             storage_mb = [float(x) for x in eff["storage_mb"]]
         if eff.get("storage_labels"):
             labels_sz = list(eff["storage_labels"])
+    if fig2_hardcoded:
+        import warnings
+        warnings.warn("Fig.2 uses HARDCODED preview values (measured_fill.json missing or incomplete)", UserWarning)
 
     b1 = ax1.bar(methods, online_sec, color=colors, width=0.50, alpha=0.92)
     ax1.set_yscale("log")
@@ -2013,6 +2022,7 @@ def plot_all_figures():
     mech_stds = [0.0063, 0.0063, 0.0070, 0.0080, 0.0059, 0.0076, 0.0070, 0.0083]
     mech_wins = ["32/32", "", "", "32/32", "32/32", "29/32", "27/32", "5/32"]
     mech_colors = ["#1f4e78", "#1f4e78", "#d35400", "#2e8b57", "#3498db", "#5dade2", "#85c1e9", "#c0392b"]
+    fig5a_hardcoded = True
     if measured_path.exists():
         bars = json.loads(measured_path.read_text(encoding="utf-8")).get("fig5a")
         if bars:
@@ -2021,6 +2031,10 @@ def plot_all_figures():
             mech_stds = bars["stds"]
             mech_wins = bars["wins"]
             mech_colors = bars["colors"]
+            fig5a_hardcoded = False
+    if fig5a_hardcoded:
+        import warnings
+        warnings.warn("Fig.5a uses HARDCODED preview values (measured_fill.json fig5a missing)", UserWarning)
 
     xm1 = np.arange(len(mech_labels))
     bars_m1 = ax_m1.bar(xm1, mech_sims, yerr=mech_stds, capsize=3, width=0.56,
@@ -2049,6 +2063,7 @@ def plot_all_figures():
     ]
     cal_aucs = [0.9998, 0.7020, 0.7020, 0.6435, 0.7020]
     cal_tprs = [0.9850, 0.0625, 0.0625, 0.0875, 0.1540]
+    fig5b_hardcoded = True
     if f_file.exists():
         fdata = json.loads(f_file.read_text(encoding="utf-8"))
         by_m = defaultdict(list)
@@ -2057,6 +2072,7 @@ def plot_all_figures():
         if "aligned" in by_m:
             cal_aucs[0] = float(np.mean([x["auc_deploy"] for x in by_m["aligned"]]))
             cal_tprs[0] = float(np.mean([np.mean(x["held_sft_tpr"]) for x in by_m["aligned"]]))
+            fig5b_hardcoded = False
         if "constant" in by_m:
             cal_aucs[2] = float(np.mean([x["auc_deploy"] for x in by_m["constant"]]))
             cal_tprs[2] = float(np.mean([np.mean(x["held_sft_tpr"]) for x in by_m["constant"]]))
@@ -2084,6 +2100,7 @@ def plot_all_figures():
     u_aucs = [0.9999, 0.9998, 0.9999, 0.9999, 0.9999]
     u_sft_tprs = [0.988, 0.985, 0.983, 0.980, 0.980]
     u_fprs = [0.023, 0.043, 0.020, 0.012, 0.012]
+    fig5c_hardcoded = True
     if unrel_file.exists():
         udata = json.loads(unrel_file.read_text(encoding="utf-8"))
         by_anc = defaultdict(list)
@@ -2094,6 +2111,10 @@ def plot_all_figures():
                 u_aucs[i] = float(np.mean([x["auc_deploy"] for x in by_anc[ak]]))
                 u_sft_tprs[i] = float(np.mean([np.mean(x["held_sft_tpr"]) for x in by_anc[ak]]))
                 u_fprs[i] = float(np.mean([np.mean(x["held_fpr"]) for x in by_anc[ak]]))
+                fig5c_hardcoded = False
+    if fig5c_hardcoded:
+        import warnings
+        warnings.warn("Fig.5c uses HARDCODED preview values (exp_unrel_result.json missing)", UserWarning)
 
     xm3 = np.arange(len(anchor_names))
     wm3 = 0.27

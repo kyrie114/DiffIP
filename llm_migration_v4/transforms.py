@@ -40,18 +40,20 @@ def apply_linear_residual_transform(model, Q: torch.Tensor, *, fold: bool) -> No
     _untie_lm_head(model)
     m = model.model
     Q = Q.to(dtype=m.embed_tokens.weight.dtype, device=m.embed_tokens.weight.device)
-    # For diagonal S we need S^{-1} on reads; for orthogonal/permutation Q^{-1}=Q.T
+    # PyTorch Linear: y = x @ W.T + b.  For h' = h @ Q:
+    #   reads:  q = h @ W.T = (h' @ Q^{-1}) @ W.T = h' @ (W @ Q^{-T}).T  =>  W' = W @ Q^{-T} = W @ Q (orthogonal)
+    #   writes: h_out = attn @ W.T, h_out' = h_out @ Q = attn @ (W.T @ Q)  =>  W' = Q.T @ W
     if Q.shape[0] == Q.shape[1] and torch.allclose(
         Q @ Q.T, torch.eye(Q.shape[0], device=Q.device, dtype=Q.dtype), atol=1e-4
     ):
-        Q_read = Q  # W <- W @ Q  (rotation / perm case, matches prior extract.py)
-        Q_write = Q.T
+        Q_read = Q     # W <- W @ Q for orthogonal (Q^{-T} = Q)
+        Q_write = Q.T  # writes: W <- Q.T @ W
         is_orthogonal = True
     else:
-        # Diagonal (or general invertible): h' = h @ Q  => reads W @ Q^{-1}, writes Q @ W
+        # Diagonal (or general invertible): h' = h @ Q
         Q_inv = torch.linalg.inv(Q)
-        Q_read = Q_inv
-        Q_write = Q
+        Q_read = Q_inv.T   # reads: W <- W @ Q^{-T}
+        Q_write = Q.T      # writes: W <- Q.T @ W
         is_orthogonal = False
 
     if not fold and not is_orthogonal:
@@ -70,9 +72,7 @@ def apply_linear_residual_transform(model, Q: torch.Tensor, *, fold: bool) -> No
                 L.weight.data = L.weight.data @ Q_read
             norm.weight.data = w[perm]
 
-    m.embed_tokens.weight.data = m.embed_tokens.weight.data @ (
-        Q if is_orthogonal else Q
-    )
+    m.embed_tokens.weight.data = m.embed_tokens.weight.data @ Q
     # embed: E <- E @ Q always (h_embed' = token @ E @ Q)
     for layer in m.layers:
         a, f = layer.self_attn, layer.mlp
@@ -81,7 +81,7 @@ def apply_linear_residual_transform(model, Q: torch.Tensor, *, fold: bool) -> No
         for L in (a.o_proj, f.down_proj):
             L.weight.data = Q_write @ L.weight.data
             if L.bias is not None:
-                L.bias.data = L.bias.data @ (Q if is_orthogonal else Q)
+                L.bias.data = L.bias.data @ Q
     norm_and_reads(m.norm, [model.lm_head])
 
 
