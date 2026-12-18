@@ -60,9 +60,14 @@ def fit_step_alignment(
         right_hand_side = np.sum(
             suspect_columns * (victim_columns @ rotation), axis=1
         )
-        safe_diag = np.where(diag_ss > rcond, diag_ss, 1.0)
+        # Use machine epsilon * max(diag) as default threshold when rcond is None
+        if rcond is None:
+            effective_rcond = np.finfo(diag_ss.dtype).eps * max(diag_ss.max(), 1.0)
+        else:
+            effective_rcond = rcond
+        safe_diag = np.where(diag_ss > effective_rcond, diag_ss, 1.0)
         scale = right_hand_side / safe_diag
-        scale = np.where(diag_ss > rcond, scale, 0.0)
+        scale = np.where(diag_ss > effective_rcond, scale, 0.0)
         current = _objective(
             suspect_columns, victim_columns, rotation, scale
         )

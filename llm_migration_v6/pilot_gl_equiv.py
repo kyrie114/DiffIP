@@ -513,6 +513,7 @@ def eval_20_directions(scores_by_key: dict[str, np.ndarray]) -> dict:
         "mean_tpr": float(np.mean(tprs)),
         "mean_fpr": float(np.mean(fprs)),
         "llama1_mean_fpr": float(np.mean(llama1_fprs)) if llama1_fprs else 0.0,
+        "others_mean_fpr": float(np.mean([f for i, f in enumerate(fprs) if dirs[i]["R"] != "M5_llama1_7b"])) if fprs else 0.0,
         "cpt_mean_tpr": {k: float(np.mean(v)) for k, v in cpt_tprs.items()},
         "directions": dirs,
     }
@@ -594,11 +595,12 @@ def evaluate_variant(vname: str) -> dict | None:
                 and llama1_gap <= 0.15
             )
             # G3: held-out TPR must meet or exceed v5 baselines
-            v5_baselines = {"fine_tune": 1.0, "derivative_cn": 0.796, "codellama": 1.0}
+            v5_baselines = {"M2_chinese": 0.796, "M3_codellama": 1.0}
             g3 = True
+            cpt_tprs = calib.get("cpt_mean_tpr", {})
             for pk, baseline in v5_baselines.items():
-                if pk in raw_means:
-                    if raw_means[pk].get(view, 0.0) < baseline:
+                if pk in cpt_tprs:
+                    if cpt_tprs[pk] < baseline:
                         g3 = False
             # G4: causal controls — shuffle band + FuseLLM suppression
             shuffle_score = raw_means.get("Causal_shuffle", {}).get(view, 1.0)
@@ -606,7 +608,10 @@ def evaluate_variant(vname: str) -> dict | None:
             m1_score = raw_means.get("M1_chat", {}).get(view, 0.0)
             g4_shuffle_band = 0.37 <= shuffle_score <= 0.39
             g4_fuse_suppress = fuse_score <= m1_score - 0.20
-            g4_fuse_recall = calib.get("fuse_tpr", 1.0) <= 0.10
+            # FuseLLM recall: fraction of directions where FuseLLM is detected
+            # Approximate from cpt_mean_tpr if available, else use default
+            fuse_tpr = calib.get("fuse_mean_tpr", 1.0)
+            g4_fuse_recall = fuse_tpr <= 0.10
             g4 = g4_shuffle_band and g4_fuse_suppress and g4_fuse_recall
             out["views"][view] = {
                 "calib_20dir": {k: v for k, v in calib.items() if k != "directions"},

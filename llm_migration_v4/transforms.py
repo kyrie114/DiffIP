@@ -40,20 +40,20 @@ def apply_linear_residual_transform(model, Q: torch.Tensor, *, fold: bool) -> No
     _untie_lm_head(model)
     m = model.model
     Q = Q.to(dtype=m.embed_tokens.weight.dtype, device=m.embed_tokens.weight.device)
-    # For h' = h @ Q (PyTorch Linear: y = x @ W.T):
-    #   reads:  y = W @ h = W @ (h' @ Q^{-1}) = (W @ Q^{-1}) @ h'  =>  W' = W @ Q^{-1}
-    #   writes: h = x @ W.T, h' = h @ Q = x @ (W.T @ Q) = x @ (Q.T @ W).T  =>  W' = Q.T @ W
+    # PyTorch Linear: y = x @ W.T + b.  For h' = h @ Q:
+    #   reads:  q = h @ W.T = (h' @ Q^{-1}) @ W.T = h' @ (W @ Q^{-T}).T  =>  W' = W @ Q^{-T} = W @ Q (orthogonal)
+    #   writes: h_out = attn @ W.T, h_out' = h_out @ Q = attn @ (W.T @ Q)  =>  W' = Q.T @ W
     if Q.shape[0] == Q.shape[1] and torch.allclose(
         Q @ Q.T, torch.eye(Q.shape[0], device=Q.device, dtype=Q.dtype), atol=1e-4
     ):
-        Q_read = Q.T   # W <- W @ Q^{-1} = W @ Q.T for orthogonal
+        Q_read = Q     # W <- W @ Q for orthogonal (Q^{-T} = Q)
         Q_write = Q.T  # writes: W <- Q.T @ W
         is_orthogonal = True
     else:
         # Diagonal (or general invertible): h' = h @ Q
         Q_inv = torch.linalg.inv(Q)
-        Q_read = Q_inv       # reads: W <- W @ Q^{-1}
-        Q_write = Q.T        # writes: W <- Q.T @ W
+        Q_read = Q_inv.T   # reads: W <- W @ Q^{-T}
+        Q_write = Q.T      # writes: W <- Q.T @ W
         is_orthogonal = False
 
     if not fold and not is_orthogonal:
