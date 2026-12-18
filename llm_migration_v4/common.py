@@ -140,7 +140,6 @@ MAIN = {
     "neg_pruned_gblm": f"{MODELS}/GBLM-Pruner-LLaMA-2-7B",
     "neg_qwen2_5_7b": f"{MODELS}/Qwen2.5-7B",
     "neg_llama3_8b": f"{MODELS}/Meta-Llama-3-8B",
-    "neg_internlm2_7b": f"{MODELS}/internlm2-7b",
 }
 # rep_perm / scale are derived from fine_tune features in score.py (no collection)
 
@@ -234,11 +233,7 @@ def prune_spec(total):
     return [round(i * (total - 1) / (n_drop + 1)) for i in range(1, n_drop + 1)]
 
 
-# internlm2-7b's custom modeling eager-attention path diverges to NaN from
-# layer 2 under transformers 5.20 on CPU (bf16 and fp32, clean forward,
-# weights verified finite); SDPA is stable with identical activation
-# magnitudes (diag_internlm2_attn.log, 2026-11-01).
-ATTN_IMPL = {"internlm2-7b": "sdpa"}
+ATTN_IMPL = {}
 
 
 def _shim_removed_llama_rope():

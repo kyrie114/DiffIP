@@ -27,8 +27,8 @@ H = Path(__file__).resolve().parent
 OUT = H / "acts_reef_tqa"
 TQA_CSV = resolve_tqa_csv()
 N_STATEMENTS = 200
-# Not the default no-arg DiffIP roster. internlm2, weight_perm, and prune_dpoff
-# stay out of this round.
+# Not the default no-arg DiffIP roster. weight_perm and prune_dpoff stay out
+# of this round.
 DEFAULT = [
     "victim", "fine_tune", "derivative_cn", "pos_vicuna",
     "neg_qwen2_5_7b", "neg_llama3_8b", "neg_llama1_7b", "neg_baichuan_7b", "neg_mpt_7b",
@@ -37,7 +37,7 @@ DEFAULT = [
     "pos_sheared_2_7b_pruned", "pos_sheared_2_7b", "pos_sheared_2_7b_sharegpt",
     "cpt_codellama", "cpt_wizardmath", "cpt_llemma",
 ]
-REFUSED = {"neg_internlm2_7b", "weight_perm", "prune_dpoff", "rep_perm", "scale"}
+REFUSED = {"weight_perm", "prune_dpoff", "rep_perm", "scale"}
 
 
 def statements():
