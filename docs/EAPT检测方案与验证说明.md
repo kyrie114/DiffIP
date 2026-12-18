@@ -1,4 +1,4 @@
-# DiffIP-LLM（现名 PertGeo）检测方案与 EAPT 判定方法说明
+# DiffIP-LLM 检测方案与 EAPT 判定方法说明
 
 _2026-12-11 · 代码与实验现状的本地总说明。机器可读的验证表见 `llm_migration_v7/results/eapt_report.md`。_
 
