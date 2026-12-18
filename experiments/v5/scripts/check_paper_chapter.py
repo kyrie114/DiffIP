@@ -59,7 +59,7 @@ def main() -> None:
         print("FAIL chapter absent")
         raise SystemExit(1)
     text = CHAPTER.read_text(encoding="utf-8")
-    for bad in FORBIDDEN:
+    for bad in forbidden:
         if bad in text:
             fail(f"forbidden measurement text {bad}")
     if "20/20" in text and "冻结" in text and "DiffIP 冻结门限通过 20/20" in text:
