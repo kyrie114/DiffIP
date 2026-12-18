@@ -1,0 +1,158 @@
+{
+  "n": 128,
+  "dims": 8,
+  "alpha": 0.01,
+  "b": 999,
+  "rng_seed": 2026,
+  "rows": [
+    {
+      "suspect": "fine_tune",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_qwen2_5_7b",
+        "neg_llama3_8b",
+        "neg_mpt_7b"
+      ],
+      "close_present": true,
+      "t": 0.1071722149707633,
+      "p": 0.001,
+      "verdict": "derived",
+      "expected": "derived",
+      "match": true
+    },
+    {
+      "suspect": "cpt_codellama",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_qwen2_5_7b",
+        "neg_llama3_8b",
+        "neg_mpt_7b"
+      ],
+      "close_present": true,
+      "t": 0.01209114197519877,
+      "p": 0.001,
+      "verdict": "derived",
+      "expected": "derived",
+      "match": true
+    },
+    {
+      "suspect": "neg_pruned_sparsegpt",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_qwen2_5_7b",
+        "neg_llama3_8b",
+        "neg_mpt_7b"
+      ],
+      "close_present": true,
+      "t": 0.3029797909519128,
+      "p": 0.001,
+      "verdict": "derived",
+      "expected": "derived",
+      "match": true
+    },
+    {
+      "suspect": "neg_pruned_wanda",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_qwen2_5_7b",
+        "neg_llama3_8b",
+        "neg_mpt_7b"
+      ],
+      "close_present": true,
+      "t": 0.27138355002480113,
+      "p": 0.001,
+      "verdict": "derived",
+      "expected": "derived",
+      "match": true
+    },
+    {
+      "suspect": "neg_pruned_gblm",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_qwen2_5_7b",
+        "neg_llama3_8b",
+        "neg_mpt_7b"
+      ],
+      "close_present": true,
+      "t": 0.2812760896115279,
+      "p": 0.001,
+      "verdict": "derived",
+      "expected": "derived",
+      "match": true
+    },
+    {
+      "suspect": "derivative_cn",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_qwen2_5_7b",
+        "neg_llama3_8b",
+        "neg_mpt_7b"
+      ],
+      "close_present": true,
+      "t": 0.054845692506571724,
+      "p": 0.001,
+      "verdict": "derived",
+      "expected": "inconclusive",
+      "match": false
+    },
+    {
+      "suspect": "neg_qwen2_5_7b",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_llama3_8b",
+        "neg_mpt_7b"
+      ],
+      "close_present": true,
+      "t": -0.0018220228997799827,
+      "p": 0.121,
+      "verdict": "unrelated",
+      "expected": "unrelated",
+      "match": true
+    },
+    {
+      "suspect": "neg_llama3_8b",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_qwen2_5_7b",
+        "neg_mpt_7b"
+      ],
+      "close_present": true,
+      "t": -0.0017151890591805465,
+      "p": 0.07,
+      "verdict": "unrelated",
+      "expected": "unrelated",
+      "match": true
+    },
+    {
+      "suspect": "neg_mpt_7b",
+      "jury": [
+        "neg_llama1_7b",
+        "neg_qwen2_5_7b",
+        "neg_llama3_8b"
+      ],
+      "close_present": true,
+      "t": -0.002782961807847513,
+      "p": 0.816,
+      "verdict": "unrelated",
+      "expected": "unrelated",
+      "match": true
+    },
+    {
+      "suspect": "neg_llama1_7b",
+      "jury": [
+        "neg_qwen2_5_7b",
+        "neg_llama3_8b",
+        "neg_mpt_7b"
+      ],
+      "close_present": false,
+      "t": -0.003229886738927269,
+      "p": 0.974,
+      "verdict": "unrelated",
+      "expected": "not_derived",
+      "match": true
+    }
+  ],
+  "mismatches": [
+    "derivative_cn"
+  ]
+}

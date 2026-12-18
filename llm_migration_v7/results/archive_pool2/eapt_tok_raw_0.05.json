@@ -1,0 +1,566 @@
+{
+  "spec": {
+    "variant": "tok_raw_0.05",
+    "B": 999,
+    "alpha": 0.01,
+    "d": 8,
+    "prompts": 32,
+    "seeds": 3,
+    "feats_dir": "/home/lushunxin/work/DiffIP/data/feats_v6"
+  },
+  "pairs": [
+    {
+      "suspect": "M1_chat",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "M5_llama1_7b",
+        "M6_qwen2_5_7b"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 12.44390616799143,
+          "p_anchor": 0.001,
+          "z_anchor": 8.574585141506098,
+          "anchor_p": [
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.3654344808755267,
+            0.26266443814705737
+          ],
+          "effect_mean": 0.26266443814705737,
+          "effect_std": 0.12933426957622668,
+          "score_obs_mean": 0.7718179839998721,
+          "score_pool_mean": 0.4577685244885801,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.6101342586671175,
+            "score_perm": 0.3759930104569603,
+            "score_perm_vs_floor": 0.00199301045696032
+          },
+          "runtime_s": 24.38
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 12.911703036290186,
+          "p_anchor": 0.001,
+          "z_anchor": 8.583007884263434,
+          "anchor_p": [
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.36607411049584376,
+            0.270687534765312
+          ],
+          "effect_mean": 0.2705529508840215,
+          "effect_std": 0.13227085394330332,
+          "score_obs_mean": 0.8200247628318514,
+          "score_pool_mean": 0.5016439402012737,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.790110919818671,
+            "score_perm": 0.3768728707819441,
+            "score_perm_vs_floor": 0.0028728707819440924
+          },
+          "runtime_s": 21.91
+        }
+      },
+      "eapt_verdict": "derived",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "directions": [
+          {
+            "tau": -0.009595844694650468,
+            "held_margin_mean": 0.2603688722437132,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=M5_llama1_7b,C=M6_qwen2_5_7b"
+          },
+          {
+            "tau": 0.3725936528843612,
+            "held_margin_mean": 0.3638195535340455,
+            "fraction_ge_tau": 0.5625,
+            "verdict": "unrelated",
+            "direction": "R=M6_qwen2_5_7b,C=M5_llama1_7b"
+          }
+        ],
+        "verdict_any": "derived",
+        "verdict_all": "unrelated"
+      }
+    },
+    {
+      "suspect": "M2_chinese",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "M5_llama1_7b",
+        "M6_qwen2_5_7b"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 12.387385414174995,
+          "p_anchor": 0.001,
+          "z_anchor": 8.534592066549592,
+          "anchor_p": [
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.23832662406237592,
+            0.1355565813339067
+          ],
+          "effect_mean": 0.1355565813339067,
+          "effect_std": 0.07513460489688378,
+          "score_obs_mean": 0.6447101271867214,
+          "score_pool_mean": 0.4577685244885801,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.5949822925327568,
+            "score_perm": 0.3755184881778353,
+            "score_perm_vs_floor": 0.0015184881778352866
+          },
+          "runtime_s": 23.49
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 12.13008583917508,
+          "p_anchor": 0.001,
+          "z_anchor": 8.636017911308256,
+          "anchor_p": [
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.24128690337837097,
+            0.1459003276478392
+          ],
+          "effect_mean": 0.14576574376654872,
+          "effect_std": 0.08461497838555901,
+          "score_obs_mean": 0.6952375557143787,
+          "score_pool_mean": 0.5016439402012737,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.7371193965297506,
+            "score_perm": 0.37761941263800003,
+            "score_perm_vs_floor": 0.00361941263800003
+          },
+          "runtime_s": 20.81
+        }
+      },
+      "eapt_verdict": "derived",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "directions": [
+          {
+            "tau": -0.009595844694650468,
+            "held_margin_mean": 0.1334477818581466,
+            "fraction_ge_tau": 0.984375,
+            "verdict": "derived",
+            "direction": "R=M5_llama1_7b,C=M6_qwen2_5_7b"
+          },
+          {
+            "tau": 0.3725936528843612,
+            "held_margin_mean": 0.2368984631484789,
+            "fraction_ge_tau": 0.1875,
+            "verdict": "unrelated",
+            "direction": "R=M6_qwen2_5_7b,C=M5_llama1_7b"
+          }
+        ],
+        "verdict_any": "derived",
+        "verdict_all": "unrelated"
+      }
+    },
+    {
+      "suspect": "M3_codellama",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "M5_llama1_7b",
+        "M6_qwen2_5_7b"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 10.829857956633798,
+          "p_anchor": 0.001,
+          "z_anchor": 8.568602067331504,
+          "anchor_p": [
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.22552708336705365,
+            0.12275704063858443
+          ],
+          "effect_mean": 0.12275704063858443,
+          "effect_std": 0.11028990718282723,
+          "score_obs_mean": 0.6319105864913991,
+          "score_pool_mean": 0.4577685244885801,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.562444122396716,
+            "score_perm": 0.37610719199858145,
+            "score_perm_vs_floor": 0.002107191998581448
+          },
+          "runtime_s": 24.09
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 10.944974129418451,
+          "p_anchor": 0.001,
+          "z_anchor": 8.583561407626002,
+          "anchor_p": [
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.24684236539488258,
+            0.15145578966435083
+          ],
+          "effect_mean": 0.15132120578306035,
+          "effect_std": 0.13725838412537092,
+          "score_obs_mean": 0.7007930177308904,
+          "score_pool_mean": 0.5016439402012737,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.7267981163524755,
+            "score_perm": 0.37619500981377957,
+            "score_perm_vs_floor": 0.0021950098137795693
+          },
+          "runtime_s": 23.56
+        }
+      },
+      "eapt_verdict": "derived",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "directions": [
+          {
+            "tau": -0.009595844694650468,
+            "held_margin_mean": 0.12127974630260532,
+            "fraction_ge_tau": 0.9375,
+            "verdict": "derived",
+            "direction": "R=M5_llama1_7b,C=M6_qwen2_5_7b"
+          },
+          {
+            "tau": 0.3725936528843612,
+            "held_margin_mean": 0.22473042759293763,
+            "fraction_ge_tau": 0.109375,
+            "verdict": "unrelated",
+            "direction": "R=M6_qwen2_5_7b,C=M5_llama1_7b"
+          }
+        ],
+        "verdict_any": "derived",
+        "verdict_all": "unrelated"
+      }
+    },
+    {
+      "suspect": "M4_sheared_2_7b",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "M5_llama1_7b",
+        "M6_qwen2_5_7b"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 12.38466009484802,
+          "p_anchor": 0.001,
+          "z_anchor": 8.328991440529322,
+          "anchor_p": [
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.2988697642209542,
+            0.1960997214924849
+          ],
+          "effect_mean": 0.1960997214924849,
+          "effect_std": 0.11004909676108707,
+          "score_obs_mean": 0.7052532673452996,
+          "score_pool_mean": 0.4577685244885801,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.6121504200573152,
+            "score_perm": 0.3760648049454206,
+            "score_perm_vs_floor": 0.0020648049454206063
+          },
+          "runtime_s": 23.14
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 13.051127983368886,
+          "p_anchor": 0.001,
+          "z_anchor": 8.529144010716871,
+          "anchor_p": [
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.2977851005406419,
+            0.20239852481011011
+          ],
+          "effect_mean": 0.2022639409288196,
+          "effect_std": 0.10455487418088406,
+          "score_obs_mean": 0.7517357528766496,
+          "score_pool_mean": 0.5016439402012737,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.7353944208710909,
+            "score_perm": 0.37767248496704137,
+            "score_perm_vs_floor": 0.0036724849670413673
+          },
+          "runtime_s": 19.17
+        }
+      },
+      "eapt_verdict": "derived",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "directions": [
+          {
+            "tau": -0.009595844694650468,
+            "held_margin_mean": 0.1961737929423916,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=M5_llama1_7b,C=M6_qwen2_5_7b"
+          },
+          {
+            "tau": 0.3725936528843612,
+            "held_margin_mean": 0.29962447423272387,
+            "fraction_ge_tau": 0.390625,
+            "verdict": "unrelated",
+            "direction": "R=M6_qwen2_5_7b,C=M5_llama1_7b"
+          }
+        ],
+        "verdict_any": "derived",
+        "verdict_all": "unrelated"
+      }
+    },
+    {
+      "suspect": "M5_llama1_7b",
+      "victim": "M0_victim",
+      "label": "neg",
+      "ref_keys": [
+        "M6_qwen2_5_7b"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 7.216732091738906,
+          "p_anchor": null,
+          "z_anchor": null,
+          "anchor_p": [],
+          "anchor_effect": [],
+          "effect_mean": 0.10277004272846924,
+          "effect_std": 0.09873193219159822,
+          "score_obs_mean": 0.5091535458528147,
+          "score_pool_mean": 0.40638350312434546,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.4485810433349703,
+            "score_perm": 0.3760067151642314,
+            "score_perm_vs_floor": 0.0020067151642313985
+          },
+          "runtime_s": 19.17
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 7.738012915422057,
+          "p_anchor": null,
+          "z_anchor": null,
+          "anchor_p": [],
+          "anchor_effect": [],
+          "effect_mean": 0.09538657573053176,
+          "effect_std": 0.07046004688490637,
+          "score_obs_mean": 0.5493372280665395,
+          "score_pool_mean": 0.45395065233600773,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.6137115549265116,
+            "score_perm": 0.37836317909362127,
+            "score_perm_vs_floor": 0.004363179093621272
+          },
+          "runtime_s": 14.41
+        }
+      },
+      "eapt_verdict": "n/a",
+      "eapt_verdict_anchor": "n/a",
+      "tau_rule": {
+        "directions": [
+          {
+            "tau": -0.009595844694650468,
+            "held_margin_mean": 0.0,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=M5_llama1_7b,C=M6_qwen2_5_7b"
+          },
+          {
+            "tau": 0.3725936528843612,
+            "held_margin_mean": 0.1034506812903323,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=M6_qwen2_5_7b,C=M5_llama1_7b"
+          }
+        ],
+        "verdict_any": "derived",
+        "verdict_all": "unrelated"
+      }
+    },
+    {
+      "suspect": "M6_qwen2_5_7b",
+      "victim": "M0_victim",
+      "label": "neg",
+      "ref_keys": [
+        "M5_llama1_7b"
+      ],
+      "views": {
+        "std": {
+          "p": 1.0,
+          "z": -6.988782252238115,
+          "p_anchor": null,
+          "z_anchor": null,
+          "anchor_p": [],
+          "anchor_effect": [],
+          "effect_mean": -0.10277004272846924,
+          "effect_std": 0.09873193219159822,
+          "score_obs_mean": 0.40638350312434546,
+          "score_pool_mean": 0.5091535458528147,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3996966544682741,
+            "score_perm": 0.3775295854048384,
+            "score_perm_vs_floor": 0.003529585404838387
+          },
+          "runtime_s": 19.55
+        },
+        "corr": {
+          "p": 1.0,
+          "z": -7.81325340851411,
+          "p_anchor": null,
+          "z_anchor": null,
+          "anchor_p": [],
+          "anchor_effect": [],
+          "effect_mean": -0.09538657573053176,
+          "effect_std": 0.07046004688490637,
+          "score_obs_mean": 0.45395065233600773,
+          "score_pool_mean": 0.5493372280665395,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.45637020678122686,
+            "score_perm": 0.3783984476451178,
+            "score_perm_vs_floor": 0.00439844764511782
+          },
+          "runtime_s": 14.11
+        }
+      },
+      "eapt_verdict": "n/a",
+      "eapt_verdict_anchor": "n/a",
+      "tau_rule": {
+        "directions": [
+          {
+            "tau": -0.009595844694650468,
+            "held_margin_mean": -0.1034506812903323,
+            "fraction_ge_tau": 0.03125,
+            "verdict": "unrelated",
+            "direction": "R=M5_llama1_7b,C=M6_qwen2_5_7b"
+          },
+          {
+            "tau": 0.3725936528843612,
+            "held_margin_mean": 0.0,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=M6_qwen2_5_7b,C=M5_llama1_7b"
+          }
+        ],
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated"
+      }
+    },
+    {
+      "suspect": "M5_llama1_7b",
+      "victim": "M6_qwen2_5_7b",
+      "label": "neg",
+      "ref_keys": [
+        "M0_victim"
+      ],
+      "views": {
+        "std": {
+          "p": 0.848,
+          "z": -1.003904896471931,
+          "p_anchor": null,
+          "z_anchor": null,
+          "anchor_p": [],
+          "anchor_effect": [],
+          "effect_mean": -0.0009171613828130436,
+          "effect_std": 0.008881737600599031,
+          "score_obs_mean": 0.39949163618835776,
+          "score_pool_mean": 0.4004087975711707,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3911230954493638,
+            "score_perm": 0.3767064457803114,
+            "score_perm_vs_floor": 0.0027064457803114284
+          },
+          "runtime_s": 20.2
+        },
+        "corr": {
+          "p": 0.979,
+          "z": -2.021347249777956,
+          "p_anchor": null,
+          "z_anchor": null,
+          "anchor_p": [],
+          "anchor_effect": [],
+          "effect_mean": -0.003570066088051465,
+          "effect_std": 0.017549133964136272,
+          "score_obs_mean": 0.42765324371194335,
+          "score_pool_mean": 0.43122330979999485,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.43355358177189707,
+            "score_perm": 0.37941037059050575,
+            "score_perm_vs_floor": 0.005410370590505753
+          },
+          "runtime_s": 13.14
+        }
+      },
+      "eapt_verdict": "n/a",
+      "eapt_verdict_anchor": "n/a",
+      "tau_rule": null
+    }
+  ],
+  "summary": {
+    "alpha": 0.01,
+    "pos_verdicts": {
+      "derived": 4,
+      "inconclusive": 0,
+      "unrelated": 0,
+      "n/a": 0
+    },
+    "neg_verdicts": {
+      "derived": 0,
+      "inconclusive": 0,
+      "unrelated": 0,
+      "n/a": 3
+    },
+    "pos_p_values": [
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001
+    ],
+    "neg_p_values": [],
+    "rowperm_score_mean": 0.3770327155327278,
+    "rowperm_vs_floor": 0.0030327155327278255,
+    "tau_agreement": "4/4"
+  },
+  "runtime_s": 994.0
+}

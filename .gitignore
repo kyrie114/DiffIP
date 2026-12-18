@@ -49,3 +49,8 @@ llm_migration_v5/**/__pycache__/
 # llm_migration_v7 regenerable intermediates (EAPT work in progress)
 /llm_migration_v7/eapt_cache/
 /llm_migration_v7/figs/
+/llm_migration_v7/disp_cache/
+/llm_migration_v7/results/blocks/
+/llm_migration_v7/results/*/blocks/
+/llm_migration_v7/results/*/feats/
+/llm_migration_v7/results/*/qcache/

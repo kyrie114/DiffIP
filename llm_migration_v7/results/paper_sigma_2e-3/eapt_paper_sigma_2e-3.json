@@ -1,0 +1,2219 @@
+{
+  "spec": {
+    "variant": "paper_sigma_2e-3",
+    "B": 999,
+    "alpha": 0.01,
+    "d": 8,
+    "prompts": 32,
+    "seeds": 3,
+    "feats_dir": "/home/lushunxin/work/DiffIP/llm_migration_v7/results/paper_sigma_2e-3/feats",
+    "pool": [
+      "qwen",
+      "baichuan",
+      "openllama",
+      "openllama_v2"
+    ],
+    "noise": {
+      "sigma": 0.002,
+      "distribution": "i.i.d. N(0,1) on the full token-embedding tensor",
+      "clean_plus_noisy": "1+127",
+      "seeds": [
+        123,
+        1123,
+        2123
+      ],
+      "source": "feats_v4 even4 and feats_v4_all slice; openllama from feats_v5 collected with the same perturb_batch"
+    }
+  },
+  "pairs": [
+    {
+      "suspect": "vicuna",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 16.70463505367084,
+          "p_anchor": 0.001,
+          "z_anchor": 11.869823870365655,
+          "anchor_p": [
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.21947229941192023,
+            0.21888668455636653,
+            0.21941364733565086,
+            0.2193342232895706
+          ],
+          "effect_mean": 0.21859826028042226,
+          "effect_std": 0.13085473874445913,
+          "score_obs_mean": 0.599792385437406,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.4937163239890424,
+            "score_perm": 0.37701315610628316,
+            "score_perm_vs_floor": 0.0030131561062831658
+          },
+          "runtime_s": 23.35
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 16.970181999791656,
+          "p_anchor": 0.001,
+          "z_anchor": 12.09418713665061,
+          "anchor_p": [
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.1373640330467861,
+            0.13726397432324342,
+            0.13770939653100903,
+            0.1377062083235063
+          ],
+          "effect_mean": 0.13687142746720135,
+          "effect_std": 0.0866457985524173,
+          "score_obs_mean": 0.5200913912034564,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.49335644461198863,
+            "score_perm": 0.37999333365478205,
+            "score_perm_vs_floor": 0.0059933336547820515
+          },
+          "runtime_s": 16.83
+        }
+      },
+      "eapt_verdict": "derived",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 1.0,
+        "verdict_any": "derived",
+        "verdict_all": "derived",
+        "verdict_majority": "derived",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": 0.22195134731271515,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": 0.22195134731271515,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": 0.22195134731271515,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.22344051644169277,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.22344051644169277,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.22344051644169277,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": 0.22240728015524136,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": 0.22240728015524136,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": 0.22240728015524136,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": 0.22198174109874635,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": 0.22198174109874635,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": 0.22198174109874635,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "wizardmath",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 18.1344981819287,
+          "p_anchor": 0.001,
+          "z_anchor": 11.772793405428557,
+          "anchor_p": [
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.25431213266795477,
+            0.25372651781240113,
+            0.25425348059168545,
+            0.2541740565456052
+          ],
+          "effect_mean": 0.2534380935364568,
+          "effect_std": 0.09787898285858883,
+          "score_obs_mean": 0.6346322186934406,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.5244668789871989,
+            "score_perm": 0.3774065037927173,
+            "score_perm_vs_floor": 0.003406503792717286
+          },
+          "runtime_s": 22.43
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 17.730828671146256,
+          "p_anchor": 0.001,
+          "z_anchor": 11.862221974192922,
+          "anchor_p": [
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.1445817427187589,
+            0.14448168399521624,
+            0.14492710620298185,
+            0.1449239179954791
+          ],
+          "effect_mean": 0.14408913713917415,
+          "effect_std": 0.07000697547100829,
+          "score_obs_mean": 0.5273091008754291,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.5180638651327537,
+            "score_perm": 0.37998545872629697,
+            "score_perm_vs_floor": 0.005985458726296966
+          },
+          "runtime_s": 16.56
+        }
+      },
+      "eapt_verdict": "derived",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 1.0,
+        "verdict_any": "derived",
+        "verdict_all": "derived",
+        "verdict_majority": "derived",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": 0.25588045622538336,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": 0.25588045622538336,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": 0.25588045622538336,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.2573696253543611,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.2573696253543611,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.2573696253543611,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": 0.2563363890679097,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": 0.2563363890679097,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": 0.2563363890679097,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": 0.25591085001141467,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": 0.25591085001141467,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": 0.25591085001141467,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "llemma",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 18.405351744973046,
+          "p_anchor": 0.001,
+          "z_anchor": 11.585369360813692,
+          "anchor_p": [
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.05082596407897481,
+            0.05024034922342111,
+            0.050767312002705435,
+            0.050687887956625204
+          ],
+          "effect_mean": 0.049951924947476835,
+          "effect_std": 0.019916161974122538,
+          "score_obs_mean": 0.4311460501044606,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.42222889726875346,
+            "score_perm": 0.3764740875355499,
+            "score_perm_vs_floor": 0.002474087535549896
+          },
+          "runtime_s": 23.25
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 16.513148611451445,
+          "p_anchor": 0.001,
+          "z_anchor": 12.04883502390446,
+          "anchor_p": [
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.026357432559490395,
+            0.02625737383594773,
+            0.02670279604371335,
+            0.026699607836210597
+          ],
+          "effect_mean": 0.025864826979905664,
+          "effect_std": 0.015812978128333016,
+          "score_obs_mean": 0.4090847907161607,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.41634826830712424,
+            "score_perm": 0.37717500425302525,
+            "score_perm_vs_floor": 0.0031750042530252487
+          },
+          "runtime_s": 21.8
+        }
+      },
+      "eapt_verdict": "derived",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 1.0,
+        "verdict_any": "derived",
+        "verdict_all": "derived",
+        "verdict_majority": "derived",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": 0.051852174232958265,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": 0.051852174232958265,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": 0.051852174232958265,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.053341343361935946,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.053341343361935946,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.053341343361935946,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": 0.05230810707548449,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": 0.05230810707548449,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": 0.05230810707548449,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": 0.05188256801898953,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": 0.05188256801898953,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": 0.05188256801898953,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "codellama",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.001,
+          "z": 16.844273327006643,
+          "p_anchor": 0.001,
+          "z_anchor": 11.747103145597091,
+          "anchor_p": [
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.062334121514255186,
+            0.0617485066587015,
+            0.06227546943798581,
+            0.062196045391905576
+          ],
+          "effect_mean": 0.061460082382757214,
+          "effect_std": 0.03261915075485705,
+          "score_obs_mean": 0.442654207539741,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.4264105588744158,
+            "score_perm": 0.37714418871327876,
+            "score_perm_vs_floor": 0.0031441887132787616
+          },
+          "runtime_s": 21.53
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 16.503541529361417,
+          "p_anchor": 0.001,
+          "z_anchor": 11.749294519130045,
+          "anchor_p": [
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "anchor_effect": [
+            0.050034898338422625,
+            0.049934839614879954,
+            0.05038026182264557,
+            0.05037707361514282
+          ],
+          "effect_mean": 0.04954229275883789,
+          "effect_std": 0.03286766327790114,
+          "score_obs_mean": 0.43276225649509287,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.4400257586421594,
+            "score_perm": 0.37793078815617104,
+            "score_perm_vs_floor": 0.003930788156171039
+          },
+          "runtime_s": 21.29
+        }
+      },
+      "eapt_verdict": "derived",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 1.0,
+        "verdict_any": "derived",
+        "verdict_all": "derived",
+        "verdict_majority": "derived",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": 0.06486253292239731,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": 0.06486253292239731,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": 0.06486253292239731,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.06635170205137499,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.06635170205137499,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.06635170205137499,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": 0.06531846576492353,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": 0.06531846576492353,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": 0.06531846576492353,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": 0.06489292670842857,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": 0.06489292670842857,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": 0.06489292670842857,
+            "fraction_ge_tau": 1.0,
+            "verdict": "derived",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "sheared27",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 1.0,
+          "z": -3.6053429711847573,
+          "p_anchor": 1.0,
+          "z_anchor": -2.061541219389106,
+          "anchor_p": [
+            0.998,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "anchor_effect": [
+            -0.003976785534864416,
+            -0.004562400390418106,
+            -0.004035437611133789,
+            -0.004114861657214031
+          ],
+          "effect_mean": -0.00485082466636239,
+          "effect_std": 0.0043774182696608935,
+          "score_obs_mean": 0.3763433004906213,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3765507397804173,
+            "score_perm": 0.3772862254313345,
+            "score_perm_vs_floor": 0.0032862254313344996
+          },
+          "runtime_s": 21.74
+        },
+        "corr": {
+          "p": 0.919,
+          "z": -1.3977657180964147,
+          "p_anchor": 0.997,
+          "z_anchor": -1.6557590761725653,
+          "anchor_p": [
+            0.904,
+            0.995,
+            0.808,
+            0.723
+          ],
+          "anchor_effect": [
+            -0.0031305082425060345,
+            -0.0032305669660487005,
+            -0.0027851447582830854,
+            -0.0027883329657858364
+          ],
+          "effect_mean": -0.0036231138220907677,
+          "effect_std": 0.003549617708585994,
+          "score_obs_mean": 0.37959684991416426,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3798330966214928,
+            "score_perm": 0.3803349235184517,
+            "score_perm_vs_floor": 0.006334923518451718
+          },
+          "runtime_s": 13.75
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "unrelated",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": -0.0016939893556144787,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": -0.0016939893556144787,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": -0.0016939893556144787,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": -0.00020482022663680446,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": -0.00020482022663680446,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": -0.00020482022663680446,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": -0.0012380565130882554,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": -0.0012380565130882554,
+            "fraction_ge_tau": 0.109375,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": -0.0012380565130882554,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": -0.001663595569583223,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": -0.001663595569583223,
+            "fraction_ge_tau": 0.125,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": -0.001663595569583223,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "sheared27_pruned",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.952,
+          "z": -1.6387053936001792,
+          "p_anchor": 0.999,
+          "z_anchor": -1.858852608952332,
+          "anchor_p": [
+            0.855,
+            0.997,
+            0.928,
+            0.874
+          ],
+          "anchor_effect": [
+            -0.0032819746246750495,
+            -0.00386758948022874,
+            -0.003340626700944422,
+            -0.003420050747024664
+          ],
+          "effect_mean": -0.004156013756173024,
+          "effect_std": 0.004442280591812853,
+          "score_obs_mean": 0.3770381114008107,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3775871149971108,
+            "score_perm": 0.3773899421343099,
+            "score_perm_vs_floor": 0.0033899421343098757
+          },
+          "runtime_s": 22.2
+        },
+        "corr": {
+          "p": 0.836,
+          "z": -0.9425496332969983,
+          "p_anchor": 0.943,
+          "z_anchor": -1.3273865667967226,
+          "anchor_p": [
+            0.861,
+            0.989,
+            0.531,
+            0.578
+          ],
+          "anchor_effect": [
+            -0.0029402983933026574,
+            -0.003040357116845324,
+            -0.0025949349090797088,
+            -0.0025981231165824598
+          ],
+          "effect_mean": -0.003432903972887391,
+          "effect_std": 0.003909404861763707,
+          "score_obs_mean": 0.37978705976336763,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3819135203326226,
+            "score_perm": 0.38062329848980825,
+            "score_perm_vs_floor": 0.006623298489808249
+          },
+          "runtime_s": 14.54
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "unrelated",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": -0.0010268016247452511,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": -0.0010268016247452511,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": -0.0010268016247452511,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.00046236750423242316,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.00046236750423242316,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.00046236750423242316,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": -0.0005708687822190278,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": -0.0005708687822190278,
+            "fraction_ge_tau": 0.171875,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": -0.0005708687822190278,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": -0.0009964078387139953,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": -0.0009964078387139953,
+            "fraction_ge_tau": 0.203125,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": -0.0009964078387139953,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "sheared27_sharegpt",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.789,
+          "z": -0.7894658315669968,
+          "p_anchor": 0.962,
+          "z_anchor": -1.3899571782994784,
+          "anchor_p": [
+            0.614,
+            0.968,
+            0.746,
+            0.662
+          ],
+          "anchor_effect": [
+            -0.002920366599983973,
+            -0.003505981455537663,
+            -0.0029790186762533454,
+            -0.0030584427223335872
+          ],
+          "effect_mean": -0.003794405731481947,
+          "effect_std": 0.004898090968153013,
+          "score_obs_mean": 0.3773997194255018,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.379082641448167,
+            "score_perm": 0.37748307793811736,
+            "score_perm_vs_floor": 0.0034830779381173627
+          },
+          "runtime_s": 21.31
+        },
+        "corr": {
+          "p": 0.731,
+          "z": -0.598308875937536,
+          "p_anchor": 0.919,
+          "z_anchor": -1.251953364755511,
+          "anchor_p": [
+            0.802,
+            0.973,
+            0.538,
+            0.495
+          ],
+          "anchor_effect": [
+            -0.002839643063101825,
+            -0.0029397017866444916,
+            -0.002494279578878876,
+            -0.0024974677863816275
+          ],
+          "effect_mean": -0.0033322486426865584,
+          "effect_std": 0.003718919273887208,
+          "score_obs_mean": 0.37988771509356845,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.38066408281274333,
+            "score_perm": 0.3803259857314657,
+            "score_perm_vs_floor": 0.0063259857314657
+          },
+          "runtime_s": 14.24
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "unrelated",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": -0.000582939880766381,
+            "fraction_ge_tau": 0.078125,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": -0.000582939880766381,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": -0.000582939880766381,
+            "fraction_ge_tau": 0.03125,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.0009062292482112932,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.0009062292482112932,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.0009062292482112932,
+            "fraction_ge_tau": 0.046875,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": -0.00012700703824015773,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": -0.00012700703824015773,
+            "fraction_ge_tau": 0.15625,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": -0.00012700703824015773,
+            "fraction_ge_tau": 0.078125,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": -0.0005525460947351252,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": -0.0005525460947351252,
+            "fraction_ge_tau": 0.15625,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": -0.0005525460947351252,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "sheared13",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.078,
+          "z": 1.4006705476096757,
+          "p_anchor": 0.009,
+          "z_anchor": 3.045288054957534,
+          "anchor_p": [
+            0.041,
+            0.307,
+            0.073,
+            0.054
+          ],
+          "anchor_effect": [
+            -0.002043971180147684,
+            -0.0026295860357013743,
+            -0.002102623256417057,
+            -0.002182047302497299
+          ],
+          "effect_mean": -0.002918010311645658,
+          "effect_std": 0.004900079581086643,
+          "score_obs_mean": 0.37827611484533813,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.37934883724227436,
+            "score_perm": 0.3774282482475406,
+            "score_perm_vs_floor": 0.0034282482475406217
+          },
+          "runtime_s": 22.08
+        },
+        "corr": {
+          "p": 0.431,
+          "z": 0.07391168268345434,
+          "p_anchor": 0.466,
+          "z_anchor": -0.10946232805231497,
+          "anchor_p": [
+            0.557,
+            0.859,
+            0.258,
+            0.188
+          ],
+          "anchor_effect": [
+            -0.0024815386416875665,
+            -0.002581597365230233,
+            -0.002136175157464618,
+            -0.002139363364967369
+          ],
+          "effect_mean": -0.0029741442212723,
+          "effect_std": 0.0034994705996764233,
+          "score_obs_mean": 0.38024581951498276,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3803400957121713,
+            "score_perm": 0.3806294775165108,
+            "score_perm_vs_floor": 0.006629477516510773
+          },
+          "runtime_s": 13.52
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "inconclusive",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": 0.00020854701979399967,
+            "fraction_ge_tau": 0.078125,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": 0.00020854701979399967,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": 0.00020854701979399967,
+            "fraction_ge_tau": 0.0625,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.001697716148771674,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.001697716148771674,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.001697716148771674,
+            "fraction_ge_tau": 0.0625,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": 0.000664479862320223,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": 0.000664479862320223,
+            "fraction_ge_tau": 0.25,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": 0.000664479862320223,
+            "fraction_ge_tau": 0.046875,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": 0.00023894080582525547,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": 0.00023894080582525547,
+            "fraction_ge_tau": 0.265625,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": 0.00023894080582525547,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "sheared13_pruned",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.666,
+          "z": -0.44868031633774014,
+          "p_anchor": 0.867,
+          "z_anchor": -1.0480400796212406,
+          "anchor_p": [
+            0.448,
+            0.905,
+            0.622,
+            0.559
+          ],
+          "anchor_effect": [
+            -0.0026257784813070247,
+            -0.003211393336860715,
+            -0.0026844305575763976,
+            -0.0027638546036566395
+          ],
+          "effect_mean": -0.0034998176128049987,
+          "effect_std": 0.004302545954727101,
+          "score_obs_mean": 0.3776943075441787,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.37979627689082135,
+            "score_perm": 0.3782817147996589,
+            "score_perm_vs_floor": 0.004281714799658887
+          },
+          "runtime_s": 21.88
+        },
+        "corr": {
+          "p": 0.648,
+          "z": -0.4004614839941988,
+          "p_anchor": 0.787,
+          "z_anchor": -0.8150680116996938,
+          "anchor_p": [
+            0.643,
+            0.924,
+            0.408,
+            0.375
+          ],
+          "anchor_effect": [
+            -0.0027025843694658044,
+            -0.0028026430930084708,
+            -0.0023572208852428553,
+            -0.0023604090927456067
+          ],
+          "effect_mean": -0.0031951899490505376,
+          "effect_std": 0.0036943814354653986,
+          "score_obs_mean": 0.38002477378720445,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.37949799459920414,
+            "score_perm": 0.38056781396116035,
+            "score_perm_vs_floor": 0.006567813961160351
+          },
+          "runtime_s": 15.07
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "unrelated",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": -0.0009132259202598719,
+            "fraction_ge_tau": 0.03125,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": -0.0009132259202598719,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": -0.0009132259202598719,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.0005759432087178024,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.0005759432087178024,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.0005759432087178024,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": -0.0004572930777336486,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": -0.0004572930777336486,
+            "fraction_ge_tau": 0.171875,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": -0.0004572930777336486,
+            "fraction_ge_tau": 0.03125,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": -0.0008828321342286161,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": -0.0008828321342286161,
+            "fraction_ge_tau": 0.125,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": -0.0008828321342286161,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "sheared13_sharegpt",
+      "victim": "M0_victim",
+      "label": "pos",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.622,
+          "z": -0.33685031738417515,
+          "p_anchor": 0.815,
+          "z_anchor": -0.8895670278946669,
+          "anchor_p": [
+            0.456,
+            0.882,
+            0.606,
+            0.451
+          ],
+          "anchor_effect": [
+            -0.002790422305293702,
+            -0.0033760371608473924,
+            -0.0028490743815630746,
+            -0.0029284984276433165
+          ],
+          "effect_mean": -0.003664461436791676,
+          "effect_std": 0.005004443956991731,
+          "score_obs_mean": 0.377529663720192,
+          "score_pool_mean": 0.3777981393365028,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3810167589125444,
+            "score_perm": 0.3775375669964983,
+            "score_perm_vs_floor": 0.0035375669964983203
+          },
+          "runtime_s": 21.24
+        },
+        "corr": {
+          "p": 0.022,
+          "z": 1.9856339328942028,
+          "p_anchor": 0.001,
+          "z_anchor": 5.71978654206005,
+          "anchor_p": [
+            0.04,
+            0.232,
+            0.007,
+            0.005
+          ],
+          "anchor_effect": [
+            -0.0018329114189747336,
+            -0.0019329701425173998,
+            -0.0014875479347517845,
+            -0.0014907361422545357
+          ],
+          "effect_mean": -0.002325516998559467,
+          "effect_std": 0.0033527679375941178,
+          "score_obs_mean": 0.38089444673769557,
+          "score_pool_mean": 0.38006266008766354,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3839175339691654,
+            "score_perm": 0.38085350512724425,
+            "score_perm_vs_floor": 0.006853505127244253
+          },
+          "runtime_s": 13.32
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "inconclusive",
+      "tau_rule": {
+        "n_directions": 12,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": -0.0006305202937135334,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": -0.0006305202937135334,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": -0.0006305202937135334,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.0008586488352641409,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.0008586488352641409,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.0008586488352641409,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": -0.0001745874511873101,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": -0.0001745874511873101,
+            "fraction_ge_tau": 0.203125,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": -0.0001745874511873101,
+            "fraction_ge_tau": 0.046875,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": -0.0006001265076822776,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": -0.0006001265076822776,
+            "fraction_ge_tau": 0.203125,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": -0.0006001265076822776,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "qwen",
+      "victim": "M0_victim",
+      "label": "neg",
+      "ref_keys": [
+        "baichuan",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.087,
+          "z": 1.423099126741832,
+          "p_anchor": 0.04,
+          "z_anchor": 2.1653170220737734,
+          "anchor_p": [
+            0.477,
+            0.076,
+            0.032
+          ],
+          "anchor_effect": [
+            -0.001680599251958663,
+            -0.0010484690450477188,
+            -0.0009038602337728911
+          ],
+          "effect_mean": -0.0021281309030597943,
+          "effect_std": 0.004432412270377592,
+          "score_obs_mean": 0.3781919551224259,
+          "score_pool_mean": 0.3776668674078618,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3804612650909594,
+            "score_perm": 0.3778655137725072,
+            "score_perm_vs_floor": 0.003865513772507212
+          },
+          "runtime_s": 20.36
+        },
+        "corr": {
+          "p": 0.721,
+          "z": -0.5915639892701003,
+          "p_anchor": 0.72,
+          "z_anchor": -0.6712725458200859,
+          "anchor_p": [
+            0.997,
+            0.544,
+            0.297
+          ],
+          "anchor_effect": [
+            -0.0023441488671708415,
+            -0.0017084055594767968,
+            -0.0014572229550606104
+          ],
+          "effect_mean": -0.002739955530406553,
+          "effect_std": 0.003506247292544563,
+          "score_obs_mean": 0.37998740262626374,
+          "score_pool_mean": 0.38008774590813016,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.38073930228878844,
+            "score_perm": 0.3800347838028815,
+            "score_perm_vs_floor": 0.006034783802881527
+          },
+          "runtime_s": 13.36
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "unrelated",
+      "tau_rule": {
+        "n_directions": 6,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.0014891691289776743,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.0014891691289776743,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": 0.0004559328425262233,
+            "fraction_ge_tau": 0.203125,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=baichuan"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": 0.0004559328425262233,
+            "fraction_ge_tau": 0.03125,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": 3.0393786031255796e-05,
+            "fraction_ge_tau": 0.140625,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=baichuan"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": 3.0393786031255796e-05,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "baichuan",
+      "victim": "M0_victim",
+      "label": "neg",
+      "ref_keys": [
+        "qwen",
+        "openllama",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 1.0,
+          "z": -3.563020177737242,
+          "p_anchor": 1.0,
+          "z_anchor": -1.745478252783047,
+          "anchor_p": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "anchor_effect": [
+            -0.00323990749794952,
+            -0.0032466212432479976,
+            -0.0033482608545739845
+          ],
+          "effect_mean": -0.004273054004604341,
+          "effect_std": 0.004360536323907449,
+          "score_obs_mean": 0.37663264687643516,
+          "score_pool_mean": 0.3781866368231921,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3760718502843677,
+            "score_perm": 0.37704920822236504,
+            "score_perm_vs_floor": 0.0030492082223650407
+          },
+          "runtime_s": 19.3
+        },
+        "corr": {
+          "p": 1.0,
+          "z": -4.499101919647602,
+          "p_anchor": 1.0,
+          "z_anchor": -1.6890080332062,
+          "anchor_p": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "anchor_effect": [
+            -0.0037355043206878454,
+            -0.0032010572325125424,
+            -0.003220786025532362
+          ],
+          "effect_mean": -0.004231369707466223,
+          "effect_std": 0.00393988765730897,
+          "score_obs_mean": 0.37859604717274675,
+          "score_pool_mean": 0.38055153105930245,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.37712372314450426,
+            "score_perm": 0.378652468077174,
+            "score_perm_vs_floor": 0.00465246807717401
+          },
+          "runtime_s": 17.22
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "unrelated",
+      "tau_rule": {
+        "n_directions": 6,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": -0.0014891691289776743,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": -0.0014891691289776743,
+            "fraction_ge_tau": 0.03125,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": -0.001033236286451451,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.008046594136866148,
+            "held_margin_mean": -0.001033236286451451,
+            "fraction_ge_tau": 0.03125,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": -0.0014587753429464185,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.018016057190575308,
+            "held_margin_mean": -0.0014587753429464185,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=openllama"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "openllama",
+      "victim": "M0_victim",
+      "label": "neg",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama_v2"
+      ],
+      "views": {
+        "std": {
+          "p": 0.222,
+          "z": 0.7301936159179693,
+          "p_anchor": 0.182,
+          "z_anchor": 0.8370356685534466,
+          "anchor_p": [
+            0.144,
+            0.646,
+            0.133
+          ],
+          "anchor_effect": [
+            -0.0012573295023406896,
+            -0.0018961734545501114,
+            -0.001241149189060671
+          ],
+          "effect_mean": -0.0023956434366221376,
+          "effect_std": 0.004649548382489241,
+          "score_obs_mean": 0.377983094665133,
+          "score_pool_mean": 0.3777364875602928,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3777482084359611,
+            "score_perm": 0.3783627521534553,
+            "score_perm_vs_floor": 0.004362752153455274
+          },
+          "runtime_s": 16.8
+        },
+        "corr": {
+          "p": 0.014,
+          "z": 2.2525990500143744,
+          "p_anchor": 0.001,
+          "z_anchor": 4.839865410380286,
+          "anchor_p": [
+            0.04,
+            0.17,
+            0.002
+          ],
+          "anchor_effect": [
+            -0.0009871441077450363,
+            -0.0010884403272637781,
+            -0.00032516898345956387
+          ],
+          "effect_mean": -0.0016733305944518437,
+          "effect_std": 0.0038117498389631218,
+          "score_obs_mean": 0.3807086640779955,
+          "score_pool_mean": 0.37984732542421956,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3815060902825273,
+            "score_perm": 0.3808086241528582,
+            "score_perm_vs_floor": 0.006808624152858211
+          },
+          "runtime_s": 11.91
+        }
+      },
+      "eapt_verdict": "unrelated",
+      "eapt_verdict_anchor": "inconclusive",
+      "tau_rule": {
+        "n_directions": 6,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": -0.0004559328425262233,
+            "fraction_ge_tau": 0.046875,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.009517505827578598,
+            "held_margin_mean": -0.0004559328425262233,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama_v2"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.001033236286451451,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.011649964601274376,
+            "held_margin_mean": 0.001033236286451451,
+            "fraction_ge_tau": 0.03125,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama_v2"
+          },
+          {
+            "tau": 0.012426865722458824,
+            "held_margin_mean": -0.0004255390564949675,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=qwen"
+          },
+          {
+            "tau": 0.0033421191348812496,
+            "held_margin_mean": -0.0004255390564949675,
+            "fraction_ge_tau": 0.171875,
+            "verdict": "unrelated",
+            "direction": "R=openllama_v2,C=baichuan"
+          }
+        ]
+      }
+    },
+    {
+      "suspect": "openllama_v2",
+      "victim": "M0_victim",
+      "label": "neg",
+      "ref_keys": [
+        "qwen",
+        "baichuan",
+        "openllama"
+      ],
+      "views": {
+        "std": {
+          "p": 0.072,
+          "z": 1.545620007376268,
+          "p_anchor": 0.005,
+          "z_anchor": 3.5340164597656805,
+          "anchor_p": [
+            0.016,
+            0.352,
+            0.02
+          ],
+          "anchor_effect": [
+            -0.0007109546741815419,
+            -0.0015960470489917785,
+            -0.0008393831721763509
+          ],
+          "effect_mean": -0.0020733014658180595,
+          "effect_std": 0.004288483188348786,
+          "score_obs_mean": 0.37838486068201727,
+          "score_pool_mean": 0.37760256555466465,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.37940086543863755,
+            "score_perm": 0.3785848784678667,
+            "score_perm_vs_floor": 0.004584878467866704
+          },
+          "runtime_s": 20.37
+        },
+        "corr": {
+          "p": 0.001,
+          "z": 2.9226381686943523,
+          "p_anchor": 0.001,
+          "z_anchor": 7.6344930335712125,
+          "anchor_p": [
+            0.002,
+            0.053,
+            0.001
+          ],
+          "anchor_effect": [
+            -0.0004860991076762692,
+            -0.0008583067246310168,
+            -7.530658780698317e-05
+          ],
+          "effect_mean": -0.001426656406302014,
+          "effect_std": 0.003728601465601537,
+          "score_obs_mean": 0.3809585264736481,
+          "score_pool_mean": 0.37976403795900204,
+          "row_diag": {
+            "n_blocks": 4,
+            "score_obs": 0.3803123238655368,
+            "score_perm": 0.38101634157685704,
+            "score_perm_vs_floor": 0.007016341576857044
+          },
+          "runtime_s": 12.06
+        }
+      },
+      "eapt_verdict": "inconclusive",
+      "eapt_verdict_anchor": "derived",
+      "tau_rule": {
+        "n_directions": 6,
+        "flagged_fraction": 0.0,
+        "verdict_any": "unrelated",
+        "verdict_all": "unrelated",
+        "verdict_majority": "unrelated",
+        "directions": [
+          {
+            "tau": 0.006919919576633293,
+            "held_margin_mean": -3.0393786031255796e-05,
+            "fraction_ge_tau": 0.015625,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=baichuan"
+          },
+          {
+            "tau": 0.01377641457079537,
+            "held_margin_mean": -3.0393786031255796e-05,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=qwen,C=openllama"
+          },
+          {
+            "tau": 0.014186236064627211,
+            "held_margin_mean": 0.0014587753429464185,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=qwen"
+          },
+          {
+            "tau": 0.016326537232182914,
+            "held_margin_mean": 0.0014587753429464185,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=baichuan,C=openllama"
+          },
+          {
+            "tau": 0.01409836410724602,
+            "held_margin_mean": 0.0004255390564949675,
+            "fraction_ge_tau": 0.0,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=qwen"
+          },
+          {
+            "tau": 0.0036673796945834725,
+            "held_margin_mean": 0.0004255390564949675,
+            "fraction_ge_tau": 0.203125,
+            "verdict": "unrelated",
+            "direction": "R=openllama,C=baichuan"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "alpha": 0.01,
+    "pos_verdicts": {
+      "derived": 4,
+      "inconclusive": 0,
+      "unrelated": 6,
+      "n/a": 0
+    },
+    "neg_verdicts": {
+      "derived": 0,
+      "inconclusive": 1,
+      "unrelated": 3,
+      "n/a": 0
+    },
+    "tpr": 0.4,
+    "fpr": 0.0,
+    "pos_p_values": [
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      1.0,
+      0.919,
+      0.952,
+      0.836,
+      0.789,
+      0.731,
+      0.078,
+      0.431,
+      0.666,
+      0.648,
+      0.622,
+      0.022
+    ],
+    "neg_p_values": [
+      0.087,
+      0.721,
+      1.0,
+      1.0,
+      0.222,
+      0.014,
+      0.072,
+      0.001
+    ],
+    "rowperm_score_mean": 0.3787228168234346,
+    "rowperm_vs_floor": 0.004722816823434617,
+    "tau_agreement": "13/14"
+  },
+  "runtime_s": 1763.5
+}

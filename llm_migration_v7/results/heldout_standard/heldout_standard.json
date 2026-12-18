@@ -1,0 +1,643 @@
+{
+  "standard": {
+    "noise": "paper sigma 2e-3, 1 clean + 127 noisy, seeds 123/1123/2123",
+    "split": "even rows fit PCA and ALS; odd rows score with the frozen map",
+    "unit": "prompt, after averaging 3 seeds",
+    "pool": [
+      "llama1_7b",
+      "openllama_7b",
+      "llama3_8b",
+      "qwen2_5_7b",
+      "mpt_7b",
+      "baichuan_7b"
+    ],
+    "hard_pool": [
+      "llama1_7b",
+      "openllama_7b"
+    ],
+    "alpha_prompt": 0.01,
+    "model_p_floor": 0.14285714285714285,
+    "call": "支持来源线索 only if both views beat the closest unrelated model on held-out prompts, the prompt bootstrap puts the mean margin above 0, and the suspect is strictly the closest model in the pool",
+    "not": "not an infringement finding and not a model-level alpha=0.01 test"
+  },
+  "suspects": [
+    {
+      "key": "llama2_7b_chat",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.23150406371548665,
+          "effect_std": 0.0958093752531447,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.11521188577593651,
+          "effect_std": 0.06820794284007572,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "指令微调"
+    },
+    {
+      "key": "vicuna_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.19653162428492166,
+          "effect_std": 0.13119631957305536,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.10474496900813696,
+          "effect_std": 0.08324361175010009,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "指令微调"
+    },
+    {
+      "key": "chinese_llama2_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.12869983975690275,
+          "effect_std": 0.09021989803368918,
+          "prompt_pos_frac": 0.78125,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.042956349747732936,
+          "effect_std": 0.04203518899107117,
+          "prompt_pos_frac": 0.84375,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "继续预训练"
+    },
+    {
+      "key": "codellama_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.048315118951132274,
+          "effect_std": 0.027299783699984276,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.02807853518959993,
+          "effect_std": 0.028169444461076745,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "继续预训练"
+    },
+    {
+      "key": "wizardmath_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.23317208560693095,
+          "effect_std": 0.09103103947149921,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.10928052491342691,
+          "effect_std": 0.0641600993693857,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "继续预训练"
+    },
+    {
+      "key": "llemma_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.03746257447565488,
+          "effect_std": 0.01554773583843292,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.010518926483977736,
+          "effect_std": 0.010049364952039362,
+          "prompt_pos_frac": 0.96875,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "继续预训练"
+    },
+    {
+      "key": "sheared_1_3b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "不支持来源线索",
+      "views": {
+        "std": {
+          "effect": -0.001115550005042926,
+          "effect_std": 0.0012272899053477613,
+          "prompt_pos_frac": 0.125,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 0.5714285714285714,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": -0.0002651040412480314,
+          "effect_std": 0.00044504565865855774,
+          "prompt_pos_frac": 0.125,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 0.5714285714285714,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "剪枝"
+    },
+    {
+      "key": "sheared_2_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "不支持来源线索",
+      "views": {
+        "std": {
+          "effect": -0.001119521967480587,
+          "effect_std": 0.001203606687730689,
+          "prompt_pos_frac": 0.125,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 0.8571428571428571,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": -0.0002667840970644927,
+          "effect_std": 0.00048639150901846976,
+          "prompt_pos_frac": 0.125,
+          "boot_p_le0": 0.998,
+          "boot_p_ge0": 0.003,
+          "exact_p": 0.42857142857142855,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "剪枝"
+    },
+    {
+      "key": "sparsegpt",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.3398878225752056,
+          "effect_std": 0.07702549840446568,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.13781205482579084,
+          "effect_std": 0.0925288892482282,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "剪枝"
+    },
+    {
+      "key": "wanda",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.34318449225362124,
+          "effect_std": 0.0843859214190227,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.14436474066367141,
+          "effect_std": 0.0931626030116795,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "剪枝"
+    },
+    {
+      "key": "gblm",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "支持来源线索",
+      "views": {
+        "std": {
+          "effect": 0.35076653840872896,
+          "effect_std": 0.08545656376041519,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": 0.15641278236415695,
+          "effect_std": 0.09442769361439225,
+          "prompt_pos_frac": 1.0,
+          "boot_p_le0": 0.001,
+          "boot_p_ge0": 1.0,
+          "exact_p": 0.14285714285714285,
+          "exact_floor": 0.14285714285714285,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "嫌疑模型",
+      "kind": "剪枝"
+    }
+  ],
+  "unrelated_leave_one_out": [
+    {
+      "key": "llama1_7b",
+      "pool": [
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "不支持来源线索",
+      "views": {
+        "std": {
+          "effect": -0.0009563085548138853,
+          "effect_std": 0.001049700721403194,
+          "prompt_pos_frac": 0.0625,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 0.6666666666666666,
+          "exact_floor": 0.16666666666666666,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": -0.0002544058196151007,
+          "effect_std": 0.0004852608778948489,
+          "prompt_pos_frac": 0.03125,
+          "boot_p_le0": 0.998,
+          "boot_p_ge0": 0.003,
+          "exact_p": 0.6666666666666666,
+          "exact_floor": 0.16666666666666666,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "无关模型",
+      "kind": "难负样本"
+    },
+    {
+      "key": "openllama_7b",
+      "pool": [
+        "llama1_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "不支持来源线索",
+      "views": {
+        "std": {
+          "effect": -0.0010918889984476033,
+          "effect_std": 0.0012272615971264259,
+          "prompt_pos_frac": 0.15625,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 1.0,
+          "exact_floor": 0.16666666666666666,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": -0.00026765775593350603,
+          "effect_std": 0.0004596813152446053,
+          "prompt_pos_frac": 0.0625,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 0.8333333333333334,
+          "exact_floor": 0.16666666666666666,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "无关模型",
+      "kind": "难负样本"
+    },
+    {
+      "key": "llama3_8b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "qwen2_5_7b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "不定",
+      "views": {
+        "std": {
+          "effect": -0.0009683196755273828,
+          "effect_std": 0.0012949199319149589,
+          "prompt_pos_frac": 0.1875,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 0.8333333333333334,
+          "exact_floor": 0.16666666666666666,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": -0.00015893388471311005,
+          "effect_std": 0.0005175509343109275,
+          "prompt_pos_frac": 0.15625,
+          "boot_p_le0": 0.968,
+          "boot_p_ge0": 0.033,
+          "exact_p": 0.3333333333333333,
+          "exact_floor": 0.16666666666666666,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "无关模型",
+      "kind": "跨家族"
+    },
+    {
+      "key": "qwen2_5_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "mpt_7b",
+        "baichuan_7b"
+      ],
+      "call": "不支持来源线索",
+      "views": {
+        "std": {
+          "effect": -0.0006886576734506118,
+          "effect_std": 0.0013677983014855136,
+          "prompt_pos_frac": 0.1875,
+          "boot_p_le0": 0.997,
+          "boot_p_ge0": 0.004,
+          "exact_p": 0.16666666666666666,
+          "exact_floor": 0.16666666666666666,
+          "binding": "llama1_7b"
+        },
+        "corr": {
+          "effect": -0.00022750002133741995,
+          "effect_std": 0.0004951692329135904,
+          "prompt_pos_frac": 0.125,
+          "boot_p_le0": 0.996,
+          "boot_p_ge0": 0.005,
+          "exact_p": 0.5,
+          "exact_floor": 0.16666666666666666,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "无关模型",
+      "kind": "跨家族"
+    },
+    {
+      "key": "mpt_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "baichuan_7b"
+      ],
+      "call": "不支持来源线索",
+      "views": {
+        "std": {
+          "effect": -0.0009140387486146779,
+          "effect_std": 0.00124800531828612,
+          "prompt_pos_frac": 0.1875,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 0.5,
+          "exact_floor": 0.16666666666666666,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": -0.0003273058279349792,
+          "effect_std": 0.0004513861027077968,
+          "prompt_pos_frac": 0.03125,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 1.0,
+          "exact_floor": 0.16666666666666666,
+          "binding": "baichuan_7b"
+        }
+      },
+      "role": "无关模型",
+      "kind": "跨家族"
+    },
+    {
+      "key": "baichuan_7b",
+      "pool": [
+        "llama1_7b",
+        "openllama_7b",
+        "llama3_8b",
+        "qwen2_5_7b",
+        "mpt_7b"
+      ],
+      "call": "不定",
+      "views": {
+        "std": {
+          "effect": -0.0008893222164171113,
+          "effect_std": 0.001402569711000686,
+          "prompt_pos_frac": 0.1875,
+          "boot_p_le0": 1.0,
+          "boot_p_ge0": 0.001,
+          "exact_p": 0.3333333333333333,
+          "exact_floor": 0.16666666666666666,
+          "binding": "qwen2_5_7b"
+        },
+        "corr": {
+          "effect": -8.428207144145494e-05,
+          "effect_std": 0.0005250087145194666,
+          "prompt_pos_frac": 0.125,
+          "boot_p_le0": 0.816,
+          "boot_p_ge0": 0.185,
+          "exact_p": 0.16666666666666666,
+          "exact_floor": 0.16666666666666666,
+          "binding": "llama3_8b"
+        }
+      },
+      "role": "无关模型",
+      "kind": "跨家族"
+    }
+  ],
+  "no_features": [
+    "selfrag_llama2_7b",
+    "llava_v1_5_7b",
+    "llama2_7b_32k",
+    "llama2_7b_chat_gptq",
+    "evollm_jp_7b",
+    "fusellm_7b",
+    "fusechat_7b",
+    "mistral_7b_v0_1"
+  ]
+}

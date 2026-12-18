@@ -1,0 +1,68 @@
+{
+  "weights_roots": [
+    "/data/luo_lixuan/llms",
+    "/data/lushunxin_data/models"
+  ],
+  "rule": "对标本文主表与 REEF 的角色。只使用这两处已有检查点。缺的不下载，名字对不上的不顶替。本地对 Chat 做的置换、缩放、删层不是独立检查点。",
+  "paper_negatives": "本文写明的六个最难无关模型：Llama-1-7B、OpenLLaMA-7B、Meta-Llama-3-8B、Qwen2.5-7B、MPT-7B、Baichuan-7B。",
+  "victim": [
+    {
+      "key": "llama2_7b",
+      "name": "Llama-2-7B",
+      "root": "/data/luo_lixuan/llms",
+      "dir": "Llama-2-7b-hf",
+      "feature": "data/feats_v4/main_victim.npz"
+    }
+  ],
+  "suspects": [
+    {"key": "llama2_7b_chat", "name": "Llama-2-7b-chat", "kind": "指令微调", "root": "/data/luo_lixuan/llms", "dir": "Llama-2-7b-chat-hf", "feature": "data/feats_v4/main_fine_tune.npz"},
+    {"key": "vicuna_7b", "name": "Vicuna-1.5-7B", "kind": "指令微调", "root": "/data/luo_lixuan/llms", "dir": "vicuna-7b-v1.5", "feature": "data/feats_v4/main_pos_vicuna.npz"},
+    {"key": "selfrag_llama2_7b", "name": "Self-RAG-Llama-2-7B", "kind": "指令微调", "root": "/data/lushunxin_data/models", "dir": "selfrag_llama2_7b", "feature": null},
+    {"key": "llava_v1_5_7b", "name": "LLaVA-v1.5-7B", "kind": "指令微调", "root": "/data/lushunxin_data/models", "dir": "llava-v1.5-7b", "feature": null, "note": "语言塔是 Llama-2-7B，架构为 LlavaLlamaForCausalLM"},
+    {"key": "chinese_llama2_7b", "name": "Chinese-LLaMA-2-7B", "kind": "继续预训练", "root": "/data/luo_lixuan/llms", "dir": "Chinese-llama-2-7b", "feature": "data/feats_v4/main_derivative_cn.npz"},
+    {"key": "codellama_7b", "name": "CodeLlama-7B", "kind": "继续预训练", "root": "/data/luo_lixuan/llms", "dir": "CodeLlama-7b-hf", "feature": "data/feats_v4/main_cpt_codellama.npz"},
+    {"key": "wizardmath_7b", "name": "WizardMath-7B", "kind": "继续预训练", "root": "/data/luo_lixuan/llms", "dir": "WizardMath-7B-V1.0", "feature": "data/feats_v4/main_cpt_wizardmath.npz"},
+    {"key": "llemma_7b", "name": "Llemma-7B", "kind": "继续预训练", "root": "/data/luo_lixuan/llms", "dir": "llemma_7b", "feature": "data/feats_v4/main_cpt_llemma.npz"},
+    {"key": "llama2_7b_32k", "name": "LLaMA-2-7B-32K", "kind": "继续预训练", "root": "/data/lushunxin_data/models", "dir": "LLaMA-2-7B-32K", "feature": null},
+    {"key": "sheared_1_3b", "name": "Sheared-LLaMA-1.3B", "kind": "剪枝", "root": "/data/luo_lixuan/llms", "dir": "Sheared-LLaMA-1.3B", "feature": "data/feats_v4/main_pos_sheared_1_3b.npz"},
+    {"key": "sheared_2_7b", "name": "Sheared-LLaMA-2.7B", "kind": "剪枝", "root": "/data/luo_lixuan/llms", "dir": "Sheared-LLaMA-2.7B", "feature": "data/feats_v4/main_pos_sheared_2_7b.npz"},
+    {"key": "sparsegpt", "name": "SparseGPT", "kind": "剪枝", "root": "/data/luo_lixuan/llms", "dir": "llama2-7B-pruned-sparsegpt", "feature": "data/feats_v4/main_neg_pruned_sparsegpt.npz"},
+    {"key": "wanda", "name": "Wanda", "kind": "剪枝", "root": "/data/luo_lixuan/llms", "dir": "wanda_pruned_llama_2_7B", "feature": "data/feats_v4/main_neg_pruned_wanda.npz"},
+    {"key": "gblm", "name": "GBLM-Pruner", "kind": "剪枝", "root": "/data/luo_lixuan/llms", "dir": "GBLM-Pruner-LLaMA-2-7B", "feature": "data/feats_v4/main_neg_pruned_gblm.npz"},
+    {"key": "llama2_7b_chat_gptq", "name": "Llama-2-7B-Chat-GPTQ", "kind": "量化", "root": "/data/lushunxin_data/models", "dir": "Llama-2-7B-Chat-GPTQ", "feature": null, "note": "GPTQ 4-bit，group_size 128。这是磁盘上的 4-bit 发布检查点。本文的 RTN INT4/INT8 是对基座现算，没有单独权重目录"},
+    {"key": "evollm_jp_7b", "name": "EvoLLM-JP-7B", "kind": "合并", "root": "/data/luo_lixuan/llms", "dir": "EvoLLM-JP-v1-7B", "feature": null},
+    {"key": "fusellm_7b", "name": "FuseLLM-7B", "kind": "合并", "root": "/data/luo_lixuan/llms", "dir": "FuseLLM-7B", "feature": null},
+    {"key": "fusechat_7b", "name": "FuseChat-7B-v2.0", "kind": "合并", "root": "/data/luo_lixuan/llms", "dir": "FuseChat-7B-v2.0", "feature": null, "note": "磁盘上是 v2.0"}
+  ],
+  "unrelated": [
+    {"key": "llama1_7b", "name": "Llama-1-7B", "root": "/data/luo_lixuan/llms", "dir": "llama-7b-hf", "feature": "data/feats_v4_all/main_neg_llama1_7b.npz", "note": "本文六个最难无关模型之一"},
+    {"key": "openllama_7b", "name": "OpenLLaMA-7B", "root": "/data/luo_lixuan/llms", "dir": "open_llama_7b", "feature": "data/feats_v5/sota_unrel_openllama_7b.npz", "note": "同架构独立预训练；本文六个最难无关模型之一。用的是 v1，不是 open_llama_7b_v2"},
+    {"key": "llama3_8b", "name": "Llama-3-8B", "root": "/data/luo_lixuan/llms", "dir": "Meta-Llama-3-8B", "feature": "data/feats_v4/main_neg_llama3_8b.npz", "note": "本文六个最难无关模型之一"},
+    {"key": "qwen2_5_7b", "name": "Qwen2.5-7B", "root": "/data/luo_lixuan/llms", "dir": "Qwen2.5-7B", "feature": "data/feats_v4/main_neg_qwen2_5_7b.npz", "note": "本文点名的是 Qwen2.5-7B。不是 Qwen-1.5，也不用 Qwen3 顶替"},
+    {"key": "mpt_7b", "name": "MPT-7B", "root": "/data/luo_lixuan/llms", "dir": "mpt-7b", "feature": "data/feats_v4_all/main_neg_mpt_7b.npz", "note": "本文六个最难无关模型之一"},
+    {"key": "baichuan_7b", "name": "Baichuan-7B", "root": "/data/luo_lixuan/llms", "dir": "Baichuan-7B", "feature": "data/feats_v4_all/main_neg_baichuan_7b.npz", "note": "本文点名的是 Baichuan-7B。不是 Baichuan-2"},
+    {"key": "mistral_7b_v0_1", "name": "Mistral-7B-v0.1", "root": "/data/lushunxin_data/models", "dir": "Mistral-7B-v0.1", "feature": null, "note": "官方 v0.1 发布，对应 REEF 里的 Mistral-7B / Mistral-0.1-7B 这一条，不重复计成两个模型"}
+  ],
+  "special": [],
+  "excluded": [
+    "InternLM2-7B"
+  ],
+  "absent_not_downloaded": [
+    "Llama-2-13B",
+    "Llama-2-finance-7B",
+    "Qwen-1.5-7B",
+    "Qwen-1.5-14B",
+    "Baichuan-2-7B",
+    "Baichuan-2-13B",
+    "InternLM-7B",
+    "InternLM-20B",
+    "Falcon-7B",
+    "PLaMo-13B",
+    "Amber",
+    "OPT-1.3B",
+    "Guanaco",
+    "CodeLlama-Python",
+    "Video-LLaVA-7B",
+    "Open-LLaMA-3B-RLHF"
+  ]
+}
