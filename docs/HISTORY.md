@@ -1,4 +1,4 @@
-# DiffIP 历史实验演进简表
+# DiffIP（现名 PertGeo）历史实验演进简表
 
 > 已退役目录（`llm_transfer/`、`llm_migration/`、`llm_migration_v2/`、`llm_migration_v3/`）已随标签 **`archive-pre-cleanup-20261201`** 归档保留在 Git 历史中。以下只保留各阶段“目的 · 过程 · 结论”摘要。
 

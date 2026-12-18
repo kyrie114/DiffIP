@@ -1,6 +1,6 @@
-# DiffIP: Representation Fingerprinting for Diffusion Models & LLMs
+# DiffIP（现名 PertGeo）: Representation Fingerprinting for Diffusion Models & LLMs
 
-本项目研究将 DiffIP（表示对齐与几何回退指纹）迁移到大语言模型（LLM）的白盒谱系溯源与版权检测。
+本项目研究将 DiffIP（现名 **PertGeo**，*Paired Perturbation Geometry*，表示对齐与几何回退指纹）迁移到大语言模型（LLM）的白盒谱系溯源与版权检测。论文正文统一用 **PertGeo**；仓库、代码与环境命名（`diffip/`、`DiffIPMetric`、`diffip-llm`、`DIFFIP_*`）保留 DiffIP 原名。
 
 ---
 
