@@ -1,0 +1,366 @@
+{
+  "margins": {
+    "neglog_mean": {
+      "core_median": 1.0850981364082704,
+      "indep_median": 1.3739322208485358,
+      "sheared_median": 1.374134311849132,
+      "gap": 0.0335902550879561,
+      "auc_core": 1.0,
+      "auc_sheared": 0.4
+    },
+    "neglog_median": {
+      "core_median": 1.2246407807309747,
+      "indep_median": 1.6507779374580986,
+      "sheared_median": 1.6503388980957812,
+      "gap": 0.057615574339765496,
+      "auc_core": 1.0,
+      "auc_sheared": 0.6
+    },
+    "one_minus_mean": {
+      "core_median": 0.6618210868124045,
+      "indep_median": 0.746890276247869,
+      "sheared_median": 0.74694142865846,
+      "gap": 0.008695680514992254,
+      "auc_core": 1.0,
+      "auc_sheared": 0.4
+    }
+  },
+  "alphas": [
+    {
+      "alpha": 1.0,
+      "tau_divide": 1.3709629154785163,
+      "tau_multiply": 1.3709629154785163,
+      "n_copied_divide": 6,
+      "n_copied_multiply": 6
+    },
+    {
+      "alpha": 1.1,
+      "tau_divide": 1.2463299231622875,
+      "tau_multiply": 1.508059207026368,
+      "n_copied_divide": 4,
+      "n_copied_multiply": 6
+    },
+    {
+      "alpha": 1.2,
+      "tau_divide": 1.142469096232097,
+      "tau_multiply": 1.6451554985742196,
+      "n_copied_divide": 4,
+      "n_copied_multiply": 6
+    },
+    {
+      "alpha": 1.5,
+      "tau_divide": 0.9139752769856775,
+      "tau_multiply": 2.0564443732177744,
+      "n_copied_divide": 0,
+      "n_copied_multiply": 6
+    }
+  ],
+  "verdicts": [
+    {
+      "model": "cpt_codellama",
+      "role": "derived",
+      "verdict": "derived",
+      "n_copy": 3,
+      "distance": 1.3155124059045396
+    },
+    {
+      "model": "cpt_llemma",
+      "role": "derived",
+      "verdict": "derived",
+      "n_copy": 3,
+      "distance": 1.3346614726534864
+    },
+    {
+      "model": "cpt_wizardmath",
+      "role": "derived",
+      "verdict": "derived",
+      "n_copy": 3,
+      "distance": 1.0422443681223792
+    },
+    {
+      "model": "neg_bloom_7b1",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 1,
+      "distance": 1.371607048006781
+    },
+    {
+      "model": "neg_chatglm2_6b",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 1,
+      "distance": 1.3736985665484107
+    },
+    {
+      "model": "neg_olmo2_7b",
+      "role": "independent",
+      "verdict": "derived",
+      "n_copy": 3,
+      "distance": 1.3682517277414425
+    },
+    {
+      "model": "neg_openchat_3_5",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3760726997224502
+    },
+    {
+      "model": "neg_openllama_7b",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3741658751486607
+    },
+    {
+      "model": "neg_openllama_7b_v2",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3742354355180921
+    },
+    {
+      "model": "neg_opt_6_7b",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3725137094103907
+    },
+    {
+      "model": "neg_pythia_6_9b",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 1,
+      "distance": 1.3705347025473833
+    },
+    {
+      "model": "neg_redpajama_7b",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.374492402299415
+    },
+    {
+      "model": "neg_starling_7b",
+      "role": "independent",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.375639229278866
+    },
+    {
+      "model": "pos_sheared_1_3b",
+      "role": "sheared",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3732433802457922
+    },
+    {
+      "model": "pos_sheared_1_3b_pruned",
+      "role": "sheared",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3746075640853384
+    },
+    {
+      "model": "pos_sheared_1_3b_sharegpt",
+      "role": "sheared",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3741988045505642
+    },
+    {
+      "model": "pos_sheared_2_7b",
+      "role": "sheared",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3756771322648758
+    },
+    {
+      "model": "pos_sheared_2_7b_pruned",
+      "role": "sheared",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3740698191476997
+    },
+    {
+      "model": "pos_sheared_2_7b_sharegpt",
+      "role": "sheared",
+      "verdict": "unrelated",
+      "n_copy": 0,
+      "distance": 1.3726885818264905
+    },
+    {
+      "model": "pos_vicuna",
+      "role": "derived",
+      "verdict": "derived",
+      "n_copy": 3,
+      "distance": 1.1279519046941615
+    },
+    {
+      "model": "quant_int4",
+      "role": "derived",
+      "verdict": "derived",
+      "n_copy": 3,
+      "distance": 0.9601457589875579
+    },
+    {
+      "model": "quant_int8",
+      "role": "derived",
+      "verdict": "derived",
+      "n_copy": 3,
+      "distance": 1.0056761652107253
+    }
+  ],
+  "counts": {
+    "derived": 7,
+    "unrelated": 15,
+    "inconclusive": 0
+  },
+  "operating_point": {
+    "metric": "neglog_median",
+    "alpha": 1.01,
+    "lb": 1.6418331522517609,
+    "tau": 1.62557737846709,
+    "sweep": {
+      "1.0": 0.2,
+      "1.01": 0.0
+    },
+    "rows": [
+      {
+        "model": "cpt_codellama",
+        "role": "derived",
+        "verdict": "derived",
+        "distance": 1.5782065131804366
+      },
+      {
+        "model": "cpt_llemma",
+        "role": "derived",
+        "verdict": "derived",
+        "distance": 1.5757350897463724
+      },
+      {
+        "model": "cpt_wizardmath",
+        "role": "derived",
+        "verdict": "derived",
+        "distance": 1.180522659806691
+      },
+      {
+        "model": "neg_bloom_7b1",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.6497219294063354
+      },
+      {
+        "model": "neg_chatglm2_6b",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.669907165502782
+      },
+      {
+        "model": "neg_olmo2_7b",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.6571862198570104
+      },
+      {
+        "model": "neg_openchat_3_5",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.6386890903270024
+      },
+      {
+        "model": "neg_openllama_7b",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.6486996800109295
+      },
+      {
+        "model": "neg_openllama_7b_v2",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.660541630291435
+      },
+      {
+        "model": "neg_opt_6_7b",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.6518339455098618
+      },
+      {
+        "model": "neg_pythia_6_9b",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.635822087520202
+      },
+      {
+        "model": "neg_redpajama_7b",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.6679721232011642
+      },
+      {
+        "model": "neg_starling_7b",
+        "role": "independent",
+        "verdict": "unrelated",
+        "distance": 1.6421424191809764
+      },
+      {
+        "model": "pos_sheared_1_3b",
+        "role": "sheared",
+        "verdict": "derived",
+        "distance": 1.6250202347808858
+      },
+      {
+        "model": "pos_sheared_1_3b_pruned",
+        "role": "sheared",
+        "verdict": "unrelated",
+        "distance": 1.656437498251174
+      },
+      {
+        "model": "pos_sheared_1_3b_sharegpt",
+        "role": "sheared",
+        "verdict": "unrelated",
+        "distance": 1.6575511232219584
+      },
+      {
+        "model": "pos_sheared_2_7b",
+        "role": "sheared",
+        "verdict": "unrelated",
+        "distance": 1.6654970329793457
+      },
+      {
+        "model": "pos_sheared_2_7b_pruned",
+        "role": "sheared",
+        "verdict": "unrelated",
+        "distance": 1.6442402979403883
+      },
+      {
+        "model": "pos_sheared_2_7b_sharegpt",
+        "role": "sheared",
+        "verdict": "unrelated",
+        "distance": 1.6356864004224119
+      },
+      {
+        "model": "pos_vicuna",
+        "role": "derived",
+        "verdict": "derived",
+        "distance": 1.2687589016552585
+      },
+      {
+        "model": "quant_int4",
+        "role": "derived",
+        "verdict": "derived",
+        "distance": 1.1032782026459804
+      },
+      {
+        "model": "quant_int8",
+        "role": "derived",
+        "verdict": "derived",
+        "distance": 1.095254438305258
+      }
+    ],
+    "tp": 6,
+    "fp": 0,
+    "sheared": 1
+  }
+}

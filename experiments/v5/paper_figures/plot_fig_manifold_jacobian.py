@@ -216,17 +216,6 @@ def build_panel_b(ax):
     ix, iy, _ = proj(in_pts)
     ax.scatter(ix, iy, s=8, color=TEAL, alpha=0.55, edgecolors="none", zorder=2)
 
-    # Place eps label cleanly to the right of the dashed ring with subtle pointer (zero dot/ring overlap)
-    edge_x, edge_y, _ = proj(np.array([r_in * 0.96, 0.05, z_in]))
-    t_eps = ax.text(
-        edge_x + 0.14, edge_y + 0.14,
-        r"$\boldsymbol{\epsilon}_j \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$" + "\n"
-        + r"($\sigma = 2 \times 10^{-3}$)",
-        fontsize=10.5, color="#0B5345", ha="left", va="bottom", zorder=15, linespacing=1.18,
-    )
-    t_eps.set_path_effects(HALO_WHITE)
-    ax.plot([edge_x + 0.02, edge_x + 0.13], [edge_y + 0.02, edge_y + 0.15], color=TEAL, lw=0.80, zorder=12)
-
     # Subtle upward dotted probe lift arrow from input perturbation neighborhood to E_p on tangent plane
     draw_3d_arrow(ax, np.array([0.0, 0.0, z_in + 0.04]), np.array([0.0, 0.0, z_off - 0.03]),
                   proj, color=TEAL, lw=0.95, head=4.6, ls=":", alpha=0.82, zorder=2)

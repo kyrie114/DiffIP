@@ -1,0 +1,128 @@
+% ============================================================================
+% flow_diagram.tex — LLMIP six-step pipeline figure (standalone TikZ)
+% Style: AttnDiff-style colored partitioned flow strip (NeurIPS 2026):
+%        numbered colored panels + exact step names + connecting arrows.
+% The step names in the panels are EXACTLY the Method subsection titles.
+% Compile:  pdflatex flow_diagram.tex
+% In the paper:  \input{flow_diagram_body} inside a figure* environment,
+% or include the standalone PDF as fig:pipeline.
+% ============================================================================
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+% ---- palette: one stroke/tint pair per step (light fills, dark strokes) ----
+\definecolor{StepOne}{HTML}{1F4E79}   \definecolor{StepOneTint}{HTML}{DCE8F5}
+\definecolor{StepTwo}{HTML}{0E7C61}   \definecolor{StepTwoTint}{HTML}{D8F3EB}
+\definecolor{StepThree}{HTML}{B4690E} \definecolor{StepThreeTint}{HTML}{FCE9C5}
+\definecolor{StepFour}{HTML}{6D28D9}  \definecolor{StepFourTint}{HTML}{EDE9FE}
+\definecolor{StepFive}{HTML}{B83A3A}  \definecolor{StepFiveTint}{HTML}{F7D4D4}
+\definecolor{StepSix}{HTML}{166534}   \definecolor{StepSixTint}{HTML}{DCFCE7}
+\definecolor{InkDark}{HTML}{111827}
+\definecolor{InkMuted}{HTML}{4B5563}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\rmfamily,
+  >=Stealth,
+  panel/.style 2 args={
+    draw=#1, fill=#2, line width=1.0pt, rounded corners=3pt,
+    minimum width=3.35cm, minimum height=2.55cm,
+    inner sep=5pt, align=center, anchor=center
+  },
+  badge/.style={
+    circle, draw=#1, fill=#1, text=white, inner sep=1.6pt,
+    font=\scriptsize\bfseries, minimum size=5.2mm
+  },
+  steptitle/.style={font=\footnotesize\bfseries, text=InkDark, align=center},
+  stepmath/.style={font=\scriptsize, text=InkMuted, align=center},
+  arr/.style={-{Stealth[length=2.4mm,width=1.7mm]}, line width=1.15pt, draw=InkDark}
+]
+
+% ===========================================================================
+% Six colored partition panels, left-to-right, uniform pitch.
+% Panel width 3.35 cm, arrow gap 0.95 cm  ->  pitch 4.30 cm.
+% Panel centers: x = 0.00, 4.30, 8.60, 12.90, 17.20, 21.50
+% ===========================================================================
+\def\yMid{0.0}
+
+% ------------------------- 1. Paired Perturbation Probing ------------------
+\node[panel={StepOne}{StepOneTint}] (p1) at (0.00, \yMid) {};
+\node[badge=StepOne] at ([xshift=-1.42cm, yshift=1.00cm]p1.center) {1};
+\node[steptitle, text width=2.75cm] at ([yshift=0.42cm]p1.center)
+  {Paired Perturbation\\Probing};
+\node[stepmath, text width=2.95cm] at ([yshift=-0.52cm]p1.center)
+  {$\tilde{E}=E(x)+\sigma\varepsilon$\\[1pt] $\sigma=2{\times}10^{-3},\;N=128$};
+
+% ------------------------- 2. Residual Extraction --------------------------
+\node[panel={StepTwo}{StepTwoTint}] (p2) at (4.30, \yMid) {};
+\node[badge=StepTwo] at ([xshift=-1.42cm, yshift=1.00cm]p2.center) {2};
+\node[steptitle, text width=2.75cm] at ([yshift=0.42cm]p2.center)
+  {Residual\\Extraction};
+\node[stepmath, text width=2.95cm] at ([yshift=-0.52cm]p2.center)
+  {$\Delta h=h(x{+}\sigma\varepsilon)-h(x)$\\[1pt] drop clean sample\\[1pt] $N{-}1=127$ residuals};
+
+% ------------------------- 3. PCA Projection ------------------------------
+\node[panel={StepThree}{StepThreeTint}] (p3) at (8.60, \yMid) {};
+\node[badge=StepThree] at ([xshift=-1.42cm, yshift=1.00cm]p3.center) {3};
+\node[steptitle, text width=2.75cm] at ([yshift=0.42cm]p3.center)
+  {PCA\\Projection};
+\node[stepmath, text width=2.95cm] at ([yshift=-0.52cm]p3.center)
+  {$Z_\ell=\Delta H_\ell V \in \mathbb{R}^{127\times 8}$\\[1pt] per-model truncated SVD};
+
+% ------------------------- 4. ALS Procrustes Alignment --------------------
+\node[panel={StepFour}{StepFourTint}] (p4) at (12.90, \yMid) {};
+\node[badge=StepFour] at ([xshift=-1.42cm, yshift=1.00cm]p4.center) {4};
+\node[steptitle, text width=2.75cm] at ([yshift=0.42cm]p4.center)
+  {ALS Procrustes\\Alignment};
+\node[stepmath, text width=2.95cm] at ([yshift=-0.52cm]p4.center)
+  {$\min_{Q,s}\|Q\operatorname{diag}(s)X-Y\|_F^2$\\[1pt] $Q\in O(8)$, diagonal $S$};
+
+% ------------------------- 5. Similarity Scoring --------------------------
+\node[panel={StepFive}{StepFiveTint}] (p5) at (17.20, \yMid) {};
+\node[badge=StepFive] at ([xshift=-1.42cm, yshift=1.00cm]p5.center) {5};
+\node[steptitle, text width=2.75cm] at ([yshift=0.42cm]p5.center)
+  {Similarity\\Scoring};
+\node[stepmath, text width=2.95cm] at ([yshift=-0.52cm]p5.center)
+  {$S,\;S^{\mathrm{norm}}\in[e^{-1},1]$\\[1pt] anchor margin $\Delta_p$};
+
+% ------------------------- 6. Open-Set Calibration ------------------------
+\node[panel={StepSix}{StepSixTint}] (p6) at (21.50, \yMid) {};
+\node[badge=StepSix] at ([xshift=-1.42cm, yshift=1.00cm]p6.center) {6};
+\node[steptitle, text width=2.75cm] at ([yshift=0.42cm]p6.center)
+  {Open-Set\\Calibration};
+\node[stepmath, text width=2.95cm] at ([yshift=-0.52cm]p6.center)
+  {seed $0\to\tau$; seeds $1,2$ eval\\[1pt] $20$-direction protocol};
+
+% ===========================================================================
+% Connecting arrows between consecutive panels (mid-height, balanced air)
+% ===========================================================================
+\draw[arr] (p1) -- (p2);
+\draw[arr] (p2) -- (p3);
+\draw[arr] (p3) -- (p4);
+\draw[arr] (p4) -- (p5);
+\draw[arr] (p5) -- (p6);
+
+% ===========================================================================
+% Under-strip data ribbon: what each stage produces (optional, keeps the
+% figure self-explanatory without colliding with panel labels)
+% ===========================================================================
+\def\yRib{-1.80}
+\foreach \x/\txt in {
+   0.00/{$\tilde E_{M,j}$ cloud},
+   4.30/{$\Delta h_\ell^{(j)}$},
+   8.60/{$Z_\ell\in\mathbb R^{127\times 8}$},
+  12.90/{$Q_\ell,\;S_\ell,\;d_\ell$},
+  17.20/{$S,\;S^{\mathrm{norm}},\;\Delta_p$},
+  21.50/{$\operatorname{Verify}\in\{0,1\}$}
+} {
+  \node[font=\tiny, text=InkMuted] at (\x, \yRib) {\txt};
+}
+\draw[InkMuted!55, line width=0.55pt] (-1.55, \yRib+0.26) -- (23.15, \yRib+0.26);
+
+\end{tikzpicture}
+\end{document}

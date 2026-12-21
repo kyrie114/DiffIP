@@ -1,0 +1,551 @@
+%==============================================================================
+% LLMIP: LLM Model Fingerprinting via Jacobian Geometry of Paired Perturbations
+% Method section (data-flow organization)
+%
+% Conventions used in this file:
+%   - Subsection titles are the six pipeline step names and must stay identical
+%     to the step names in flow_diagram.tex.
+%   - No \cite entries on purpose; bibliography is added later.
+%   - All equations are numbered; every reference uses \eqref / \ref.
+%   - Requires: amsmath, amssymb, bm, booktabs (optional).
+%==============================================================================
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Overview}
+\label{sec:overview}
+
+We study black-box fingerprinting of large language models (LLMs): given a
+victim model whose provenance we wish to defend, and a suspect model that may
+or may not have been derived from it, we decide between two hypotheses,
+\begin{equation}
+\label{eq:hypotheses}
+  \mathcal{H}_{1}\colon \text{$M_{\mathrm{sus}}$ is derived from $M_{\mathrm{vic}}$}
+  \qquad\text{versus}\qquad
+  \mathcal{H}_{0}\colon \text{$M_{\mathrm{sus}}$ is independently obtained}.
+\end{equation}
+Our access model is gray-box: for any prompt we may query the model and read
+the hidden state $h_{\ell}(\cdot)\in\mathbb{R}^{d}$ at one designated layer
+$\ell$, but we neither modify the model nor require its gradients.
+
+The central obstacle is representation convergence. On clean natural-language
+inputs, independently trained LLMs develop highly similar hidden
+representations---the Platonic representation regime---so the clean state
+$h_{\ell}(x)$ carries almost no provenance signal. LLMIP therefore never
+fingerprints the clean state. Instead it probes how the representation
+\emph{locally reacts} to infinitesimal input noise, i.e.\ the action of the
+Jacobian $J_{\ell}(x)=\partial h_{\ell}/\partial x$ on a cloud of random
+directions. The Jacobian is not covered by Platonic convergence: it reflects
+the optimization trajectory, the tokenizer, and the training data of the
+specific model, and thus behaves as a model-specific geometric object.
+
+LLMIP turns this observation into a purely geometric pipeline. We organize the
+method by \emph{data flow} rather than by software component: each subsection
+below is one state transition of the fingerprint tensor, from raw query pairs
+to a calibrated open-set decision. The complete chain is
+\begin{equation}
+\label{eq:dataflow}
+  \underbrace{(x,\,\sigma\varepsilon)}_{\text{probe inputs}}
+  \;\longrightarrow\;
+  \underbrace{\Delta H}_{\text{residual cloud}}
+  \;\longrightarrow\;
+  \underbrace{Z}_{\text{8-dim coordinates}}
+  \;\longrightarrow\;
+  \underbrace{(R,\,S)}_{\text{aligned geometry}}
+  \;\longrightarrow\;
+  \underbrace{(\rho,\,\Delta_{p})}_{\text{scores}}
+  \;\longrightarrow\;
+  \underbrace{\text{accept}/\text{reject}}_{\text{decision}},
+\end{equation}
+and is depicted in Fig.~\ref{fig:pipeline}. Concretely,
+Section~\ref{sec:probing} creates paired queries that excite the Jacobian;
+Section~\ref{sec:residual} removes the converged clean component and keeps only
+the perturbation response $\Delta h$;
+Section~\ref{sec:pca} compresses each residual cloud to an $8$-dimensional
+subspace;
+Section~\ref{sec:als} registers the two models' subspaces by an orthogonal
+rotation $R$ and a diagonal scaling $S$;
+Section~\ref{sec:scoring} converts the registration residual into two
+similarity estimators together with a same-prompt anchor gap $\Delta_{p}$;
+Section~\ref{sec:calibration} turns scores into an open-set decision through a
+seed-separated, $20$-direction calibration protocol.
+
+\begin{figure}[t]
+  \centering
+  % ---- PASTE flow_diagram.tex's tikzpicture here, or \input{flow_diagram} ----
+  \caption{LLMIP pipeline. Each colored band is one step of
+  \eqref{eq:dataflow}; the pill on the right of each band is the data artifact
+  that the step emits. Steps 1--2 build the fingerprint material,
+  steps 3--4 normalize it into a comparable geometry, and steps 5--6 turn the
+  geometry into an open-set decision.}
+  \label{fig:pipeline}
+\end{figure}
+
+Throughout, $M_{\mathrm{vic}}$ and $M_{\mathrm{sus}}$ may have different hidden
+dimensions $d_{\mathrm{vic}}\neq d_{\mathrm{sus}}$; every comparison is carried
+out in the shared $8$-dimensional coordinates of
+Section~\ref{sec:pca}, which is exactly what makes the alignment of
+Section~\ref{sec:als} dimension-agnostic. Bold lowercase letters denote
+vectors, uppercase letters denote matrices, $\|\cdot\|_{F}$ is the Frobenius
+norm, $\mathbb{E}[\cdot]$ is expectation, and $\operatorname{diag}(\cdot)$ is
+either a diagonal matrix or the vector of its diagonal, depending on context.
+
+
+%------------------------------------------------------------------------------
+\subsection{Paired Perturbation Probing}
+\label{sec:probing}
+
+\paragraph{Data in / data out.}
+The input is a prompt bank $\mathcal{X}=\{x_{p}\}_{p=1}^{P}$ drawn from generic
+natural-language text. The output is a set of \emph{paired} activations: for
+every prompt, one clean state and $n$ perturbed states that differ from it by a
+known, tiny Gaussian displacement.
+
+\paragraph{Design.}
+Fix a perturbation scale $\sigma=2\times 10^{-3}$ and a sample budget
+$n=128$ per prompt. For prompt $x_{p}$ and sample index
+$j\in\{1,\dots,n\}$ we draw a standard Gaussian noise tensor
+$\varepsilon_{p,j}\sim\mathcal{N}(0,I)$ of the same shape as the input
+embedding sequence of $x_{p}$, and form the perturbed input
+$x_{p}+\sigma\varepsilon_{p,j}$. Querying both members of the pair at layer
+$\ell$ gives
+\begin{equation}
+\label{eq:probe-pair}
+  h_{p,0}=h_{\ell}(x_{p}),
+  \qquad
+  h_{p,j}=h_{\ell}\!\left(x_{p}+\sigma\varepsilon_{p,j}\right),
+  \quad j=1,\dots,n.
+\end{equation}
+All draws use a single experimental seed; the seed is the only source of
+randomness in the whole pipeline and is varied in
+Section~\ref{sec:calibration}. The magnitude $\sigma$ is chosen small enough
+that a first-order Taylor expansion is accurate,
+\begin{equation}
+\label{eq:taylor}
+  h_{p,j}-h_{p,0}
+  = \sigma\, J_{\ell}(x_{p})\,\varepsilon_{p,j}
+    + \mathcal{O}(\sigma^{2}),
+\end{equation}
+so that each pair measures the Jacobian $J_{\ell}(x_{p})$ along one random
+direction, while remaining large enough to survive floating-point noise and
+quantization. The budget $n=128$ fixes the rank of the cloud we can resolve:
+it must exceed the retained dimension $k=8$ of
+Section~\ref{sec:pca} by a comfortable margin, yet stay cheap in queries
+($128P$ perturbed forward passes plus $P$ clean ones per model).
+
+\paragraph{Why paired probes.}
+A single noisy query yields one point in representation space and is again
+dominated by the Platonic component. A \emph{pair} shares the clean anchor
+$h_{p,0}$, so any stable component of the representation cancels in the
+difference taken in Section~\ref{sec:residual}, and what survives is exactly
+the model-specific directional response. Pairs also make the two models
+directly comparable: if both are probed with the same prompt and the same
+$\varepsilon_{p,j}$, the $j$-th residual of both models is the image of the
+\emph{same} probe direction, which is the correspondence that
+Section~\ref{sec:als} later exploits.
+
+\paragraph{Choice of layer.}
+The pipeline works at any layer $\ell$ that exposes hidden states. In practice
+a middle-to-late layer concentrates provenance signal: early layers are
+dominated by lexical form shared by all models, and the final layer is
+specialized to next-token prediction and partially renormalized. We treat
+$\ell$ as a hyperparameter fixed before calibration and report sensitivity in
+the experiments.
+
+
+%------------------------------------------------------------------------------
+\subsection{Residual Extraction}
+\label{sec:residual}
+
+\paragraph{Data in / data out.}
+Input: the paired activations of \eqref{eq:probe-pair}. Output: a residual
+cloud $\Delta H_{p}\in\mathbb{R}^{n\times d}$ per prompt, with the clean state
+$h_{p,0}$ discarded.
+
+\paragraph{Design.}
+For every perturbed sample we take the centered difference
+\begin{equation}
+\label{eq:residual}
+  \Delta h_{p,j}
+  = h_{p,j}-h_{p,0}
+  = h_{\ell}\!\left(x_{p}+\sigma\varepsilon_{p,j}\right)-h_{\ell}(x_{p}),
+  \qquad j=1,\dots,n,
+\end{equation}
+and stack the $n$ rows into the residual matrix
+\begin{equation}
+\label{eq:residual-matrix}
+  \Delta H_{p}
+  = \begin{bmatrix}
+      \Delta h_{p,1}^{\top}\\[-2pt]
+      \vdots\\[-2pt]
+      \Delta h_{p,n}^{\top}
+    \end{bmatrix}
+  \in\mathbb{R}^{n\times d}.
+\end{equation}
+The clean state $h_{p,0}$ is used only as the subtraction anchor in
+\eqref{eq:residual} and is then dropped: it is never stored as fingerprint
+material. Under the linearization \eqref{eq:taylor} the cloud satisfies
+$\Delta H_{p}\approx \sigma\,E_{p} J_{\ell}(x_{p})$, where
+$E_{p}\in\mathbb{R}^{n\times d_{\mathrm{in}}}$ stacks the noise draws; thus
+$\Delta H_{p}$ is a random linear sketch of the Jacobian.
+
+\paragraph{Why discarding the clean sample matters.}
+Retaining $h_{p,0}$ would reintroduce the Platonic component at full strength:
+any two modern LLMs would appear close simply because clean representations
+converge. Subtracting it is the single operation that moves the fingerprint
+from the \emph{state} of the model to its \emph{local geometry}. Two further
+benefits follow. First, the residual cloud is approximately zero-mean across
+$j$, which stabilizes the covariance estimate in
+Section~\ref{sec:pca}. Second, because the same $\sigma$ and the same noise
+draws are used for both models, per-direction effects of the probe are shared
+and cancel in the later comparison, leaving only model-dependent factors.
+
+\paragraph{Cost.}
+Extraction is a subtraction and is negligible. The dominant cost remains the
+$P(n+1)$ forward passes per model, already paid in
+Section~\ref{sec:probing}.
+
+
+%------------------------------------------------------------------------------
+\subsection{PCA Projection}
+\label{sec:pca}
+
+\paragraph{Data in / data out.}
+Input: residual clouds $\{\Delta H_{p}\}$ from
+\eqref{eq:residual-matrix}, each of shape $n\times d$. Output: compact
+coordinate matrices $Z_{p}\in\mathbb{R}^{n\times k}$ with $k=8$, together with
+the orthonormal bases that produce them.
+
+\paragraph{Design.}
+For each prompt and each model we compute a thin singular value decomposition
+$\Delta H_{p}=U_{p}\Sigma_{p}V_{p}^{\top}$ and retain the first $k=8$ right
+singular vectors,
+\begin{equation}
+\label{eq:pca-basis}
+  V_{p}^{(m)}\in\mathbb{R}^{d_{m}\times k},
+  \qquad
+  \bigl(V_{p}^{(m)}\bigr)^{\top}V_{p}^{(m)}=I_{k},
+  \qquad
+  m\in\{\mathrm{vic},\mathrm{sus}\}.
+\end{equation}
+The fingerprint coordinates of prompt $p$ under model $m$ are the projected
+rows
+\begin{equation}
+\label{eq:pca-projection}
+  Z_{p}^{(m)}
+  = \Delta H_{p}^{(m)}\,V_{p}^{(m)}
+  \in\mathbb{R}^{n\times k},
+  \qquad k=8.
+\end{equation}
+Because $V_{p}^{(m)}$ has orthonormal columns, $Z_{p}^{(m)}$ contains the same
+information as the leading-$k$ part of $\Delta H_{p}^{(m)}$ with no loss of
+scale: $\|Z_{p}^{(m)}\|_{F}^{2}$ equals the energy captured by the top-$k$
+singular values.
+
+\paragraph{Why eight dimensions.}
+Three considerations fix $k$. First, empirical spectra of $\Delta H_{p}$ decay
+rapidly: beyond a handful of directions the singular values sit at the noise
+floor set by $\sigma$ and floating-point precision, so retaining them would
+inject noise into the alignment of Section~\ref{sec:als}. Second, $k=8$ is
+large enough to encode a non-trivial angular structure (a rotation in
+$\mathbb{R}^{8}$ has $28$ degrees of freedom), which is what discriminates
+models, yet small enough that the orthogonal group $\mathbb{O}(k)$ can be
+estimated reliably from $n=128$ samples. Third, working at $k=8$ makes the
+comparison dimension-agnostic: even if $d_{\mathrm{vic}}\neq d_{\mathrm{sus}}$,
+both models now live in the \emph{same} $\mathbb{R}^{k}$, and the only
+ambiguity left is the choice of basis within that $\mathbb{R}^{k}$---which is
+precisely what the next step removes.
+
+\paragraph{Note on basis identifiability.}
+$V_{p}^{(m)}$ is defined only up to an orthogonal factor on the right: replacing
+$V_{p}^{(m)}$ by $V_{p}^{(m)}Q$ with $Q\in\mathbb{O}(k)$ and
+$Z_{p}^{(m)}$ by $Z_{p}^{(m)}Q$ describes the same cloud. This gauge freedom
+is not a defect but the design target of
+Section~\ref{sec:als}: we \emph{expect} two models to differ by an unknown
+orthogonal change of basis, and we estimate it explicitly rather than hoping
+it away.
+
+
+%------------------------------------------------------------------------------
+\subsection{ALS Procrustes Alignment}
+\label{sec:als}
+
+\paragraph{Data in / data out.}
+Input: pairs of coordinate matrices $\bigl(Z_{p}^{(\mathrm{vic})},
+Z_{p}^{(\mathrm{sus})}\bigr)$ produced by \eqref{eq:pca-projection} from the
+orthonormal bases of \eqref{eq:pca-basis}, for each prompt $p$. Output: an
+orthogonal matrix $R\in\mathbb{O}(k)$ and a positive diagonal matrix
+$S=\operatorname{diag}(s_{1},\dots,s_{k})$ that register the suspect's
+coordinates onto the victim's.
+
+\paragraph{Problem statement.}
+We seek the similarity transform that maps one residual geometry onto the
+other in the least-squares sense,
+\begin{equation}
+\label{eq:procrustes}
+  \bigl(R^{\star},S^{\star}\bigr)
+  = \arg\min_{R\in\mathbb{O}(k),\;S\in\mathcal{D}_{+}(k)}
+    \sum_{p=1}^{P}
+    \bigl\|
+      Z_{p}^{(\mathrm{vic})} R S
+      - Z_{p}^{(\mathrm{sus})}
+    \bigr\|_{F}^{2},
+\end{equation}
+where $\mathcal{D}_{+}(k)$ denotes positive diagonal $k\times k$ matrices. The
+orthogonal factor $R$ absorbs the basis-gauge freedom left by
+Section~\ref{sec:pca} and any genuine rotation between the two models'
+tangent bases. The diagonal factor $S$ absorbs per-direction scale
+discrepancies, i.e.\ differences in how strongly each principal direction of
+the Jacobian is excited. Crucially $S$ is \emph{diagonal}, not a full matrix:
+a full scaling would be free to reshape the cloud arbitrarily and would
+destroy the spectral information we want to compare.
+
+\paragraph{Alternating least squares.}
+Problem \eqref{eq:procrustes} is non-convex jointly but is convex in each block
+separately, so we optimize it by alternating least squares (ALS), initialized
+with $R=I_{k}$, $S=I_{k}$. Denoting by $\widetilde{Z}_{p}$ the current scaled
+victim coordinates, one sweep is:
+
+\emph{Rotation step.} With $S$ fixed, \eqref{eq:procrustes} becomes a classical
+orthogonal Procrustes problem. Stack all prompts and compute the thin SVD
+\eqref{eq:als-r-svd}:
+\begin{equation}
+\label{eq:als-r-svd}
+  \Bigl(\sum_{p} Z_{p}^{(\mathrm{vic})} S\Bigr)^{\!\top}
+  \Bigl(\sum_{p} Z_{p}^{(\mathrm{sus})}\Bigr)
+  = U\Sigma V^{\top},
+  \qquad
+  R \leftarrow UV^{\top}.
+\end{equation}
+
+\emph{Scaling step.} With $R$ fixed, the objective decouples across the $k$
+diagonal entries, each a scalar least-squares problem with the closed-form
+solution of \eqref{eq:als-s}:
+\begin{equation}
+\label{eq:als-s}
+  s_{i}
+  \leftarrow
+  \frac{
+    \sum_{p}
+    \bigl\langle
+      \bigl(Z_{p}^{(\mathrm{vic})}R\bigr)_{:i},\;
+      \bigl(Z_{p}^{(\mathrm{sus})}\bigr)_{:i}
+    \bigr\rangle
+  }{
+    \sum_{p}
+    \bigl\|
+      \bigl(Z_{p}^{(\mathrm{vic})}R\bigr)_{:i}
+    \bigr\|_{2}^{2}
+  },
+  \qquad
+  s_{i}\leftarrow\max(s_{i},\epsilon_{s}),
+\end{equation}
+where $(\cdot)_{:i}$ extracts the $i$-th column and $\epsilon_{s}>0$ is a small
+floor that keeps $S$ positive. The objective of \eqref{eq:procrustes} is
+monotone non-increasing under both updates, and in practice $5$--$10$ sweeps
+suffice for the relative objective change to fall below $10^{-6}$.
+
+\paragraph{Why this parameterization.}
+Three alternatives were considered and rejected. A single orthogonal Procrustes
+($S=I$) is insensitive to models that agree up to a rescaling of tangent
+directions---a common outcome of fine-tuning or quantization---and would report
+them as unrelated. A full linear map would fit away exactly the geometric
+differences that carry provenance. An affine map with translation adds a
+degree of freedom that the residual construction of
+\eqref{eq:residual} has already removed (the cloud is centered at the origin).
+The pair $(R,S)$ is the weakest transform that still absorbs the known gauge
+freedom while leaving a discriminative residual, namely the diagonal of $S$
+itself and the mismatch $\bigl\|Z^{(\mathrm{vic})}RS-Z^{(\mathrm{sus})}
+\bigr\|_{F}$, both of which are consumed by
+Section~\ref{sec:scoring}.
+
+
+%------------------------------------------------------------------------------
+\subsection{Similarity Scoring}
+\label{sec:scoring}
+
+\paragraph{Data in / data out.}
+Input: the aligned coordinates $Z_{p}^{(\mathrm{vic})}R^{\star}S^{\star}$ and
+$Z_{p}^{(\mathrm{sus})}$ from Section~\ref{sec:als}. Output: two scalar
+estimators per prompt---a raw score $\rho_{p}$ and a normalized score
+$\rho_{p}^{\mathrm{norm}}$---plus a same-prompt anchor gap $\Delta_{p}$.
+
+\paragraph{Raw estimator.}
+Let $r_{p}$ be the relative registration residual of prompt $p$ defined in
+\eqref{eq:residual-relative},
+\begin{equation}
+\label{eq:residual-relative}
+  r_{p}
+  =
+  \frac{
+    \bigl\|
+      Z_{p}^{(\mathrm{vic})}R^{\star}S^{\star}
+      - Z_{p}^{(\mathrm{sus})}
+    \bigr\|_{F}
+  }{
+    \bigl\|Z_{p}^{(\mathrm{sus})}\bigr\|_{F}+\delta
+  },
+\end{equation}
+with $\delta>0$ a numerical stabilizer. The raw similarity is the decreasing
+transform \eqref{eq:rho-raw},
+\begin{equation}
+\label{eq:rho-raw}
+  \rho_{p}
+  = \exp\!\bigl(-r_{p}^{2}\bigr)
+  \in(0,1],
+\end{equation}
+which equals $1$ for a perfect registration and decays smoothly with the
+mismatch. Averaging over prompts yields the pair-level raw score
+$\rho=\frac{1}{P}\sum_{p}\rho_{p}$.
+
+\paragraph{Normalized estimator.}
+The raw score is not invariant to a global rescaling of one model's residual
+cloud---for instance, a model whose Jacobian is uniformly $2\times$ larger
+would look like a worse match even when its geometry is identical. The
+normalized estimator removes this nuisance factor by measuring the mismatch
+against the \emph{geometric mean} of the two cloud energies,
+\begin{equation}
+\label{eq:rho-norm}
+  \rho_{p}^{\mathrm{norm}}
+  =
+  \exp\!\left(
+    -\frac{
+      \bigl\|
+        Z_{p}^{(\mathrm{vic})}R^{\star}S^{\star}
+        - Z_{p}^{(\mathrm{sus})}
+      \bigr\|_{F}^{2}
+    }{
+      \bigl\|Z_{p}^{(\mathrm{vic})}S^{\star}\bigr\|_{F}\,
+      \bigl\|Z_{p}^{(\mathrm{sus})}\bigr\|_{F}
+      + \delta
+    }
+  \right),
+\end{equation}
+and similarly $\rho^{\mathrm{norm}}=\frac{1}{P}\sum_{p}\rho_{p}^{\mathrm{norm}}$.
+By Cauchy--Schwarz the denominator of \eqref{eq:rho-norm} never exceeds the
+product of the two norms, so $\rho^{\mathrm{norm}}$ is bounded in $(0,1]$ and
+is invariant to any global scale applied to either model. In practice we
+report both: $\rho$ is more discriminative when scale itself is informative,
+and $\rho^{\mathrm{norm}}$ is the safer estimator under heterogeneous
+fine-tuning or quantization noise.
+
+\paragraph{Same-prompt anchor gap.}
+A high score is only meaningful if it is specific to the prompt, not a generic
+artifact of two models being large and smooth. We therefore compare the
+same-prompt score against a null built from mismatched prompts. For prompt
+$p$, let $\rho_{p\to q}$ denote the score obtained by registering
+$Z_{p}^{(\mathrm{vic})}$ against $Z_{q}^{(\mathrm{sus})}$ using a transform
+fitted on prompt $q$. The anchor gap is defined in \eqref{eq:anchor-gap}:
+\begin{equation}
+\label{eq:anchor-gap}
+  \Delta_{p}
+  =
+  \rho_{p}
+  -
+  \frac{1}{P-1}\sum_{q\neq p}\rho_{p\to q},
+  \qquad
+  \Delta=\frac{1}{P}\sum_{p}\Delta_{p}.
+\end{equation}
+Geometrically, $\Delta$ is the margin by which the true prompt alignment beats
+cross-prompt alignments. A genuine fingerprint pair produces a large positive
+$\Delta$ because the Jacobian structure is prompt-dependent and both models
+encode \emph{which} prompt was probed; an unrelated pair leaves $\rho_{p}$ and
+the cross-prompt baseline at the same level and $\Delta$ collapses toward zero.
+We thus carry the three statistics $(\rho,\rho^{\mathrm{norm}},\Delta)$ forward
+to the decision stage of Section~\ref{sec:calibration} rather than collapsing
+them prematurely into one number.
+
+\paragraph{Remark on the role of $S$.}
+The fitted diagonal of $S^{\star}$ is itself informative and can be used as an
+auxiliary feature vector $(s_{1},\dots,s_{k})$; we use it only for diagnostics
+and keep the decision strictly on $(\rho,\rho^{\mathrm{norm}},\Delta)$ so that
+the protocol of Section~\ref{sec:calibration} stays low-dimensional and easy
+to calibrate.
+
+
+%------------------------------------------------------------------------------
+\subsection{Open-Set Calibration}
+\label{sec:calibration}
+
+\paragraph{Data in / data out.}
+Input: the score triplets $(\rho,\rho^{\mathrm{norm}},\Delta)$ produced by
+Section~\ref{sec:scoring} for many model pairs. Output: a decision rule that,
+at test time, accepts $\mathcal{H}_{1}$ or returns ``no fingerprint match''
+with a controlled false-accept rate.
+
+\paragraph{Why open-set.}
+Closed-set verification assumes the suspect belongs to one of a known list of
+models. Fingerprinting does not: the overwhelming majority of suspects are
+unrelated to the victim, and the method must be able to say ``unknown'' rather
+than force a nearest-neighbour answer. We therefore calibrate an explicit
+reject region for the binary problem of \eqref{eq:hypotheses}.
+
+\paragraph{Seed-separated protocol.}
+All randomness of Sections~\ref{sec:probing}--\ref{sec:scoring}---the prompt
+bank draw, the Gaussian noise tensors, and the ALS initialization---is
+controlled by an integer seed. We use the strict separation of
+\eqref{eq:seed-split}:
+\begin{equation}
+\label{eq:seed-split}
+  \text{seed } 0 \;\to\; \text{calibration only},
+  \qquad
+  \text{seeds } 1,2 \;\to\; \text{evaluation only}.
+\end{equation}
+No threshold, no layer $\ell$, and no sample budget is ever tuned on seeds
+$1$ or $2$. This prevents the optimistic bias that arises when the same
+probe realizations both set the decision boundary and report the accuracy.
+
+\paragraph{$20$-direction protocol.}
+Within one seed we do not rely on a single aggregated score. We draw $20$
+independent \emph{direction sets}---independent batches of the noise tensors
+$\varepsilon_{p,j}$ of Section~\ref{sec:probing}---and run
+Sections~\ref{sec:residual}--\ref{sec:scoring} on each. This yields $20$ score
+triplets per model pair per seed,
+\begin{equation}
+\label{eq:direction-scores}
+  \bigl\{\rho^{(t)},\;\rho^{\mathrm{norm},(t)},\;\Delta^{(t)}\bigr\}_{t=1}^{20},
+\end{equation}
+which we summarize by the median and the interquartile range. The median is
+the reported score; the interquartile range is an uncertainty estimate used to
+refuse a decision when the $20$ directions disagree strongly. The factor $20$
+balances query cost against the variance of the median: the standard error of
+a median over $20$ draws is already dominated by the interquartile spread of
+the underlying score, not by sampling noise.
+
+\paragraph{Threshold fitting.}
+On seed $0$ we collect scores for (i) genuine pairs---suspect models fine-tuned
+from or compressed out of the victim---and (ii) impostor pairs drawn from
+unrelated open-source models. A single linear discriminator
+\begin{equation}
+\label{eq:discriminant}
+  g(\rho,\rho^{\mathrm{norm}},\Delta)
+  = w_{1}\rho + w_{2}\rho^{\mathrm{norm}} + w_{3}\Delta + b
+\end{equation}
+is fitted on the seed-$0$ population with a target false-accept rate
+$\alpha$ (by default $\alpha=10^{-2}$): the threshold $\tau$ is the
+$(1-\alpha)$-quantile of $g$ on the impostor population. The decision rule at
+test time is the test \eqref{eq:decision},
+\begin{equation}
+\label{eq:decision}
+  \text{accept }\mathcal{H}_{1}
+  \iff
+  g\bigl(\rho,\rho^{\mathrm{norm}},\Delta\bigr) > \tau
+  \;\wedge\;
+  \operatorname{IQR}\bigl(g^{(1:20)}\bigr) \le \kappa,
+\end{equation}
+where $\kappa$ is again fixed on seed $0$ as the $95$-th percentile of the
+impostor IQR, and $g^{(1:20)}$ denotes the discriminant evaluated on the $20$
+direction sets of \eqref{eq:direction-scores}. The second conjunct is the
+refusal clause of the open-set protocol: if the $20$ probes do not agree, the
+method returns ``no fingerprint match'' instead of a forced binary label.
+
+\paragraph{What is calibrated and what is frozen.}
+The fit of \eqref{eq:discriminant} and the two thresholds $(\tau,\kappa)$ are
+the only calibrated objects. The geometry of
+Sections~\ref{sec:probing}--\ref{sec:scoring} is parameter-free once
+$(\sigma,n,k,\ell)$ are fixed: $\sigma=2\times10^{-3}$, $n=128$, $k=8$, and a
+single layer $\ell$ chosen before any calibration run. Keeping the calibrated
+part low-dimensional is deliberate---an open-set threshold on three
+interpretable statistics is far more stable, and far easier to audit, than a
+learned verifier trained on the same scores.

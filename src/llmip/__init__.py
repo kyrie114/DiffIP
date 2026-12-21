@@ -9,6 +9,18 @@ from .core.dynamic import DynamicAlignmentResult, align_local_distances
 from .core.metric import DiffIPMetric
 from .core.preprocessing import ProjectionResult, project_sequences
 from .core.reversion import fit_step_alignment
+from .core.scoring import (
+    BlockDistanceScore,
+    distance_from_result,
+    distance_from_similarities,
+)
+from .stats.decision import (
+    MetricVote,
+    Verdict,
+    control_lower_bound,
+    decide,
+    threshold_from_control,
+)
 from .utils.types import DiffIPResult, StepAlignmentResult
 
 def __getattr__(name: str):
@@ -19,14 +31,22 @@ def __getattr__(name: str):
 
 
 __all__ = [
+    "BlockDistanceScore",
     "DiffIPMetric",
     "DiffIPResult",
     "DynamicAlignmentResult",
+    "MetricVote",
     "ProjectionResult",
     "StepAlignmentResult",
+    "Verdict",
     "align_local_distances",
+    "control_lower_bound",
+    "decide",
+    "distance_from_result",
+    "distance_from_similarities",
     "fit_step_alignment",
     "project_sequences",
+    "threshold_from_control",
     "LLMRepresentationCollector",
     "CollectedRepresentations",
 ]

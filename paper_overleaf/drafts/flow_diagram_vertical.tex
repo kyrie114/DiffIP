@@ -1,0 +1,249 @@
+%==============================================================================
+% flow_diagram.tex  --  LLMIP overall pipeline (VERTICAL layout)
+%
+% Standalone-compilable:  pdflatex flow_diagram.tex
+% Or \input{flow_diagram} inside a paper (then drop the preamble / document env).
+%
+% Step names here MUST stay identical to the subsection titles in method.tex:
+%   1 Paired Perturbation Probing
+%   2 Residual Extraction
+%   3 PCA Projection
+%   4 ALS Procrustes Alignment
+%   5 Similarity Scoring
+%   6 Open-Set Calibration
+%
+% Visual spec (for reuse / redraw):
+%   * Layout        : vertical, top -> bottom (contrast with AttnDiff's
+%                     horizontal 5-step strip).
+%   * Step bands    : 6 rounded rectangles, each with a numbered circular
+%                     badge on the left, bold step name, and a one-line
+%                     description. Distinct fill colors.
+%   * Data pills    : right-hand pill per step = the tensor artifact the step
+%                     emits; pills are drawn in the same hue, lighter.
+%   * Phase braces  : left-hand labels grouping steps 1-2 / 3-4 / 5-6.
+%   * Arrows        : thick, ->, >=stealth, dark grey, between consecutive
+%                     bands; a curved "seed loop" arrow runs down the right
+%                     edge from step 6 back to step 1 (the 20-direction
+%                     protocol resamples probes).
+%   * Top node      : prompt bank + victim/suspect LLMs (grey).
+%   * Bottom node   : open-set decision (dark slate).
+%==============================================================================
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,shadows}
+\usepackage{xcolor}
+
+% ---- palette (colour-blind friendly-ish, print-safe) ----
+\definecolor{llmipStepOne}{HTML}{4C78A8}   % steel blue
+\definecolor{llmipStepTwo}{HTML}{72B7B2}   % teal
+\definecolor{llmipStepThree}{HTML}{54A24B} % green
+\definecolor{llmipStepFour}{HTML}{F58518}  % orange
+\definecolor{llmipStepFive}{HTML}{E45756}  % brick red
+\definecolor{llmipStepSix}{HTML}{B279A2}   % plum
+\definecolor{llmipIO}{HTML}{9E9E9E}        % grey  -- I/O nodes
+\definecolor{llmipDecision}{HTML}{37474F}  % dark slate
+\definecolor{llmipArrow}{HTML}{455A64}     % arrow grey
+
+\begin{document}
+\begin{tikzpicture}[
+  % --- global styles ---
+  font=\sffamily,
+  stepbox/.style={
+    rounded corners=8pt,
+    draw=#1!85!black,
+    line width=0.8pt,
+    fill=#1!18!white,
+    text width=8.6cm,
+    minimum height=1.55cm,
+    align=left,
+    inner sep=7pt,
+    drop shadow={shadow xshift=1.2pt, shadow yshift=-1.2pt,
+                 opacity=0.18, fill=black!55},
+  },
+  badge/.style={
+    circle,
+    draw=#1!85!black,
+    line width=1.0pt,
+    fill=#1,
+    text=white,
+    font=\sffamily\bfseries\large,
+    inner sep=1.6pt,
+    minimum size=8.5mm,
+  },
+  pill/.style={
+    rounded corners=9pt,
+    draw=#1!85!black,
+    line width=0.7pt,
+    fill=#1!8!white,
+    text width=3.15cm,
+    align=center,
+    font=\sffamily\footnotesize,
+    inner sep=4.5pt,
+  },
+  iobox/.style={
+    rounded corners=6pt,
+    draw=llmipIO!80!black,
+    line width=0.9pt,
+    fill=llmipIO!14!white,
+    text width=4.4cm,
+    align=center,
+    font=\sffamily\small,
+    inner sep=6pt,
+  },
+  decisionbox/.style={
+    rounded corners=6pt,
+    draw=llmipDecision!90!black,
+    line width=1.1pt,
+    fill=llmipDecision!10!white,
+    text width=6.2cm,
+    align=center,
+    font=\sffamily\small,
+    inner sep=7pt,
+  },
+  flowarrow/.style={
+    -{Stealth[length=3.4mm, width=2.4mm]},
+    line width=1.15pt,
+    draw=llmipArrow,
+  },
+  phaselabel/.style={
+    font=\sffamily\bfseries\scriptsize,
+    text=llmipArrow,
+    align=center,
+    text width=1.5cm,
+  },
+  looparrow/.style={
+    -{Stealth[length=3.0mm, width=2.1mm]},
+    line width=0.9pt,
+    draw=llmipStepSix!75!black,
+    dashed,
+    rounded corners=10pt,
+  },
+]
+
+%==============================================================================
+% Column layout (x):
+%   phase labels : x = -6.9
+%   badges       : x = -5.0  (centred on band left edge)
+%   step bands   : x = -4.5 .. 4.1   (text width 8.6cm)
+%   data pills   : x = 5.1 .. 8.3
+% Row pitch      : 2.15 cm between band centres.
+%==============================================================================
+
+% ---------------------------------------------------------------- top I/O ---
+\node[iobox] (in) at (0, 13.55)
+  {\textbf{Query layer $\ell$ of $M_{\mathrm{vic}}$ and $M_{\mathrm{sus}}$}\\[1pt]
+   Prompt bank $\mathcal{X}=\{x_p\}_{p=1}^{P}$\\[-1pt]
+   noise scale $\sigma=2\times10^{-3}$,\; $n=128$ per prompt};
+
+%----------------------------------------------------------- STEP 1 ----------
+\node[stepbox=llmipStepOne, minimum width=8.6cm] (s1) at (0, 11.05)
+  {\textbf{1\quad Paired Perturbation Probing}\\[2pt]
+   \footnotesize
+   Draw $\varepsilon_{p,j}\sim\mathcal{N}(0,I)$ and query the pair
+   $\bigl(x_p,\;x_p+\sigma\varepsilon_{p,j}\bigr)$ at layer $\ell$;
+   record $h_{p,0}$ and $h_{p,j}$.};
+\node[badge=llmipStepOne] (b1) at (-5.05, 11.05) {1};
+\node[pill=llmipStepOne] (p1) at (6.15, 11.05)
+  {\textbf{artifact}\\[1pt] paired activations\\ $h_{p,0},\,h_{p,j}$};
+
+%----------------------------------------------------------- STEP 2 ----------
+\node[stepbox=llmipStepTwo, minimum width=8.6cm] (s2) at (0, 8.90)
+  {\textbf{2\quad Residual Extraction}\\[2pt]
+   \footnotesize
+   $\Delta h_{p,j}=h_{p,j}-h_{p,0}$;\; discard the clean state and stack
+   $\Delta H_p\in\mathbb{R}^{n\times d}$.};
+\node[badge=llmipStepTwo] (b2) at (-5.05, 8.90) {2};
+\node[pill=llmipStepTwo] (p2) at (6.15, 8.90)
+  {\textbf{artifact}\\[1pt] residual cloud\\ $\Delta H_p$};
+
+%----------------------------------------------------------- STEP 3 ----------
+\node[stepbox=llmipStepThree, minimum width=8.6cm] (s3) at (0, 6.75)
+  {\textbf{3\quad PCA Projection}\\[2pt]
+   \footnotesize
+   Thin SVD of $\Delta H_p$; keep $k=8$ right singular vectors $V_p$ and
+   project $Z_p=\Delta H_p V_p$.};
+\node[badge=llmipStepThree] (b3) at (-5.05, 6.75) {3};
+\node[pill=llmipStepThree] (p3) at (6.15, 6.75)
+  {\textbf{artifact}\\[1pt] 8-dim coords\\ $Z_p\in\mathbb{R}^{n\times8}$};
+
+%----------------------------------------------------------- STEP 4 ----------
+\node[stepbox=llmipStepFour, minimum width=8.6cm] (s4) at (0, 4.60)
+  {\textbf{4\quad ALS Procrustes Alignment}\\[2pt]
+   \footnotesize
+   Alternating least squares for orthogonal $R\in\mathbb{O}(8)$ and positive
+   diagonal $S$:\;
+   $\min\sum_p\|Z_p^{(\mathrm{vic})}RS-Z_p^{(\mathrm{sus})}\|_F^2$.};
+\node[badge=llmipStepFour] (b4) at (-5.05, 4.60) {4};
+\node[pill=llmipStepFour] (p4) at (6.15, 4.60)
+  {\textbf{artifact}\\[1pt] alignment\\ $(R^{\star},S^{\star})$};
+
+%----------------------------------------------------------- STEP 5 ----------
+\node[stepbox=llmipStepFive, minimum width=8.6cm] (s5) at (0, 2.45)
+  {\textbf{5\quad Similarity Scoring}\\[2pt]
+   \footnotesize
+   Raw $\rho_p$ and normalized $\rho^{\mathrm{norm}}_p$ from the registration
+   residual; same-prompt anchor gap $\Delta_p$ versus cross-prompt baseline.};
+\node[badge=llmipStepFive] (b5) at (-5.05, 2.45) {5};
+\node[pill=llmipStepFive] (p5) at (6.15, 2.45)
+  {\textbf{artifact}\\[1pt] scores\\ $(\rho,\rho^{\mathrm{norm}},\Delta)$};
+
+%----------------------------------------------------------- STEP 6 ----------
+\node[stepbox=llmipStepSix, minimum width=8.6cm] (s6) at (0, 0.30)
+  {\textbf{6\quad Open-Set Calibration}\\[2pt]
+   \footnotesize
+   seed $0$ sets the threshold $\tau$ at FAR $\alpha$; seeds $1$--$2$ evaluate.
+   $20$-direction protocol aggregates medians and enforces the IQR refusal
+   clause.};
+\node[badge=llmipStepSix] (b6) at (-5.05, 0.30) {6};
+\node[pill=llmipStepSix] (p6) at (6.15, 0.30)
+  {\textbf{artifact}\\[1pt] calibrated\\ threshold $\tau,\kappa$};
+
+% --------------------------------------------------------------- bottom I/O --
+\node[decisionbox] (dec) at (0, -2.05)
+  {\textbf{Open-set decision}\; (reject option)\\[1pt]
+   accept $\mathcal{H}_{1}$ (fingerprint match) \;|\; no match};
+
+%==============================================================================
+% FLOW ARROWS  (vertical spine)
+%==============================================================================
+\draw[flowarrow] (in)  -- (s1);
+\draw[flowarrow] (s1)  -- (s2);
+\draw[flowarrow] (s2)  -- (s3);
+\draw[flowarrow] (s3)  -- (s4);
+\draw[flowarrow] (s4)  -- (s5);
+\draw[flowarrow] (s5)  -- (s6);
+\draw[flowarrow] (s6)  -- (dec);
+
+%==============================================================================
+% PHASE BRACES (left)  --  group steps by role, not by component
+%==============================================================================
+\draw[llmipArrow, line width=0.55pt, rounded corners=4pt]
+  (-6.05, 11.85) -- (-6.30, 11.85) -- (-6.30, 8.10) -- (-6.05, 8.10);
+\node[phaselabel, rotate=90] at (-6.85, 9.98)
+  {\textsc{fingerprint}\\\textsc{material}};
+
+\draw[llmipArrow, line width=0.55pt, rounded corners=4pt]
+  (-6.05, 7.55) -- (-6.30, 7.55) -- (-6.30, 3.80) -- (-6.05, 3.80);
+\node[phaselabel, rotate=90] at (-6.85, 5.68)
+  {\textsc{geometric}\\\textsc{normalization}};
+
+\draw[llmipArrow, line width=0.55pt, rounded corners=4pt]
+  (-6.05, 3.25) -- (-6.30, 3.25) -- (-6.30, -0.50) -- (-6.05, -0.50);
+\node[phaselabel, rotate=90] at (-6.85, 1.38)
+  {\textsc{decision}\\\textsc{protocol}};
+
+%==============================================================================
+% SEED-LOOP ARROW (right edge, clear of the artifact pills):
+%   step 6 resamples the 20 direction sets and issues fresh queries
+%   from the input node. Route: s6.east -> x=9.35 -> up -> in.east
+%   (enters ABOVE the pill column, so no pill is crossed).
+%==============================================================================
+\draw[looparrow]
+  (4.35, 0.30) -- (9.35, 0.30) -- (9.35, 13.55) -- (2.35, 13.55);
+\node[font=\sffamily\tiny, text=llmipStepSix!75!black, align=center,
+      text width=1.9cm, rotate=90] at (9.35, 6.8)
+  {$20$ direction sets $\cdot$ reseeded probes $\cdot$ loop within a seed};
+
+\end{tikzpicture}
+\end{document}

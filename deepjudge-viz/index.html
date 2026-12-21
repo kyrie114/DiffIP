@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copy, Right? — DEEPJUDGE 模型版权保护测试框架</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<canvas id="scene"></canvas>
+
+<div id="page">
+<!-- ============ HERO ============ -->
+<header class="panel" id="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">ICSE 2022 · Testing Framework</p>
+    <h1 class="hero-title"><span class="line1">Copy,</span> <span class="line2">Right?</span></h1>
+    <p class="hero-sub">DEEPJUDGE — 深度学习模型版权保护的测试框架</p>
+    <p class="hero-desc">不用水印、不改训练。<br>用多级测试证据链，判定「这个模型，是不是偷来的」。</p>
+    <div class="hero-legend">
+      <span class="lg lg-victim"><i></i>受害者模型 Victim</span>
+      <span class="lg lg-suspect"><i></i>嫌疑模型 Suspect</span>
+    </div>
+    <div class="scroll-hint"><span>向下滚动开始取证</span><div class="scroll-line"></div></div>
+  </div>
+</header>
+
+<!-- ============ THREATS ============ -->
+<section class="panel" id="threats">
+  <div class="panel-inner">
+    <p class="eyebrow">01 · Threat Model</p>
+    <h2>三种「偷模型」的方式</h2>
+    <p class="lead">攻击者只要拿到参数或 API，就能造出一个功能近似、又不留下明显痕迹的副本。</p>
+    <div class="card-row">
+      <article class="card threat-card" data-ghost="0">
+        <div class="card-tag">Threat 1</div>
+        <h3>微调复制<span>Finetuning</span></h3>
+        <p>拥有完整参数与少量数据，直接微调后商用。改动小，最难察觉。</p>
+      </article>
+      <article class="card threat-card" data-ghost="1">
+        <div class="card-tag">Threat 2</div>
+        <h3>剪枝复制<span>Pruning</span></h3>
+        <p>剪掉部分参数，再用少量数据恢复精度，抹去来源痕迹。</p>
+      </article>
+      <article class="card threat-card" data-ghost="2">
+        <div class="card-tag">Threat 3</div>
+        <h3>提取复制<span>Extraction</span></h3>
+        <p>只查 API，用输出标注辅助数据，从头训出克隆模型。</p>
+      </article>
+    </div>
+    <div class="callout warn">
+      <strong>水印为什么不够？</strong>水印侵入训练过程，易被自适应攻击移除；面对模型提取尤其脆弱——
+      实验中触发集准确率（TSA）从 <b>100%</b> 跌到 <b>&lt;1%</b>，所有权声明直接失效。
+    </div>
+  </div>
+</section>
+
+<!-- ============ CORE IDEA ============ -->
+<section class="panel" id="idea">
+  <div class="panel-inner">
+    <p class="eyebrow">02 · Core Idea</p>
+    <h2>把版权验证，变成软件测试</h2>
+    <blockquote class="big-quote">偷得越好，就越像受害者 ——<br>也就越容易被测出来。</blockquote>
+    <p class="lead">精心构造测试用例，全面表征受害者模型，再度量两个模型在测试用例上的行为相似度。
+      一组相似度得分构成<b>证据链</b>（proof obligation），让攻击者陷入两难。</p>
+    <div class="steps">
+      <div class="step"><span class="step-no">i</span><h4>生成测试用例</h4><p>少量种子 + 对抗探针 / 神经元角落搜索，放大相似与差异。</p></div>
+      <div class="step"><span class="step-no">ii</span><h4>多级距离指标</h4><p>属性级 / 神经元级 / 层级 / 输出层，六项指标互相印证。</p></div>
+      <div class="step"><span class="step-no">iii</span><h4>阈值 + 投票</h4><p>负样本模型统计定阈值，超过半数指标投「复制」即判定。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METRICS ============ -->
+<section class="panel" id="metrics">
+  <div class="panel-inner">
+    <p class="eyebrow">03 · Multi-level Metrics</p>
+    <h2>六项测试指标</h2>
+    <p class="lead">距离越小，嫌疑模型越像受害者。黑盒只看输出，白盒可探内部。悬停查看释义。</p>
+    <div class="metric-grid">
+      <div class="metric-card" data-level="property">
+        <div class="mc-top"><span class="mc-name">RobD</span><span class="mc-badge black">黑盒</span></div>
+        <div class="mc-full">鲁棒性距离</div>
+        <p class="mc-desc">同一批对抗样本上，两模型鲁棒性（准确率）之差 —— 探测决策边界的重合度。</p>
+      </div>
+      <div class="metric-card" data-level="output">
+        <div class="mc-top"><span class="mc-name">JSD</span><span class="mc-badge black">黑盒</span></div>
+        <div class="mc-full">输出分布距离</div>
+        <p class="mc-desc">输出概率分布的 Jensen-Shannon 距离，专克模型提取（提取正是拿概率向量训练的）。</p>
+      </div>
+      <div class="metric-card" data-level="neuron">
+        <div class="mc-top"><span class="mc-name">NOD</span><span class="mc-badge white">白盒</span></div>
+        <div class="mc-full">神经元输出距离</div>
+        <p class="mc-desc">对应神经元输出值的平均绝对差。</p>
+      </div>
+      <div class="metric-card" data-level="neuron">
+        <div class="mc-top"><span class="mc-name">NAD</span><span class="mc-badge white">白盒</span></div>
+        <div class="mc-full">神经元激活距离</div>
+        <p class="mc-desc">神经元「激活 / 未激活」状态的差异（借自神经元覆盖测试）。</p>
+      </div>
+      <div class="metric-card" data-level="layer">
+        <div class="mc-top"><span class="mc-name">LOD</span><span class="mc-badge white">白盒</span></div>
+        <div class="mc-full">层输出距离</div>
+        <p class="mc-desc">整层输出向量的 L2 距离。</p>
+      </div>
+      <div class="metric-card" data-level="layer">
+        <div class="mc-top"><span class="mc-name">LAD</span><span class="mc-badge white">白盒</span></div>
+        <div class="mc-full">层激活距离</div>
+        <p class="mc-desc">层内全部神经元 NAD 的平均。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GENERATION ============ -->
+<section class="panel" id="generation">
+  <div class="panel-inner">
+    <p class="eyebrow">04 · Test Case Generation</p>
+    <h2>放大差异的两把钥匙</h2>
+    <div class="two-col">
+      <div class="col-card">
+        <div class="col-tag">黑盒 Black-box</div>
+        <h3>对抗探针齐射</h3>
+        <p>在受害者模型上用 <b>FGSM / PGD / CW</b> 生成对抗样本作为测试用例。
+          微调、剪枝副本与受害者共享决策边界，会被同一批探针同样地骗到；独立训练的模型不会。</p>
+        <div class="chip-row"><span class="chip">FGSM</span><span class="chip">PGD</span><span class="chip">CW</span><span class="chip">DeepGini 种子</span></div>
+      </div>
+      <div class="col-card">
+        <div class="col-tag">白盒 White-box</div>
+        <h3>神经元角落搜索</h3>
+        <p>为每个神经元生成一个测试用例：沿激活值梯度扰动种子输入，把该神经元的输出推过阈值 k，
+          探测输出分布的「角落区域」，逐神经元对比两模型。</p>
+        <div class="chip-row"><span class="chip">Alg.2 梯度扰动</span><span class="chip">阈值 k = 上界 × m</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VERDICT ============ -->
+<section class="panel" id="verdict">
+  <div class="panel-inner">
+    <p class="eyebrow">05 · Judgement</p>
+    <h2>阈值 + 投票，给出结论</h2>
+    <div class="verdict-layout">
+      <div class="verdict-copy">
+        <p class="lead">用一批<b>负向嫌疑模型</b>（同架构、独立训练）做对照，对每项指标做单尾 T 检验（99% 置信）得到下界 LB，阈值 τ = α·LB。</p>
+        <ul class="rule-list">
+          <li>距离 <b>≤ 阈值</b> → 该指标投「复制」一票</li>
+          <li>得票过半（p<sub>copy</sub> &gt; 0.5）→ 判定为盗版</li>
+          <li>正负样本在实验中<b>完全可分</b>，多项指标 AUC = 1</li>
+        </ul>
+        <div class="callout ok">4 个数据集 · 300+ 模型 · 11 种攻击：成功提取的副本全部被识别；提取得越好，越容易被抓。</div>
+      </div>
+      <div class="radar-wrap">
+        <svg id="radar" viewBox="0 0 320 320" aria-label="测试指标雷达图"></svg>
+        <div class="radar-legend">
+          <span class="lg lg-victim"><i></i>正向嫌疑（副本）</span>
+          <span class="lg lg-neg"><i></i>负向嫌疑（独立训练）</span>
+        </div>
+      </div>
+    </div>
+    <div class="stamp-wrap"><div class="stamp">COPY DETECTED<span>证据链闭合 · 判定为副本</span></div></div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="panel" id="footer">
+  <div class="panel-inner">
+    <p class="eyebrow">Reference</p>
+    <h2 class="foot-title">Copy, Right? A Testing Framework for<br>Copyright Protection of Deep Learning Models</h2>
+    <p class="foot-meta">ICSE 2022 · Bang Wu 等 · DEEPJUDGE 开源工具包</p>
+    <p class="foot-note">本页为论文核心机制的交互式可视化，内容整理自论文正文，用于学习与交流。</p>
+  </div>
+</footer>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

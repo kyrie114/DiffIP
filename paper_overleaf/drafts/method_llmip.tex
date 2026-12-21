@@ -1,0 +1,213 @@
+% ============================================================================
+% method.tex — LLMIP Method section
+% Structure: Overview -> 6 subsections whose titles match the flow-diagram
+% step names EXACTLY (Paired Perturbation Probing / Residual Extraction /
+% PCA Projection / ALS Procrustes Alignment / Similarity Scoring /
+% Open-Set Calibration).
+% No \cite commands by design (references to be inserted later).
+% Companion figure: flow_diagram.tex  (label: fig:pipeline)
+% ============================================================================
+\section{Method}
+\label{sec:method}
+
+\subsection{Overview}
+\label{subsec:overview}
+
+We study post-hoc ownership verification for large language models (LLMs). Let $M$ denote a source (victim) model whose weights have been released, and let $\widehat{M}$ denote a suspect checkpoint of unknown provenance. The verifier is granted forward white-box access to $\widehat{M}$---hidden states may be intercepted through activation hooks and inputs may be injected through \texttt{inputs\_embeds}---but never reads raw weight tensors ($\mathbf{W}_Q$, $\mathbf{W}_K$, $\mathbf{W}_{\mathrm{up}}$, $\mathbf{W}_{\mathrm{down}}$) and never computes gradients. The task is to output a binary verdict: is $\widehat{M}$ derived from $M$?
+
+Existing representation fingerprints compare clean-input activations $h = f(x)$ and therefore measure \emph{zero-order} similarity. Because independently trained LLMs share pre-training corpora and autoregressive objectives, they converge toward highly similar macroscopic semantic manifolds---the \emph{Platonic Representation} effect---so zero-order scores crowd together for unrelated models and can even invert, scoring an independent model above a derived one. The premise of our method is that while the \emph{values} of $f$ at a clean input may agree across models, the \emph{derivatives} do not. The input-to-hidden Jacobian
+\begin{equation}
+J_{x,\ell}\big(E_M(x)\big) \;=\; \frac{\partial h_\ell}{\partial E}\bigg|_{E_M(x)}
+\label{eq:jacobian}
+\end{equation}
+is carried by the weight parameters: it is inherited by every post-training descendant of $M$ and is structurally incompatible between independent pre-training runs. Controlled micro-perturbations of the continuous embedding elicit first-order displacements that trace this Jacobian,
+\begin{equation}
+\Delta h \;=\; h(x + \sigma \boldsymbol{\varepsilon}) - h(x) \;\approx\; J\,\bar{\boldsymbol{\varepsilon}},
+\label{eq:taylor}
+\end{equation}
+and hence expose parameter-level lineage rather than shared semantics.
+
+Figure~\ref{fig:pipeline} summarizes the six-step pipeline. (1)~\emph{Paired Perturbation Probing} excites each model with matched Gaussian micro-perturbations around the clean prompt embedding and harvests local hidden responses. (2)~\emph{Residual Extraction} subtracts the clean response so that only the perturbation-induced displacement remains. (3)~\emph{PCA Projection} compresses the residual cloud into a compact $8$-dimensional subspace. (4)~\emph{ALS Procrustes Alignment} fits an orthogonal rotation and a diagonal scale that absorb coordinate symmetries between the two models. (5)~\emph{Similarity Scoring} converts the aligned residual into two calibrated estimators and a same-prompt anchor margin. (6)~\emph{Open-Set Calibration} sets a threshold on held-out negatives at one seed and evaluates verdicts on unseen seeds.
+
+We now describe each step in pipeline order. Notation is fixed as follows. Prompts are $x_p$ ($p = 1,\dots,P$, $P = 32$) spanning five domains. For a model $M$ at prompt $x_p$, $E_M(x_p) \in \mathbb{R}^{T_p \times m}$ is the token-embedding matrix with $T_p$ tokens and hidden width $m$. A perturbation seed is $k$; within one seed the sample index is $j = 0,\dots,N-1$ with cloud size $N = 128$. We probe $K = 4$ evenly spaced decoder blocks $\mathcal{L}_{\mathrm{even4}}$ and project to rank $d = 8$. The unrelated reference (anchor) model is $R$ and the unrelated calibrator model is $C$. The orthogonal alignment factor is $Q_\ell \in O(d)$ and the diagonal scale is $S_\ell = \operatorname{diag}(s_\ell)$; the symbols $S$ and $S^{\mathrm{norm}}$ are reserved for similarity scores.
+
+% ---------------------------------------------------------------------------
+\subsection{Paired Perturbation Probing}
+\label{subsec:probing}
+
+\paragraph{Motivation.}
+A fingerprint based on clean activations is a zero-order object and inherits Platonic convergence. To reach the Jacobian we must excite the model locally, but the excitation itself must not alter the semantic content of the prompt: discrete token substitutions induce erratic jumps in the hidden trajectory and destroy comparability across models. We therefore perturb the \emph{continuous} embedding at micro-amplitude, and we do so \emph{pairwise}: the same noise realization is fed to every model under comparison so that sample $j$ on the victim and sample $j$ on the suspect share one excitation direction.
+
+\paragraph{Design.}
+For prompt $x_p$ we construct a deterministic seed-$k$ cloud of $N = 128$ inputs by adding isotropic Gaussian noise to the clean embedding matrix:
+\begin{equation}
+\begin{aligned}
+\tilde{E}_{M,0} &= E_M(x_p), \\
+\tilde{E}_{M,j} &= E_M(x_p) + \sigma\,\varepsilon_{k,j}, \qquad j = 1,\dots,N-1,
+\end{aligned}
+\label{eq:perturb}
+\end{equation}
+where each $\varepsilon_{k,j} \in \mathbb{R}^{T_p \times m}$ has i.i.d.\ $\mathcal{N}(0,1)$ entries and the perturbation amplitude is $\sigma = 2 \times 10^{-3}$. Sample $j = 0$ is the clean input; the remaining $N - 1 = 127$ samples are noisy probes. The noise tensors are drawn from a counter-based generator reseeded by $(k, p, j)$, so the configuration is exactly reproducible and strictly \emph{1-to-1 paired} across the source $M$, the suspect $\widehat{M}$, the anchor $R$, and the calibrator $C$: all four models share one noise configuration under seed $k$, preserving sample-to-sample correspondence $j \leftrightarrow j$.
+
+Each perturbed embedding is injected into the model through \texttt{inputs\_embeds}, bypassing the embedding table, and the forward pass is executed without any gradient. We record hidden states at $K = 4$ evenly spaced decoder blocks,
+\begin{equation}
+\mathcal{L}_{\mathrm{even4}}
+= \left\{ \left\lfloor \frac{i\,(L-1)}{K-1} \right\rceil \;\middle|\; i = 0,1,2,3 \right\},
+\label{eq:even4}
+\end{equation}
+where $L$ is the total depth of the model (the formula adapts automatically to pruned depths such as $L = 32 - r$). At each probed block $\ell$ we mean-pool over token positions with an all-ones mask,
+\begin{equation}
+h_\ell^{(j)} = \frac{1}{T_p}\sum_{t=1}^{T_p} \mathbf{O}_{M,\ell}^{(j)}[t,:]
+\;\in\; \mathbb{R}^m,
+\label{eq:meanpool}
+\end{equation}
+where $\mathbf{O}_{M,\ell}^{(j)} \in \mathbb{R}^{T_p \times m}$ is the block output of sample $j$. The output of this step is the response matrix $H_\ell^{(M)} \in \mathbb{R}^{N \times m}$ for every probe block $\ell \in \mathcal{L}_{\mathrm{even4}}$.
+
+\paragraph{Advantages.}
+Continuous micro-perturbation keeps the prompt in the same semantic neighborhood, so the response is a local derivative rather than a different input. Pairing (common random numbers) removes the noise-realization variance from any downstream comparison: whatever the two models disagree on, they disagree on \emph{under the same excitation}. The protocol touches only the forward path---no weight reads and no backpropagation---and the amplitude $\sigma = 2 \times 10^{-3}$ is small enough to stay in the linear regime of Eq.~\eqref{eq:taylor} yet large enough to survive \texttt{bfloat16} rounding on the embedding (on a representative embedding slice with RMS $1.69 \times 10^{-2}$, $98.7\%$ of entries differ from the clean embedding at realized perturbation RMS $2.004 \times 10^{-3}$).
+
+% ---------------------------------------------------------------------------
+\subsection{Residual Extraction}
+\label{subsec:residual}
+
+\paragraph{Motivation.}
+The response matrices $H_\ell^{(M)}$ still contain the clean activation $h_\ell^{(0)}$, and that clean activation is precisely the Platonic-convergent object we need to discard. Independent models agree on the \emph{value} of $h_\ell^{(0)}$; they disagree on the \emph{displacement} caused by the perturbation. Keeping the clean sample inside the cloud lets the shared zero-order component dominate the geometry and reproduce the false-positive crowding of clean-activation fingerprints.
+
+\paragraph{Design.}
+We subtract the clean response sample-wise and drop the clean sample from the cloud entirely:
+\begin{equation}
+\Delta h_\ell^{(j)} = h_\ell^{(j)} - h_\ell^{(0)}, \qquad j = 1,\dots,N-1.
+\label{eq:residual}
+\end{equation}
+The residual cloud $\{\Delta h_\ell^{(j)}\}_{j=1}^{N-1}$ has $N - 1 = 127$ samples per probed block. By the first-order expansion of Eq.~\eqref{eq:taylor}, each residual satisfies
+\begin{equation}
+\Delta h_\ell^{(j)} \;\approx\; J_{x_p,\ell}\big(E_M(x_p)\big)\,\bar{\boldsymbol{\varepsilon}}_j,
+\qquad
+\bar{\boldsymbol{\varepsilon}}_j = \sigma\,\mathrm{vec}(\varepsilon_{k,j}),
+\label{eq:linear}
+\end{equation}
+so the residual cloud is a sampling of the column space of the input-to-hidden Jacobian at $E_M(x_p)$, and no longer contains the clean semantic anchor.
+
+\paragraph{Advantages.}
+Removing the clean sample isolates the parameter-inherited tangent directions and suppresses the shared linguistic manifold. In a controlled same-prompt / same-layer / same-pooling ablation, residualization expands the standardized positive--negative separation margin by $8.3\times$ (from $0.0462$ to $0.3831$) and drops the false-positive score of an independent same-tokenizer model from $0.9355$ to $0.2487$. The residual is also invariant to any per-sample constant offset in the hidden state, which removes one trivial source of coordinate mismatch before alignment.
+
+% ---------------------------------------------------------------------------
+\subsection{PCA Projection}
+\label{subsec:pca}
+
+\paragraph{Motivation.}
+Working directly with raw residual clouds is impractical: the hidden width $m$ is at least $3584$ while the cloud has only $N - 1 = 127$ samples, so the empirical covariance is rank-deficient and any full-rank alignment would be statistically meaningless. Storage is equally prohibitive---archiving raw activations for every probe costs orders of magnitude more than a compact descriptor.
+
+\paragraph{Design.}
+Each model is compressed \emph{independently} into a $d$-dimensional subspace with $d = 8$. For a given prompt and seed we vertically stack the residual matrices of all $K$ probed blocks,
+\begin{equation}
+\Delta H^{(M)} = \begin{bmatrix} \Delta H_1^{(M)} \\ \vdots \\ \Delta H_K^{(M)} \end{bmatrix}
+\in \mathbb{R}^{K(N-1) \times m},
+\end{equation}
+subtract the pooled mean $\overline{\Delta h}^{(M)}$, and fit a top-$d$ basis $V^{(M)} \in \mathbb{R}^{m \times d}$ by truncated SVD (no whitening). Every block is then projected onto this shared frame:
+\begin{equation}
+Z_\ell^{(M)} = \Big( \Delta H_\ell^{(M)} - \mathbf{1}_{N-1}\, \overline{\Delta h}^{(M)\top} \Big) V^{(M)}
+\;\in\; \mathbb{R}^{(N-1) \times d}.
+\label{eq:pca}
+\end{equation}
+The basis $V^{(M)}$ is a transient fitting artifact and is discarded immediately after projection; only the descriptors $Z_\ell^{(M)}$ are archived. A complete prompt--seed fingerprint therefore occupies $K \times (N-1) \times d$ scalars, i.e.\ roughly $32\,\mathrm{KB}$ in \texttt{float64} ($16\,\mathrm{KB}$ in \texttt{float32}) per probe.
+
+\paragraph{Advantages.}
+Fitting PCA across all $K$ blocks at once keeps the rank within the sample budget ($d \le K(N-1) - 1$) while preserving the relative scaling and orientation across depths, so later layers are compared in one consistent frame. Because each model gets its own basis, no cross-model basis agreement is assumed at this stage---any residual basis mismatch is exactly what the next step absorbs. The compressed descriptor is $3{,}200\times$ smaller per probe than a full activation archive, and substituting an exact Gram eigendecomposition for the randomized range finder moves every similarity by at most $4.7 \times 10^{-4}$ without flipping a single decision, so the compression is numerically immaterial.
+
+% ---------------------------------------------------------------------------
+\subsection{ALS Procrustes Alignment}
+\label{subsec:als}
+
+\paragraph{Motivation.}
+Even after identical probing and independent compression, two clouds $Z^{(\widehat{M})}$ and $Z^{(M)}$ are not directly comparable. Two systematic coordinate mismatches remain: (i)~each model's PCA basis is defined up to an orthogonal rotation, and (ii)~function-preserving reparameterizations of the suspect (channel permutations, anisotropic per-channel scaling, orthogonal rotations compensated by normalization gains) act on hidden coordinates as orthogonal maps composed with per-axis scalings. Without absorbing these symmetries, a derived checkpoint would look as distant as an independent one.
+
+\paragraph{Design.}
+Write $X_\ell, Y_\ell \in \mathbb{R}^{d \times (N-1)}$ for the transposed, sample-centered descriptors of the suspect and the source at probed block $\ell$. We fit an orthogonal matrix $Q_\ell \in O(d)$ and an unconstrained diagonal scale $s_\ell \in \mathbb{R}^d$ (matrix $S_\ell = \operatorname{diag}(s_\ell)$) by minimizing
+\begin{equation}
+\min_{Q_\ell \in O(d),\; s_\ell \in \mathbb{R}^d}
+\; \bigl\| Q_\ell \operatorname{diag}(s_\ell)\, X_\ell - Y_\ell \bigr\|_F^2.
+\label{eq:als}
+\end{equation}
+The objective is solved by alternating least squares with two exact closed-form updates per iteration, initialized at $Q_\ell^{(0)} = I_d$, $s_\ell^{(0)} = \mathbf{1}_d$:
+\begin{enumerate}
+\item \textbf{Orthogonal Procrustes step.} With $s_\ell$ fixed, compute $\mathbf{U} \boldsymbol{\Sigma} \mathbf{W}^\top = \mathrm{SVD}\!\bigl(Y_\ell (\operatorname{diag}(s_\ell) X_\ell)^\top \bigr)$ and set
+\begin{equation}
+Q_\ell = \mathbf{U}\mathbf{W}^\top.
+\label{eq:procrustes}
+\end{equation}
+\item \textbf{Diagonal scale step.} With $Q_\ell$ fixed, orthogonality decouples the objective across coordinates and the optimum is
+\begin{equation}
+s_{\ell,i} = \frac{\bigl[ X_\ell Y_\ell^\top Q_\ell \bigr]_{ii}}{\bigl[ X_\ell X_\ell^\top \bigr]_{ii}},
+\qquad i = 1,\dots,d.
+\label{eq:scale}
+\end{equation}
+\end{enumerate}
+Each update does not increase the objective; we stop when the relative objective change falls below $10^{-8}$ or after $T_{\max} = 100$ iterations. Denote the converged objective divided by $N-1$ as $d_\ell$, the mean residual energy at block $\ell$ after alignment.
+
+\paragraph{Advantages.}
+The fitted pair $(Q_\ell, S_\ell)$ jointly absorbs orthogonal symmetries (permutations, basis rotations) and diagonal channel-scale symmetries, so a descendant that was merely reparameterized is mapped back onto the source cloud. The solve is closed-form per iteration and runs in $O(T K d^2 N)$ operations \emph{inside} $\mathbb{R}^d$, completely decoupled from the hidden width $m$---online verification never touches a $3584$-dimensional quantity. The scale step also embeds a causal safeguard: if the sample pairing is scrambled ($j \mapsto \pi(j) \neq j$), the cross-covariance $X_\ell Y_\ell^\top$ vanishes in expectation, $s_\ell$ collapses toward zero, and the aligned cloud shrinks onto the negative floor---so the estimator cannot be fooled by marginal distribution matching alone.
+
+% ---------------------------------------------------------------------------
+\subsection{Similarity Scoring}
+\label{subsec:scoring}
+
+\paragraph{Motivation.}
+The aligned residual energies $d_\ell$ are not yet a usable score. Two confounders distort them. First, \emph{cross-architecture variance gaps}: intermediate hidden-state variance spans five orders of magnitude across families (e.g.\ high-energy middle layers in one base versus near-silent layers in another), so an unnormalized MSE is dominated by whichever base happens to have larger activations. Second, \emph{prompt-difficulty covariance}: structured math and code prompts elicit tighter local trajectories than open-ended prompts \emph{for every model}, producing a Pearson correlation of $r = 0.9556$ between derived and unrelated scores across prompts and depressing any global threshold.
+
+\paragraph{Design.}
+We use two complementary estimators. The \emph{raw} similarity exponentiates the mean aligned residual,
+\begin{equation}
+S_{x_p,k}(A, M) = \exp\!\left( -\frac{1}{K} \sum_{\ell=1}^{K} d_\ell \right),
+\label{eq:sim}
+\end{equation}
+where $A$ is the candidate model being compared against the source $M$ at prompt $x_p$ and seed $k$. The \emph{variance-normalized} similarity divides each residual by the source-side layer energy $V_\ell^{(M)} = \frac{1}{N-1}\|Y_\ell\|_F^2$ and clips the resulting unexplained-variance ratio $1 - R_\ell^2$:
+\begin{equation}
+\begin{aligned}
+\tilde{d}_\ell &= \operatorname{clip}\!\left( \frac{d_\ell}{\max(V_\ell^{(M)}, \varepsilon)},\, 0,\, 1 \right), \\
+S_{x_p,k}^{\mathrm{norm}}(A, M) &= \exp\!\left( -\frac{1}{K} \sum_{\ell=1}^{K} \tilde{d}_\ell \right),
+\end{aligned}
+\label{eq:simnorm}
+\end{equation}
+with $\varepsilon = 10^{-12}$. Both scores lie in $(0, 1]$, and $S^{\mathrm{norm}}$ is bounded in $[\exp(-1), 1] \approx [0.3679, 1]$.
+
+To cancel prompt difficulty we form a \emph{same-prompt anchor margin}: on the identical prompt $x_p$ and the identical seed $k$, subtract the similarity obtained by the unrelated anchor model $R$ against the same source,
+\begin{equation}
+\Delta_p(A;\, R, M) = S_{x_p,k}(A, M) - S_{x_p,k}(R, M),
+\label{eq:margin}
+\end{equation}
+and analogously $\Delta_p^{\mathrm{norm}}$ when both terms use $S^{\mathrm{norm}}$. Because the subtracted term is measured on the same prompt and the same noise cloud, any difficulty shared by all models---prompt complexity, token length, domain---cancels before thresholding.
+
+\paragraph{Advantages.}
+$S$ and $S^{\mathrm{norm}}$ are distinct estimators rather than rewrites of each other: the first decoder block has median source energy $1.41 \times 10^{-4}$ versus $2.36$--$2.53$ in intermediate blocks, so $S$ is governed by high-energy middle layers while $S^{\mathrm{norm}}$ weights all four depths comparably, and the two fail on complementary directions. Normalization divides only by fixed source energy while $S_\ell$ absorbs suspect-side scaling, so aligned suspect invariance is preserved and unrelated models across architectures lock onto a uniform floor near $0.376$--$0.379$. The anchor margin $\Delta_p$ removes the $r = 0.9556$ prompt-difficulty covariance \emph{before} any threshold is applied, which is what turns a crowded raw score into a decision-grade statistic.
+
+% ---------------------------------------------------------------------------
+\subsection{Open-Set Calibration}
+\label{subsec:calibration}
+
+\paragraph{Motivation.}
+Ownership verification is an open-set problem: at deployment time the suspect may be any checkpoint in the world, and the decision threshold must not be tuned on the models it will later be tested on. A single-scalar fingerprint with no prompt distribution---one number per pair, then a zero-buffer subtraction of the anchor---degenerates to an ordering check with no safety margin and produces a $50\%$ false-positive rate under this rule. We therefore need a calibration protocol that (i)~sets its threshold from unrelated models only, (ii)~evaluates on seeds never seen during calibration, and (iii)~reports a per-direction verdict rather than one pooled number.
+
+\paragraph{Design.}
+Fix a pool of five unrelated negative models. They induce $5 \times 4 = 20$ ordered \emph{directions} $(R, C)$: for each direction, one negative plays the anchor $R$ and another distinct negative plays the held-out calibrator $C$. Each direction is processed as follows.
+
+\emph{Calibration (seed $k_0 = 0$).} Using only the calibrator $C$ as a pseudo-suspect, set the threshold to the worst-case margin over the prompt set:
+\begin{equation}
+\tau = \max_{p=1,\dots,P} \Delta_p\bigl(C;\, R, M\bigr).
+\label{eq:threshold}
+\end{equation}
+No positive model enters this step, so the threshold carries zero lineage leakage.
+
+\emph{Evaluation (seeds $k = 1, 2$).} On each unseen seed, compute $\Delta_p(\widehat{M};\, R, M)$ for every prompt and issue the binary verdict
+\begin{equation}
+\operatorname{Verify}\bigl(\widehat{M}, F_M, \mathcal{K};\, x_p, k\bigr) =
+\begin{cases}
+1, & \Delta_p(\widehat{M};\, R, M) \ge \tau, \\
+0, & \text{otherwise},
+\end{cases}
+\label{eq:verify}
+\end{equation}
+where $F_M$ is the archived source fingerprint and $\mathcal{K}$ the verification metadata (probe schedule, anchor scores, calibrated $\tau$). A direction is declared \emph{passing} if and only if, on \emph{each} evaluation seed, the recall on the derivative groups is at least $0.90$ and the pooled false-positive rate over the remaining negatives is at most $0.10$.
+
+\paragraph{Advantages.}
+The seed split makes the threshold an honest out-of-sample quantity: it is fixed on seed $0$ and judged on seeds $1$ and $2$, so a direction cannot pass by overfitting one noise realization. The ordered-direction design uses every negative twice---once as anchor, once as calibrator---which both multiplies the effective test set and surfaces anchor-specific pathologies that a single pooled threshold would hide. Because the decision is made on the \emph{margin} $\Delta_p$ rather than on a raw similarity, the same-prompt cancellation of Section~\ref{subsec:scoring} carries all the way into the gate. Finally, issuing per-prompt verdicts with a distribution of margins (rather than one scalar per pair) is exactly what gives the threshold a buffer against extreme-value noise; under this protocol the pipeline passes $18$ of $20$ directions with a $2.58\%$ false-positive rate, whereas single-scalar baselines scored under the identical rule pass only $7$--$9$ of $20$ at a $50\%$ false-positive rate.

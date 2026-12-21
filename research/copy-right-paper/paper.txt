@@ -1,0 +1,2764 @@
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Copy, Right? A Testing Framework for Copyright Protection of
+Deep Learning Models
+复制，对吗？一种用于深度学习模型版权保护的测试框架
+> Author
+
+Abstract—Deep learning models, especially those large-scale and high-performance ones, can
+be very costly to train, demanding a considerable amount of data and computational
+resources. As a result, deep learning models have become one of the most valuable assets in
+modern artiﬁcial intelligence. Unauthorized duplication or reproduction of deep learning
+models can lead to copyright infringement and cause huge economic losses to model owners,
+calling for effective copyright protection techniques. Existing protection techniques are
+mostly based on watermarking, which embeds an owner-speciﬁed watermark into the
+model. While being able to provide exact ownership veriﬁcation, these techniques are 1)
+invasive, i.e., they need to tamper with the training process, which may affect the model
+utility or introduce new security risks into the model; 2) prone to adaptive attacks that
+attempt to remove/replace the watermark or adversarially block the retrieval of the
+watermark; and 3) not robust to the emerging model extraction attacks. Latest
+ﬁngerprinting work on deep learning models, though being non-invasive, also falls short
+when facing the diverse and ever-growing attack scenarios.
+摘要——深度学习模型，尤其是那些大规模、高性能的模型，其训练成本极高，需要消耗大量
+的数据和计算资源。因此，深度学习模型已成为现代人工智能中最具价值的资产之一。未经授
+权的深度学习模型复制或再现可能导致版权侵权，并给模型所有者造成巨大的经济损失，这亟
+需有效的版权保护技术。现有的保护技术大多基于水印，即将所有者指定的水印嵌入模型中。
+虽然这些技术能够提供精确的所有权验证，但它们存在以下局限性：1）侵入性，即需要篡改训
+练过程，这可能会影响模型效用或引入新的安全风险；2）易受自适应攻击，攻击者试图移除/
+替换水印或对抗性地阻碍水印的检索；3）对于新兴的模型提取攻击缺乏鲁棒性。关于深度学习
+模型的最新指纹识别研究，尽管是非侵入性的，但在面对多样化且不断增长的攻击场景时也显
+得力不从心。
+
+In this paper, we propose a novel testing framework for deep learning copyright protection:
+DEEPJUDGE. DEEPJUDGE quantitatively tests the similarities between two deep learning
+models: a victim model and a suspect model. It leverages a diverse set of testing metrics and
+efﬁcient test case generation algorithms to produce a chain of supporting evidence to help
+determine whether a suspect model is a copy of the victim model. Advantages of DEEPJUDGE
+include: 1) non-invasive, as it works directly on the model and does not tamper with the
+training process; 2) efﬁcient, as it only needs a small set of seed test cases and a quick scan of
+the two models; 3) ﬂexible, i.e., it can easily incorporate new testing metrics or test case
+
+Scholaread
+
+靠岸学术
+
+1
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+generation methods to obtain more conﬁdent and robust judgement; and 4) fairly robust to
+model extraction attacks and adaptive attacks. We verify the effectiveness of DEEPJUDGE
+under three typical copyright infringement scenarios, including model ﬁnetuning, pruning
+and extraction, via extensive experiments on both image classiﬁcation and speech
+recognition datasets with a variety of model architectures.
+在本文中，我们提出了一种用于深度学习版权保护的新型测试框架：DEEPJUDGE。DEEPJUDGE 通
+过定量测试两个深度学习模型（受害者模型和嫌疑模型）之间的相似性来发挥作用。它利用多
+种测试指标和高效的测试用例生成算法，生成一系列支持性证据，以辅助判定嫌疑模型是否为
+受害者模型的副本。DEEPJUDGE 的优势包括：1) 非侵入性，直接作用于模型，无需篡改训练过
+程；2) 高效性，仅需少量种子测试用例及对两个模型的快速扫描；3) 灵活性，即能够轻松整
+合新的测试指标或测试用例生成方法，从而获得更具置信度和鲁棒性的判断；4) 对模型提取攻
+击和自适应攻击具有相当的鲁棒性。我们通过在多种模型架构的图像分类和语音识别数据集上
+进行广泛实验，验证了 DEEPJUDGE 在模型微调、剪枝和提取这三种典型版权侵权场景下的有效
+性。
+
+I. INTRODUCTION
+I. 引言
+
+Deep learning models, e.g., deep neural networks (DNNs), have become the standard models for
+solving many complex real-world problems, such as image recognition [18], speech recognition
+[15], natural language processing [7], and autonomous driving [5]. However, training large-scale
+DNN models is by no means trivial, which requires not only largescale datasets but also
+signiﬁcant computational resources. The training cost can grow rapidly with task complexity and
+model capacity. For instance, it can cost $1.6 million to train a BERT model on Wikipedia and
+Book corpora (15 GB) [37]. It is thus of utmost importance to protect DNNs from unauthorized
+duplication or reproduction.
+深度学习模型，例如深度神经网络（DNNs），已成为解决许多复杂现实世界问题的标准模型，
+如图像识别 [18]、语音识别 [15]、自然语言处理 [7] 以及自动驾驶 [5]。然而，训练大规模
+DNN模型绝非易事，这不仅需要大规模数据集，还需要大量的计算资源。训练成本会随着任务复
+杂度和模型容量的增加而迅速增长。例如，在维基百科和图书语料库（15 GB）上训练一个BERT
+模型可能耗资160万美元 [37]。因此，保护DNN免受未经授权的复制或再现至关重要。
+
+One concerning fact is that well-trained DNNs are often exposed to the public via remote services
+(APIs), cloud platforms (e.g., Amazon AWS, Google Cloud and Microsoft Azure), or open-source
+toolkits like OpenVINO1. It gives rise to adversaries (e.g., a model “thief”) who attempt to steal
+the model in stealthy ways, causing copyright infringement and economic losses to the model
+owners. Recent studies have shown that stealing a DNN can be done very efﬁciently without
+leaving obvious traces [38], [33]. Arguably, unauthorized ﬁnetuning or pruning is the most
+straightforward way of model stealing, if the model parameters are publicly accessible (for
+research purposes only) or the adversary is an insider. Even when only the API is exposed, the
+
+Scholaread
+
+靠岸学术
+
+2
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+adversary can still exploit advanced model extraction techniques [38], [33], [32], [21], [45] to steal
+most functionalities of the hidden model. These attacks pose serious threats to the copyright of
+deep learning models, calling for effective protection methods.
+一个令人担忧的事实是，训练有素的深度神经网络（DNN）通常通过远程服务（API）、云平台
+（例如 Amazon AWS、Google Cloud 和 Microsoft Azure）或开源工具包（如 OpenVINO）向公
+众开放。这引发了攻击者（例如模型“窃贼”）试图以隐蔽方式窃取模型，从而导致版权侵权
+并给模型所有者造成经济损失。近期研究表明，窃取 DNN 可以非常高效地完成且不留下明显痕
+迹 [38], [33]。可以说，如果模型参数是公开可访问的（仅用于研究目的）或者攻击者是内部
+人员，那么未经授权的微调或剪枝是模型窃取最直接的方式。即使仅暴露 API，攻击者仍然可
+以利用先进的模型提取技术 [38], [33], [32], [21], [45] 来窃取隐藏模型的大部分功能。
+这些攻击对深度学习模型的版权构成了严重威胁，亟需有效的保护方法。
+
+A number of defense techniques have been proposed to protect the copyright of DNNs, where
+DNN watermarking [40], [47], [1], [9] is one major type of technique. DNN watermarking embeds
+a secret watermark (e.g., logo or signature) into the model by exploiting the over-parameterization
+property of DNNs [1]. The ownership can then be veriﬁed when the same or similar watermark is
+extracted from a suspect model. The use of watermarks has an obvious advantage, i.e., the owner
+identity can be embedded and veriﬁed exactly, given that the watermark can be fully extracted.
+However, these methods still suffer from certain weaknesses. Arguably, the most concerning one
+is that they are invasive, i.e., they need to tamper with the training procedure to embed the
+watermark, which may compromise model utility or introduce new security threats into the model
+[25], [41], [10], [17].
+为了保护深度神经网络（DNN）的版权，研究人员提出了多种防御技术，其中DNN水印技术
+[40], [47], [1], [9] 是一种主要的技术类型。DNN水印技术利用DNN的过参数化特性，将秘密
+水印（例如徽标或签名）嵌入到模型中 [1]。当从可疑模型中提取出相同或相似的水印时，即
+可验证其所有权。使用水印具有明显的优势，即在能够完整提取水印的前提下，可以精确地嵌
+入并验证所有者身份。然而，这些方法仍然存在一定的缺陷。可以说，最令人担忧的问题在于
+它们具有侵入性，即需要篡改训练过程以嵌入水印，这可能会损害模型效用，或为模型引入新
+的安全威胁 [25], [41], [10], [17]。
+
+More recently, DNN ﬁngerprinting [2], [27] has been proposed as a non-invasive alternative to
+watermarking. Lying at the design core of ﬁngerprinting is uni ueness — the unique feature of a
+DNN model. Speciﬁcally, ﬁngerprinting extracts a unique identiﬁer (or ﬁngerprint) from the
+owner model to differentiate it from other models. The ownership can be claimed if the identiﬁer
+of the owner model matches with that of a suspect model. However, in the context of deep
+learning, a single ﬁngerprinting feature/metric can hardly be sufﬁcient or ﬂexible enough to handle
+all the randomness in DNNs or against different types of model stealing and adaptive attacks (as
+we will show in our experiments). In other words, there exist many scenarios where a DNN model
+can easily lose its unique feature or property (i.e., ﬁngerprint).
+
+q
+
+Scholaread
+
+靠岸学术
+
+3
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+最近，DNN指纹技术 [2], [27] 被提出作为水印技术的一种非侵入式替代方案。指纹技术的设
+计核心在于唯一性——即DNN模型的独特特征。具体而言，指纹技术从所有者模型中提取唯一标
+识符（或指纹），以将其与其他模型区分开来。如果所有者模型的标识符与可疑模型的标识符
+相匹配，则可以主张所有权。然而，在深度学习背景下，单一的指纹特征/指标很难足够充分或
+灵活，以应对DNN中的所有随机性，或抵御不同类型的模型窃取和自适应攻击（正如我们在实验
+中所展示的那样）。换言之，存在许多DNN模型容易丢失其独特特征或属性（即指纹）的场景。
+
+In this work, we propose a testing approach for DNN copyright protection. Instead of solely
+relying on one metric, we propose to actively test the “similarities” between a victim model and a
+suspect model from multiple angles. The core idea is to 1) carefully construct a set of test cases to
+comprehensively characterize the victim model, and 2) measure how similarly the two models
+behave on the test cases. Intuitively, if a suspect model is a stolen copy of the victim model, it will
+behave just like the victim model in certain ways. An extreme case is that the suspect is the exact
+duplicate of the victim model, and in this case, the two models will behave identically on these
+test cases. This testing view creates a dilemma for the adversary as better stealing will inevitably
+lead to higher similarities to the victim model. We further identify two major challenges for
+testing-based copyright protection: 1) how to deﬁne comprehensive testing metrics to fully
+characterize the similarities between two models, and 2) how to effectively generate test cases to
+amplify the similarities. The set of similarity scores can be viewed as a proof obligation that
+provides a chain of strong evidence to judge a stolen copy.
+在本研究中，我们提出了一种用于深度神经网络（DNN）版权保护的测试方法。我们不再仅仅依
+赖单一指标，而是建议从多个角度主动测试受害者模型与可疑模型之间的“相似性”。其核心
+思想是：1）精心构建一组测试用例以全面表征受害者模型；2）衡量两个模型在这些测试用例
+上的行为相似程度。直观地看，如果可疑模型是受害者模型的窃取副本，它在某些方面表现出
+的行为将与受害者模型完全一致。一种极端情况是，可疑模型是受害者模型的精确复制品，在
+这种情况下，两个模型在这些测试用例上的表现将完全相同。这种测试视角为攻击者制造了一
+个困境：更好的窃取行为不可避免地会导致与受害者模型更高的相似度。我们进一步确定了基
+于测试的版权保护所面临的两大挑战：1）如何定义全面的测试指标以充分表征两个模型之间的
+相似性；2）如何有效地生成测试用例以放大这种相似性。这组相似性得分可以被视为一种证明
+义务，为判定窃取副本提供了强有力的证据链。
+
+Following the above idea, we design and implement DEEPJUDGE, a novel testing framework for
+DNN copyright protection. As illustrated in Fig. 1, DEEPJUDGE is composed of three core
+components. First, we propose a set of multilevel testing metrics to fully characterize a DNN
+model from different angles. Second, we propose efﬁcient test case generation algorithms to
+magnify the similarities (or differences) measured by the testing metrics between the two models.
+Finally, a ‘yes’/‘no’ (stolen copy) judgment will be made for the suspect model based on all
+similarity scores.
+基于上述思路，我们设计并实现了一种用于DNN版权保护的新型测试框架DEEPJUDGE。如图1所
+示，DEEPJUDGE由三个核心组件构成。首先，我们提出了一套多级测试指标，以从不同角度全面
+
+Scholaread
+
+靠岸学术
+
+4
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+表征DNN模型。其次，我们提出了高效的测试用例生成算法，旨在放大测试指标所测得的两个模
+型之间的相似性（或差异性）。最后，基于所有相似度得分，对可疑模型做
+出“是”或“否”（是否为盗版）的判定。
+
+The advantages of DEEPJUDGE include 1) non-invasive: it works directly on the trained models
+and does not tamper with the training process; 2) efﬁcient: it can be done very efﬁciently with
+only a few seed examples and a quick scan of the models; 3) ﬂexible: it can easily incorporate
+new testing metrics or test case generation methods to obtain more evidence and reliable
+judgement, and can be applied in both white-box and black-box scenarios with different testing
+metrics; 4)robust: it is fairly robust to adaptive attacks such as model extraction and defenseaware attacks. The above advantages make DEEPJUDGE a practical, ﬂexible, and extensible tool
+for copyright protection of deep learning models.
+DEEPJUDGE的优势包括：1) 非侵入性：它直接作用于已训练模型，无需干预训练过程；2) 高效
+性：仅需少量种子样本并对模型进行快速扫描即可高效完成；3) 灵活性：它能够轻松整合新的
+测试指标或测试用例生成方法，以获取更多证据和可靠判断，并适用于具有不同测试指标的白
+盒及黑盒场景；4) 鲁棒性：对于模型提取和防御感知攻击等自适应攻击具有相当的鲁棒性。上
+述优势使DEEPJUDGE成为一种用于深度学习模型版权保护的实用、灵活且可扩展的工具。
+
+We have implemented DEEPJUDGE as an open-source selfcontained toolkit and evaluated
+DEEPJUDGE on four benchmark datasets (i.e., MNIST, CIFAR-10, ImageNet and Speech
+Commands) with different DNN architectures, including both convolutional and recurrent neural
+networks. The results conﬁrm the effectiveness of DEEPJUDGE in providing strong evidence for
+identifying the stolen copies of a victim model. DEEPJUDGE is also proven to be more robust to
+a set of adaptive attacks compared to existing defense techniques.
+我们已将 DEEPJUDGE 实现为一个开源且独立的工具包，并在四个基准数据集（即 MNIST、
+CIFAR-10、ImageNet 和 Speech Commands）上，针对包括卷积神经网络和循环神经网络在内的
+不同深度神经网络架构对其进行了评估。结果证实了 DEEPJUDGE 在为识别受害者模型的被盗副
+本提供有力证据方面的有效性。与现有的防御技术相比，DEEPJUDGE 也被证明对一系列自适应
+攻击具有更强的鲁棒性。
+
+In summary, our main contributions are:
+综上所述，我们的主要贡献如下：
+• We propose a novel testing framework DEEPJUDGE for copyright protection of deep
+
+learning models. DEEPJUDGE determines whether one model is a copy of the other
+depending on the similarity scores obtained from a comprehensive set of testing metrics and
+test case generation algorithms.
+• 我们提出了一种用于深度学习模型版权保护的新型测试框架 DEEPJUDGE。DEEPJUDGE 通过
+综合测试指标和测试用例生成算法所获得的相似度得分，来判定一个模型是否为另一个模
+
+Scholaread
+
+靠岸学术
+
+5
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+型的副本。
+• We identify three typical scenarios of model copying including ﬁnetuned copy, pruned copy,
+
+and extracted copy; deﬁne positive and negative suspect models for each scenario; and
+consider both white-box and blackbox protection settings. DEEPJUDGE can produce reliable
+evidence and judgement to correctly identify the positive suspects across all scenarios and
+settings.
+我们确定了模型复制的三种典型场景，包括微调复制、剪枝复制和提取复制；为每种场景定
+义了正向和负向嫌疑模型；并考虑了白盒和黑盒保护设置。DEEPJUDGE 能够提供可靠的证
+据和判断，从而在所有场景和设置中准确识别正向嫌疑模型。
+• DEEPJUDGE is a self-contained open-source tool for robust copyright protection of deep
+
+learning models and a strong complement to existing techniques. DEEPJUDGE can be
+ﬂexibly applied in different DNN copyright protection scenarios and is extensible to new
+testing metrics and test case generation algorithms.
+• DEEPJUDGE 是一款用于深度学习模型稳健版权保护的独立开源工具，也是对现有技术的有
+
+力补充。DEEPJUDGE 可灵活应用于不同的深度神经网络（DNN）版权保护场景，并可扩展至
+新的测试指标和测试用例生成算法。
+
+II. BACKGROUND
+II. 背景
+
+A. Deep Neural Network
+A. 深度神经网络
+
+A DNN classiﬁer is a decision function f : X → Y mapping an input x ∈ X to a label y ∈ Y
+= {1, 2, · · · , C}, where C is the total number of classes. It comprises of L layers:
+{f 1 , f 2 , · · · , f L−1 , f L } , where f 1 is the input layer, f L is the probability output layer, and
+f 2 , · · · , f L−1 are the hidden layers. Each layer f l can be denoted by a collection of neurons:
+{nl,1 , nl,2 , · · · , nl,Nl } , where Nl is the total number of neurons at that layer. Each neuron is a
+computing unit that computes its output by applying a linear transformation followed by a nonlinear operation to its input (i.e., output from the precedent layer). We use φl,i (x) to denote the
+function that returns the output of neuron nl,i for a given input x ∈ X. Then, we have the output
+vector of layer f l (2 l
+): f l (x) = ⟨φl,1 (x), φl,2 (x), · · · , φl,Nl (x)⟩. Finally, the output
+label f (x) is computed as f (x) = arg max f L (x) .
+
+≤ ≤L
+
+DNN分类器是一个决策函数 f : X → Y，将输入 x ∈ X 映射到标签 y ∈ Y = {1, 2, · ·
+· , C}，其中 C 是类别的总数。它包含 L 个层：{f 1 , f 2 , · · · , f L−1 , f L } ，其中 f 1 是
+输入层，f L 是概率输出层，f 2 , · · · , f L−1 是隐藏层。每一层 f l 可以表示为一组神经元：
+
+{nl,1 , nl,2 , · · · , nl,Nl } ，其中 Nl 是该层的神经元总数。每个神经元都是一个计算单元，通过
+
+Scholaread
+
+靠岸学术
+
+6
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+对其输入（即前一层的输出）应用线性变换，随后进行非线性运算来计算其输出。我们使用
+
+φl,i (x) 来表示对于给定输入 x ∈ X，返回神经元 nl,i 输出的函数。由此，我们得到层 f l
+(2 ≤ l ≤ L) 的输出向量：f l (x) = ⟨φl,1 (x), φl,2 (x), · · · , φl,Nl (x)⟩。最后，输出标签 f
+(x) 的计算方式为 f (x) = arg max f L (x) 。
+
+B. DNN Watermarking
+B. DNN 水印技术
+
+A number of watermarking techniques have been proposed to protect the copyright of DNN
+models [1], [9], [23], [40], [47], [20]. Similar to traditional multimedia watermarking, DNN
+watermarking works in two steps: embedding and veriﬁcation. In the embedding step, the owner
+embeds a secret watermark (e.g., a signature or a trigger set) into the model during the training
+process. Depending on how much knowledge of the model is available in the veriﬁcation step,
+existing watermarking methods can be broadly categorized into two classes: a) white-box methods
+for the case when model parameters are available; and b) black-box methods when only
+predictions of the model can be acquired.
+为了保护DNN模型的版权，研究人员已经提出了多种水印技术 [1], [9], [23], [40], [47],
+[20]。与传统的多媒体水印类似，DNN水印的工作流程分为两个步骤：嵌入和验证。在嵌入步骤
+中，所有者在训练过程中将秘密水印（例如签名或触发集）嵌入到模型中。根据在验证步骤中
+对模型知识的掌握程度，现有的水印方法可大致分为两类：a) 适用于可获取模型参数情况的白
+盒方法；b) 仅能获取模型预测结果情况下的黑盒方法。
+
+White-box watermarking embeds a pre-designed signature (e.g., a string of bits) into the parameter
+space of the model via certain regularization terms [9], [40]. The ownership could be claimed
+when the extracted signature from a suspect model is similar to that of the owner model. Blackbox watermarking usually leverages backdoor attacks [16] to implant a watermark pattern into the
+owner model by training the model with a set of backdoor examples (also known as the trigger
+set) relabeled to a secret class [23], [47]. The ownership can then be claimed when the defender
+queries the suspect model for examples attached with the watermark trigger and receives the secret
+class as predictions.
+白盒水印通过特定的正则化项将预先设计的签名（例如，一串比特位）嵌入到模型的参数空间
+中 [9], [40]。当从可疑模型中提取出的签名与所有者模型的签名相似时，即可主张所有权。
+黑盒水印通常利用后门攻击 [16]，通过使用一组被重新标记为秘密类别的后门样本（也称为触
+发集）来训练模型，从而将水印模式植入所有者模型中 [23], [47]。当防御者向可疑模型查询
+附加了水印触发器的样本并收到秘密类别的预测结果时，即可主张所有权。
+
+Scholaread
+
+靠岸学术
+
+7
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Fig. 1: The overview of DEEPJUDGE Testing Framework.
+图1：DEEPJUDGE测试框架概览。
+
+C. DNN Fingerprinting
+C. DNN 指纹技术
+
+Recently, DNN ﬁngerprinting techniques have been proposed to verify model ownership via two
+steps: ﬁngerprint extraction and veriﬁcation. According to the categorization rule for
+watermarking, ﬁngerprinting methods [2], [27] are all black-box techniques. Moreover, they are
+non-invasive, which is in sharp contrast with watermarking techniques. Instead of modifying the
+training procedure to embed identities, ﬁngerprinting directly extracts a unique feature or property
+of the owner model as its ﬁngerprint (i.e., a unique identiﬁer). The ownership can then be veriﬁed
+if the ﬁngerprint of the owner model matches with that of the suspect model. For example,
+IPGuard [2] leverages data points close to the classiﬁcation boundary to ﬁngerprint the boundary
+property of the owner model. A suspect model is determined to be a stolen copy of the owner
+model if it predicts the same labels for most boundary data points. [27] proposes a Conferrable
+Ensemble Method (CEM) to craft conferrable (a subclass of transferable examples) adversarial
+examples to ﬁngerprint the overlap between two models’ decision boundaries or adversarial
+subspaces. CEM ﬁngerprinting demonstrates robustness to removal attacks including ﬁnetuning,
+pruning and extraction attacks, except several adapted attacks like adaptive transfer learning and
+adversarial training [27]. It is the closest work to our DEEPJUDGE. However, as a ﬁngerprinting
+method, CEM targets uniqueness, while as a testing framework, our DEEPJUDGE targets
+completeness, i.e., comprehensive characterization of a model with multi-level testing metrics and
+diverse test case generation methods. Note that CEM ﬁngerprinting can be incorporated into our
+framework as a black-box metric.
+近期，深度神经网络（DNN）指纹识别技术被提出，旨在通过指纹提取和验证两个步骤来核实模
+型所有权。根据水印技术的分类规则，指纹识别方法 [2]、[27] 均为黑盒技术。此外，它们具
+有非侵入性，这与水印技术形成了鲜明对比。指纹识别并非通过修改训练过程来嵌入身份信
+息，而是直接提取所有者模型的一种独特特征或属性作为其指纹（即唯一标识符）。若所有者
+模型的指纹与可疑模型的指纹相匹配，则可验证其所有权。例如，IPGuard [2] 利用靠近分类
+边界的数据点来对所有者模型的边界属性进行指纹识别。如果一个可疑模型对大多数边界数据
+点预测出相同的标签，则判定其为所有者模型的被盗副本。[27] 提出了一种可授予集成方法
+
+Scholaread
+
+靠岸学术
+
+8
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+（CEM），通过构建可授予（可迁移样本的一个子类）对抗样本，来对两个模型决策边界或对抗
+子空间之间的重叠部分进行指纹识别。CEM 指纹识别在应对微调、剪枝和提取攻击等移除攻击
+时表现出鲁棒性，但对自适应迁移学习和对抗训练等几种改进型攻击除外 [27]。这是与我们的
+DEEPJUDGE 最接近的工作。然而，作为一种指纹识别方法，CEM 侧重于唯一性；而作为一种测
+试框架，我们的 DEEPJUDGE 侧重于完整性，即通过多级测试指标和多样的测试用例生成方法，
+对模型进行全面的表征。需要注意的是，CEM 指纹识别可以作为一种黑盒指标纳入我们的框架
+中。
+
+III. DNN COPYRIGHT THREAT MODEL
+III. 深度神经网络（DNN）版权威胁模型
+
+We consider a typical attack-defense setting with two parties: the victim and the adversary. Here,
+the model owner is the victim who trains a DNN model (i.e., the victim model) using private
+resources. The adversary attempts to steal a copy of the victim model, which 1) mimics its
+functionality while 2) cannot be easily recognized as a copy. Following this setting, we identify
+three common threats to DNN copyright: 1) model ﬁnetuning, 2) model pruning, and 3) model
+extraction. The three threats are illustrated in the top row of Fig. 1.
+我们考虑一种典型的攻防场景，涉及受害者和攻击者两方。在此场景中，模型所有者即为受害
+者，其利用私有资源训练深度神经网络（DNN）模型（即受害者模型）。攻击者试图窃取受害者
+模型的一个副本，该副本需满足：1）模拟其功能，同时 2）不易被识别为副本。基于此设定，
+我们确定了针对 DNN 版权的三个常见威胁：1）模型微调，2）模型剪枝，以及 3）模型提取。
+这三种威胁在图 1 的顶行中进行了说明。
+
+Threat 1: Model Finetuning. In this case, we assume the adversary has full knowledge of the
+victim model, including model architecture and parameters, and has a small dataset to ﬁnetune the
+model [1], [40]. This occurs, for example, when the victim open-sourced the model for academic
+purposes only, but the adversary attempts to ﬁnetune the model to build commercial products.
+威胁 1：模型微调。在这种情况下，我们假设攻击者完全了解受害者模型，包括模型架构和参
+数，并拥有一个小规模数据集来对模型进行微调 [1], [40]。例如，当受害者仅出于学术目的
+开源模型，但攻击者试图通过微调该模型来构建商业产品时，就会发生这种情况。
+
+Threat 2: Model Pruning. In this case, we also assume the adversary has full knowledge of the
+victim model’s architecture and parameters. Model pruning adversaries ﬁrst prune the victim
+model using some pruning methods, then ﬁnetune the model using a small set of data [26], [35].
+威胁 2：模型剪枝。在此情形下，我们同样假设攻击者完全掌握受害者模型的架构与参数。模
+型剪枝攻击者首先利用特定的剪枝方法对受害者模型进行剪枝，随后使用少量数据集对模型进
+行微调 [26], [35]。
+
+Scholaread
+
+靠岸学术
+
+9
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Threat 3: Model Extraction. In this case, we assume the adversary can only query the victim
+model for predictions (i.e., the probability vector). The adversary may be aware of the architecture
+of the victim model but has no knowledge of the training data or model parameters. The goal of
+model extraction adversaries is to accurately steal the functionality of the victim model through
+the prediction API [21], [38], [33], [32], [45]. To achieve this, the adversary ﬁrst obtains an
+annotated dataset by querying the victim model for a set of auxiliary samples, then trains a copy of
+the victim model on the annotated dataset. The auxiliary samples can be selected from a public
+dataset [8], [32] or synthesized using some adaptive strategies [33], [21].
+威胁 3：模型提取。在此情形下，我们假设攻击者仅能查询受害者模型的预测结果（即概率向
+量）。攻击者可能了解受害者模型的架构，但无法获知训练数据或模型参数。模型提取攻击者
+的目标是通过预测 API 准确窃取受害者模型的功能 [21], [38], [33], [32], [45]。为实现
+这一目标，攻击者首先通过查询受害者模型获取一组辅助样本的标注数据集，随后利用该标注
+数据集训练一个受害者模型的副本。辅助样本可从公开数据集中选择 [8], [32]，或通过某些
+自适应策略进行合成 [33], [21]。
+
+IV. TESTING FOR DNN COPYRIGHT PROTECTION
+IV. 深度神经网络版权保护的测试
+
+In this section, we present DEEPJUDGE, the proposed testing framework that produces
+supporting evidence to determine whether a suspect model is a copy of a victim model. The victim
+model can be copied by model ﬁnetuning, pruning, or extraction, as discussed in Section III. We
+identify the following criteria for a reliable copyright protection method:
+在本节中，我们提出了 DEEPJUDGE，这是一种拟议的测试框架，旨在生成支持性证据，以确定
+嫌疑模型是否为受害者模型的副本。正如第三节所讨论的，受害者模型可以通过模型微调、剪
+枝或提取进行复制。我们确定了可靠版权保护方法的以下标准：
+
+1) Fidelity. The protection or ownership veriﬁcation process should not affect the utility of the
+owner model.
+1) 保真度。保护或所有权验证过程不应影响所有者模型的使用效能。
+
+Scholaread
+
+靠岸学术
+
+10
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+2) Effectiveness. The veriﬁcation should have high precision and recall in identifying stolen
+model copies.
+2) 有效性。该验证方法在识别被盗模型副本时应具备高精确率和高召回率。
+
+3) Efﬁciency. The veriﬁcation process should be efﬁcient, e.g., taking much less time than
+model training.
+3) 效率。验证过程应当高效，例如，其耗时应远少于模型训练。
+
+4) Robustness. The protection should be resilient to adaptive attacks.
+4) 鲁棒性。该保护机制应能抵御自适应攻击。
+
+DEEPJUDGE is a testing framework designed to satisfy all the above criteria. In the following
+three subsections, we will ﬁrst give an overview of DEEPJUDGE, then introduce its multilevel
+testing metrics and test case generation algorithms.
+DEEPJUDGE 是一个旨在满足上述所有标准的测试框架。在接下来的三个小节中，我们将首先概
+述 DEEPJUDGE，随后介绍其多级测试指标及测试用例生成算法。
+
+A. DEEPJUDGE Overview
+A. DEEPJUDGE 概述
+
+As illustrated in the bottom row of Fig. 1, DEEPJUDGE consists of two components and a ﬁnal
+judgement step: i) test case generation, ii) a set of multi-level distance metrics for testing, and iii)
+a thresholding and voting based judgement mechanism. Alg. 1 depicts the complete procedure of
+DEEPJUDGE with pseudocode. It takes the victim model O , a suspect model S , and a set of data
+D associated with the victim model as inputs and returns the values of the testing metrics as
+evidence as well as the ﬁnal judgement. The set of data D can be provided by the owner from
+either the training or testing set of the victim model. At the test case generation step, it selects a set
+of seeds from the input dataset D (Line 1) and carefully generates a set of extreme test cases from
+the seeds (Line 2). Based on the test cases generated, DEEPJUDGE computes the distance
+(dissimilarity) scores deﬁned by the testing metrics between the suspect and victim models (Line
+3). The ﬁnal judgement of whether the suspect is a copy of the victim can be made via a
+thresholding and voting mechanism according to the dissimilarity scores between the victim and a
+set of negative suspect models (Line 4).
+如图 1 下方所示，DEEPJUDGE 由两个组件及一个最终判定步骤组成：i) 测试用例生成，ii)
+一组用于测试的多级距离度量，以及 iii) 基于阈值和投票的判定机制。算法 1 用伪代码描述
+了 DEEPJUDGE 的完整流程。该方法以受害者模型 O 、可疑模型 S 以及与受害者模型相关联
+的数据集 D 作为输入，并返回测试度量值作为证据以及最终判定结果。数据集 D 可由所有
+者提供，既可以是受害者模型的训练集，也可以是其测试集。在测试用例生成步骤中，它从输
+入数据集 D 中选择一组种子（第 1 行），并根据这些种子精心生成一组极端测试用例（第
+
+Scholaread
+
+靠岸学术
+
+11
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+2 行）。基于生成的测试用例，DEEPJUDGE 计算由测试度量定义的、可疑模型与受害者模型之
+间的距离（差异性）得分（第 3 行）。通过根据受害者模型与一组负样本可疑模型之间的差异
+性得分，利用阈值和投票机制，可以最终判定可疑模型是否为受害者模型的副本（第 4 行）。
+
+B. Multi-level Testing Metrics
+B. 多级测试指标
+
+We ﬁrst introduce the testing metrics for two different settings respectively: white-box and blackbox. 1) White-box Setting: In this setting, DEEPJUDGE has full access to the internals (i.e.,
+intermediate layer outputs) and the ﬁnal probability vectors of the suspect model S . 2) Black-box
+Setting: In this setting, DEEPJUDGE can only query the suspect model S to obtain the probability
+vectors or the predicted labels. In both settings, we assume the model owner is willing to provide
+full access to the victim model O , including the training and test datasets, and the training details
+if necessary.
+我们首先分别介绍两种不同设置下的测试指标：白盒设置和黑盒设置。1) 白盒设置：在此设置
+下，DEEPJUDGE 可以完全访问可疑模型 S 的内部结构（即中间层输出）以及最终的概率向
+量。2) 黑盒设置：在此设置下，DEEPJUDGE 仅能通过查询可疑模型 S 来获取概率向量或预测
+标签。在这两种设置中，我们假设模型所有者愿意提供对受害者模型 O 的完全访问权限，包
+括训练集和测试集，以及必要时的训练细节。
+TABLE I: Proposed multi-level testing metrics.
+表 I：拟议的多级测试指标。
+
+The proposed testing metrics are summarized in Table I, with their suitable defense settings
+highlighted in the last column. DEEPJUDGE advocates evidence-based ownership veriﬁcation of
+DNNs via multi-level testing metrics that complement each other to produce more reliable
+judgement.
+所提出的测试指标总结于表 I 中，其适用的防御设置在最后一列中突出显示。DEEPJUDGE 提倡
+通过多级测试指标对 DNN 进行基于证据的所有权验证，这些指标相互补充，从而得出更可靠的
+判断。
+
+1) Property-level metrics: There is an abundant set of model properties that could be used to
+characterize the similarities between two models, such as the adversarial robustness property
+
+Scholaread
+
+靠岸学术
+
+12
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+[11], [4], [2], [27] and the fairness property [30]. Here, we consider the former and deﬁne the
+robustness distance to measure the adversarial robustness discrepancy between two models on
+the same set of test cases. We will test more properties in our future work.
+1) 属性级指标：存在大量可用于表征两个模型之间相似性的模型属性，例如对抗鲁棒性属性
+[11]、[4]、[2]、[27] 以及公平性属性 [30]。在此，我们考虑前者，并定义鲁棒性距离
+来衡量两个模型在同一测试集上的对抗鲁棒性差异。我们将在未来的工作中测试更多的属
+性。
+
+Denote the function represented by the victim model O by f , given an input xi and its ground
+truth label yi , an adversarial example x′i can be crafted by slightly perturbing xi towards
+maximizing the classiﬁcation error of f . This process is known as the adversarial attack, and
+f (x′i ) = yi indicates a successful attack. Adversarial examples can be generated using any
+existing adversarial attack methods such as FGSM [14] and PGD [28]. Given a set of test cases,
+we can obtain its adversarial version T = {x′1 , x′2 , · · · }, where x′i denotes the adversarial
+example of xi . The robustness property of model f can then be deﬁned as its accuracy on T :
+设受害者模型 O
+
+所表示的函数为 f ，给定输入 xi
+
+及其真实标签 yi ，可以通过对 xi 进
+′
+
+行微小扰动以最大化 f 的分类误差来构建对抗样本 x i。这一过程被称为对抗攻击，其中
+
+f (x′i ) = yi 表示攻击成功。对抗样本可以使用任何现有的对抗攻击方法生成，例如 FGSM
+[14] 和 PGD [28]。给定一组测试用例，我们可以获得其对抗版本 T = {x′1 , x′2 , · · · }，其中
+x′i 表示 xi 的对抗样本。模型 f 的鲁棒性属性随后可定义为其在 T 上的准确率：
+|T |
+
+1 X
+Rob(f, T ) =
+(f (x′i )) = yi ).
+|T | =1
+i
+
+Robustness Distance (RobD). Let fˆ be the suspect model, we deﬁne the robustness distance
+between f and fˆ by the absolute difference between the two models’ robustness:
+鲁棒性距离 (RobD)。设 fˆ
+与 fˆ
+
+为可疑模型，我们通过两个模型鲁棒性之间的绝对差值来定义 f
+
+之间的鲁棒性距离：
+RobD(f, fˆ, T ) = |Rob(fˆ, T ) − Rob(f, T )|.
+
+The intuition behind RobD is that model robustness is closely related to the decision boundary
+learned by the model through its unique optimization process, and should be considered as a type
+of ﬁngerprint of the model. RobD requires minimal knowledge of the model (only its output
+labels).
+RobD 的直觉在于，模型的鲁棒性与其通过独特优化过程所学习到的决策边界密切相关，并应被
+视为模型的一种指纹。RobD 对模型知识的要求极低（仅需其输出标签）。
+
+Scholaread
+
+靠岸学术
+
+13
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+2) Neuron-level metrics: Neuron-level metrics are suitable for white-box testing scenarios where
+the internal layers’ output of the model is accessible. Intuitively, the output of each neuron in a
+model follows its own statistical distribution, and the neuron outputs in different models
+should vary. Motivated by this, DEEPJUDGE uses the output status of neurons to capture the
+difference between two models and deﬁnes the following two neuron-level metrics NOD and
+NAD.
+2) 神经元级度量：神经元级度量适用于白盒测试场景，即模型内部层的输出是可访问的。直
+观上，模型中每个神经元的输出遵循其自身的统计分布，且不同模型中的神经元输出应有
+所差异。基于此，DEEPJUDGE利用神经元的输出状态来捕获两个模型之间的差异，并定义了
+以下两种神经元级度量：NOD和NAD。
+
+Neuron Output Distance (NOD). For a particular neuron nl,i with l being the layer index and
+i being the neuron index within the layer, we denote the neuron output function of the owner’s
+victim model and the suspect copy model by φl,i and φ̂l,i respectively. NOD measures the
+average neuron output difference between the two models over a given set T = {x1 , x2 , · · · } of
+test cases:
+神经元输出距离 (NOD)。对于特定的神经元 nl,i ，其中 l
+引，我们分别用 φl,i 和 φ̂l,i
+
+为层索引，i 为该层内的神经元索
+
+表示所有者受害者模型和可疑副本模型的神经元输出函数。NOD
+
+用于衡量两个模型在给定测试集 T = {x1 , x2 , · · · } 上的平均神经元输出差异：
+
+N OD(φl,i , φ̂l,i , T ) =
+
+1 X
+|φl,i (x) − φ̂l,i (x)|.
+|T | x∈T
+
+Neuron Activation Distance (NAD). Inspired by the Neuron Coverage [34] for testing deep
+learning models, NAD measures the difference in activation status (‘activated’ vs. ‘not activated’)
+between the neurons of two models. Speciﬁcally, for a given test case x ∈ T , the neuron nl,i is
+determined to be ‘activated’ if its output value φl,i (x) is larger than a prespeciﬁed threshold. The
+NAD between the two models with respect to neuron nl,i can then be calculated as:
+神经元激活距离 (Neuron Activation Distance, NAD)。受用于测试深度学习模型的神经元覆
+盖率 [34] 的启发，NAD 用于衡量两个模型神经元之间激活状态（“激活”与“未激活”）的
+差异。具体而言，对于给定的测试用例 x ∈ T，若神经元 nl,i 的输出值 φl,i (x) 大于预设
+阈值，则判定其为“激活”状态。两个模型关于神经元 nl,i 的 NAD 可计算如下：
+
+N AD(φl,i , φ̂l,i , T ) =
+
+1 X
+|S(φl,i (x)) − S(φ̂l,i (x))|,
+|T | x
+∈T
+
+where the step function S(φl,i (x)) returns 1 if φl,i (x) is greater than a certain threshold, 0
+otherwise.
+其中阶跃函数 S(φl,i (x))
+
+Scholaread
+
+靠岸学术
+
+在 φl,i (x)
+
+大于特定阈值时返回 1 ，否则返回 0 。
+
+14
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+3) Layer-level metrics: The layer-wise metrics in DEEPJUDGE take into account the output
+values of the entire layer in a DNN model. Compared with neuron-level metrics, layerlevel
+metrics provide a full-scale view of the intermediate layer output difference between two
+models.
+3) 层级指标：DEEPJUDGE 中的层级指标考虑了深度神经网络（DNN）模型中整个层的输出
+值。与神经元级指标相比，层级指标提供了两个模型之间中间层输出差异的全方位视图。
+
+Layer Output Distance (LOD). Given a layer index l , let f l and fˆl represent the layer output
+functions of the victim model and the suspect model, respectively. LOD measures the Lp -norm
+distance between the two models’ layer outputs:
+层输出距离 (LOD)。给定层索引 l ，令 f l 和 fˆl
+
+分别表示受害模型和可疑模型的层输出函
+
+p
+
+数。LOD 用于衡量两个模型层输出之间的 L -norm 距离：
+
+1 X l
+LOD(f l , fˆl , T ) =
+||f (x) − fˆl (x)||p ,
+|T | x∈T
+where || · ||p denotes the Lp -norm (p = 2 in our experiments). Layer Activation Distance
+(LAD). LAD measures the average NAD of all neurons within the same layer:
+其中 || · ||p 表示 Lp -norm （在我们的实验中 p = 2）。层激活距离 (Layer Activation
+Distance, LAD)。LAD 用于衡量同一层内所有神经元的平均 NAD：
+
+|Nl |
+X
+1
+LAD(f l , fˆl , T ) =
+N AD(φl,i , φ̂l,i , T ),
+|Nl | i=1
+where Nl is the total number of neurons at the l-th layer, and φl,i and φ̂l,i are the neuron output
+functions from f l and fˆl . Jensen-Shanon Distance (JSD). JSD [13] is a metric that measures
+the similarly of two probability distributions, and a small JSD value implies the two distributions
+are very similar. Let f L and fˆL denote the output functions (output layer) of the victim model
+and the suspect model, respectively. Here, we apply JSD to the output layer as follows:
+其中 Nl 是第 l 层神经元的总数，φl,i 和 φ̂l,i
+
+分别是来自 f l 和 fˆl
+
+的神经元输出函数。
+
+Jensen-Shannon 距离 (JSD)。JSD [13] 是一种衡量两个概率分布相似性的度量，较小的 JSD
+值意味着两个分布非常相似。令 f L 和 fˆL
+
+分别表示受害者模型和嫌疑模型的输出函数（输
+
+出层）。在此，我们将 JSD 应用于输出层，如下所示：
+
+JSD(f L , fˆL , T ) =
+
+Scholaread
+
+靠岸学术
+
+1 X
+K(f L (x), q) + K(fˆL (x), q),
+2|T | x∈T
+
+15
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+where q = (f L (x) + fˆL (x))/2 and K(·, ·) is the KullbackLeibler divergence. JSD quantiﬁes
+the similarity between two models’ output distributions, and is particularly more powerful against
+model extraction attacks where the suspect model is extracted based on the probability vectors
+(distributions) returned by the victim model.
+其中 q = (f L (x) + fˆL (x))/2 ，且 K(·, ·) 为 Kullback-Leibler 散度。JSD 量化了两个
+模型输出分布之间的相似性，在针对基于受害者模型返回的概率向量（分布）进行模型提取的
+模型提取攻击时，该指标尤为有效。
+
+Fig. 2: DEEPJUDGE uses adversarial examples of the victim model to probe the difference in models’ decision boundary.
+图 2：DEEPJUDGE 利用受害模型的对抗样本来探测模型决策边界之间的差异。
+
+C. Test Case Generation
+C. 测试用例生成
+
+To fully exercise the testing metrics deﬁned above, we need to magnify the similarities between a
+positive suspect and the victim model, while minimizing the similarities of a negative suspect to
+the victim model. In DEEPJUDGE, this is achieved by smart test case generation methods.
+Meanwhile, test case generation should respect the model accessibility in different defense
+settings, i.e., black-box vs. white-box.
+为了充分运用上述定义的测试指标，我们需要放大正向嫌疑模型与受害者模型之间的相似度，
+同时最小化负向嫌疑模型与受害者模型之间的相似度。在 DEEPJUDGE 中，这是通过智能测试用
+
+Scholaread
+
+靠岸学术
+
+16
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+例生成方法实现的。同时，测试用例的生成应考虑不同防御设置下的模型可访问性，即黑盒与
+白盒的区别。
+
+1) Black-box setting: When only the input and output of a suspect model are accessible, we
+populate the test set T using adversarial inputs generated by existing adversarial attack
+methods on the victim model. We consider three widely used adversarial attack methods,
+including Fast Gradient Sign Method (FGSM) [14], Projected Gradient Descent (PGD) [28],
+and Carlini & Wagner’s (CW) attack [4], where FGSM and PGD are L∞ -bounded
+adversarial methods, and CW is an L2 -bounded attack method. This gives us more diverse test
+cases with both L∞ - and L2 -norm perturbed adversarial test cases. The detailed description
+and exact parameters used for adversarial test case generation are provided in Appendix D.
+1) 黑盒设置：当仅能访问可疑模型的输入和输出时，我们使用针对受害者模型通过现有对抗
+攻击方法生成的对抗性输入来填充测试集 T。我们考虑了三种广泛使用的对抗攻击方法，
+包括快速梯度符号法 (FGSM) [14]、投影梯度下降法 (PGD) [28] 以及 Carlini & Wagner
+(CW) 攻击 [4]，其中 FGSM 和 PGD 是 L∞ -bounded
+
+的对抗方法，而 CW 是一种
+
+L2 -bounded 的攻击方法。这为我们提供了包含 L∞ - 和 L2 -norm 扰动对抗测试用例在
+内的更多样化的测试案例。有关对抗性测试用例生成的详细描述和确切参数，请参阅附录
+D。
+
+Fig. 2 illustrates the rationale behind using adversarial examples as test cases. Finetuned and
+pruned model copies are directly derived from the victim model, thus they share similar decision
+boundaries (purple line) as the victim model. However, the negative suspect models are trained
+from scratch on different data or with different initializations, thus having minimum or no
+overlapping with the victim model’s decision boundary. By subverting the model’s predictions,
+adversarial examples cross the decision boundary from one side to the other (we use untargeted
+adversarial examples). Although the extracted models by model extraction attacks are trained from
+scratch by the adversary, the training relies on the probability vectors returned by the victim
+model, which contains information about the decision boundary. This implies that the extracted
+model will gradually mimic the decision boundary of the victim model. From this perspective, the
+decision boundary (or robustness) based testing imposes a dilemma to model extraction
+adversaries: the better the extraction, the more similar the extracted model to the victim model,
+and the easier it to be identiﬁed by our decision boundary based testing.
+图 2 展示了使用对抗样本作为测试用例的基本原理。微调和剪枝后的模型副本直接衍生自受害
+者模型，因此它们与受害者模型共享相似的决策边界（紫色线）。然而，负面嫌疑模型是在不
+同数据上或使用不同初始化从头训练的，因此与受害者模型的决策边界几乎没有或完全没有重
+叠。通过颠覆模型的预测结果，对抗样本会跨越决策边界从一侧移动到另一侧（我们使用非定
+向对抗样本）。尽管模型提取攻击所提取的模型是由攻击者从头训练的，但其训练依赖于受害
+者模型返回的概率向量，其中包含了关于决策边界的信息。这意味着提取出的模型将逐渐模仿
+受害者模型的决策边界。从这个角度来看，基于决策边界（或鲁棒性）的测试为模型提取攻击
+
+Scholaread
+
+靠岸学术
+
+17
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+者带来了一个困境：提取效果越好，提取出的模型与受害者模型就越相似，也就越容易被我们
+基于决策边界的测试所识别。
+
+Fig. 3: DEEPJUDGE tests each neuron and generates a test case to explore the corner region of its output distribution.
+图3：DEEPJUDGE对每个神经元进行测试，并生成测试用例以探索其输出分布的边缘区域。
+
+2) White-box setting: In this case, the internals of the suspect model are accessible, thus a more
+ﬁne-grained approach for test case generation becomes feasible. As shown in Fig. 3, given a
+seed input and a speciﬁed layer, DEEPJUDGE generates one test case for each neuron, and
+the corner case of the neuron’s activation is of our particular interest.
+2) 白盒设置：在此情况下，可访问目标模型的内部结构，因此针对测试用例生成采用更细粒
+度的方法成为可能。如图 3 所示，给定一个种子输入和指定的层，DEEPJUDGE 为每个神经
+元生成一个测试用例，而我们特别关注该神经元激活的极端情况。
+
+The test generation algorithm is described in Alg. 2. It takes the owner’s victim model O and a
+set of selected seeds Seeds as input, and returns the set of generated test cases T . T is initialized
+to be empty (Line 1). The main content of the algorithm is a nested loop (Lines 2-13), in which for
+each neuron nl,i required by the metrics in Section IV-B, the algorithm searches for an input that
+activates the neuron’s output φl,i (x′ ) more than a threshold value. At each outer loop iteration,
+an input is sampled from the Seeds (Lines 3- 4). It is then iteratively perturbed in the inner loop
+following the neuron activation’s gradient update (Lines 6-7), until an input x′ that can satisfy the
+threshold condition is found and is added into the test suite T (Lines 8-11) or when the maximum
+number of iterations is reached. The parameter lr (Line 7) is used to control that the search space
+of the input with perturbation is close enough to its seed input. Finally, the generated test suite T
+is returned.
+测试生成算法如算法2所述。该算法以所有者的受害者模型O 和一组选定的种子Seeds作为输
+入，并返回生成的测试用例集T。T 被初始化为空（第1行）。该算法的主要内容是一个嵌套循
+环（第2-13行），其中对于IV-B节指标所要求的每个神经元nl,i ，算法都会搜索一个能使该神
+
+Scholaread
+
+靠岸学术
+
+18
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+经元输出φl,i (x′ ) 超过阈值的输入。在每次外层循环迭代中，从Seeds中采样一个输入（第3-4
+行）。随后在内层循环中，根据神经元激活的梯度更新对该输入进行迭代扰动（第6-7行），直
+到找到满足阈值条件的输入x′ 并将其添加到测试套件T 中（第8-11行），或者达到最大迭代次
+数。参数lr（第7行）用于控制带有扰动的输入搜索空间与其种子输入足够接近。最后，返回生
+成的测试套件T 。
+
+We discuss how to conﬁgure the speciﬁc threshold k for a neuron nl,i used in Alg. 2. Since the
+statistics may vary across different neurons, we pre-compute the threshold k based on the training
+data and the owner model, which is the maximum value (upper bound) of the corresponding
+neuron output over all training samples. The ﬁnal threshold value is then adjusted by a hyperparameter m to be used in Alg. 2 for more reasonable and adaptive thresholds. Note that the
+thresholds for all interested neurons can be calculated once by populating layer by layer across the
+model.
+我们讨论了如何配置算法 2 中神经元 nl,i 所使用的特定阈值 k 。由于统计数据在不同神经
+元间可能存在差异，我们基于训练数据和所有者模型预先计算阈值 k ，即该神经元输出在所有
+训练样本上的最大值（上限）。最终阈值由超参数 m
+
+进行调整，以便在算法 2 中使用，从
+
+而获得更合理且自适应的阈值。请注意，所有相关神经元的阈值可以通过在模型中逐层填充计
+算一次得出。
+
+D. Final Judgement
+D. 最终判定
+
+The judgment mechanism of DEEPJUDGE has two steps: thresholding and voting. The
+thresholding step determines a proper threshold for each testing metric based on the statistics of a
+set of negative suspect models (see Section V-A3 for more details). The voting step examines a
+suspect model against each testing metric, and gives it a positive vote if its distance to the victim
+model is lower than the threshold of that metric.
+DEEPJUDGE的判定机制包含两个步骤：阈值化与投票。阈值化步骤基于一组负面可疑模型的统计
+数据，为每个测试指标确定合适的阈值（详见第V-A3节）。投票步骤针对每个测试指标对可疑
+模型进行检验，若其与受害模型之间的距离低于该指标的阈值，则给予正面投票。
+
+Scholaread
+
+靠岸学术
+
+19
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+The lower a measured metric value, the more likely the suspect model is a copy of the victim,
+according to this metric. The ﬁnal judgment can then be made based on the votes: the suspect
+model will be identiﬁed as a positive suspect if it receives more positive votes, and a negative
+suspect otherwise.
+根据该指标，测得的度量值越低，可疑模型是受害者模型副本的可能性就越大。最终判断可基
+于投票结果做出：若可疑模型获得的肯定票数较多，则将其判定为阳性可疑对象，否则判定为
+阴性可疑对象。
+
+For each testing metric λ , we set the threshold adaptively using an ε-difference strategy.
+Speciﬁcally, we use one-tailed T-test to calculate the lower bound LBλ based on the statistics of
+the negative suspect models at the 99% conﬁdence level. If the measured difference λ(O, S, T ) is
+lower than LBλ , S will be a copy of O with high probability. The threshold for each metric λ
+is deﬁned as: τλ = αλ · LBλ , where αλ is a user-speciﬁed relaxing parameter controlling the
+sensitivity of the judgement. As αλ decreases, the false positive rate (the possibility of
+misclassifying a negative suspect as a stolen copy) will also increase. We empirically set α = 0.9
+for blackbox metrics and α = 0.6 for white-box metrics respectively, depending on the negative
+statistics.
+对于每个测试指标 λ ，我们采用 ε-差异策略自适应地设定阈值。具体而言，我们使用单尾 T
+检验，基于 99% 置信水平下的负面嫌疑模型统计数据计算下界 LBλ 。如果测得的差异 λ(O,
+S, T ) 低于 LBλ ，则 S 极大概率为 O 的副本。每个指标 λ 的阈值定义为：
+
+τλ = αλ · LBλ ，其中 αλ 是用户指定的用于控制判断灵敏度的松弛参数。随着 αλ 的减
+小，误报率（将负面嫌疑模型误分类为被盗副本的可能性）也会随之增加。根据负面统计数
+据，我们凭经验分别将黑盒指标的 α 设定为 0.9，将白盒指标的 α 设定为 0.6。
+
+DEEPJUDGE makes the ﬁnal judgement by voting below:
+
+Scholaread
+
+靠岸学术
+
+20
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+DEEPJUDGE 通过以下投票做出最终裁决：
+
+pcopy (O, S, T ) =
+
+
+1 X 
+λ(O, S, T ) ≤ τλ ,
+|Λ| Λ
+λ∈
+
+1
+
+where
+in the indicator function and Λ denotes the set of DEEPJUDGE testing metrics, i.e.,
+{RobD, NOD, NAD, LOD, LAD, JSD}. Note that, depending on the defense setting (white-box vs.
+black-box), only a subset of the testing metrics can be applied and the averaging can only be
+applied on the available metrics. DEEPJUDGE identiﬁes a positive suspect copy if pcopy is larger
+than 0.5 and a negative one otherwise. Arguably, voting is the most straightforward way of
+making the ﬁnal judgement. While this simple voting strategy works reasonably well in our
+experiments, we believe more advanced judgement rules can be developed for diverse real-world
+protection scenarios.
+其中
+
+1 为指示函数，Λ 表示 DEEPJUDGE 测试指标集，即 {RobD, NOD, NAD, LOD, LAD,
+
+JSD}。请注意，根据防御设置（白盒或黑盒）的不同，仅能应用测试指标的子集，且平均化操
+作仅能针对可用指标进行。若 pcopy 大于 0.5，则 DEEPJUDGE 将其识别为正向疑似副本，否
+则识别为负向副本。可以说，投票是做出最终判断最直接的方法。尽管这种简单的投票策略在
+我们的实验中表现尚可，但我们认为针对多样化的现实世界保护场景，可以开发出更先进的判
+断规则。
+
+E. DEEPJUDGE vs. Watermarking & Fingerprinting
+E. DEEPJUDGE 对比水印与指纹技术
+
+Here, we brieﬂy discuss why our testing approach is more favorable in certain settings and how it
+complements existing defense techniques. Table II summarizes the differences of DEEPJUDGE to
+existing watermarking and ﬁngerprinting methods, from three aspects: 1) whether the method is
+noninvasive (i.e., independent of model training); 2) whether it is particularly designed for or
+evaluated in different defense settings (i.e., white-box vs. black-box); and 3) whether the method
+is evaluated against different attacks (i.e., ﬁnetuning, pruning and extraction). DEEPJUDGE is
+training-independent, able to be ﬂexibly applied in either white-box or black-box settings, and
+evaluated (also proven to be robust) against all three types of common copyright attacks including
+model ﬁnetuning, pruning and extraction, with empirical evaluations and comparisons deferred to
+Section V-B3.
+在此，我们简要讨论为何我们的测试方法在特定环境下更具优势，以及它如何与现有的防御技
+术形成互补。表 II 从三个方面总结了 DEEPJUDGE 与现有水印和指纹识别方法的区别：1) 该
+方法是否为非侵入式（即独立于模型训练）；2) 该方法是否专门针对不同防御环境（即白盒与
+黑盒）进行设计或评估；以及 3) 该方法是否针对不同攻击（即微调、剪枝和提取）进行了评
+估。DEEPJUDGE 独立于训练过程，能够灵活应用于白盒或黑盒环境，并已针对包括模型微调、
+
+Scholaread
+
+靠岸学术
+
+21
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+剪枝和提取在内的所有三种常见版权攻击进行了评估（且被证明具有鲁棒性），相关的实证评
+估与对比分析将在第 V-B3 节中详述。
+TABLE II: A comparison of different copyright protection methods.
+表 II：不同版权保护方法的比较。
+
+Watermarking is invasive (training-dependent), whereas ﬁngerprinting and testing are noninvasive (training independent). The effectiveness of watermarking depends on how well the
+owner model memorizes the watermark and how robust the memorization is to different attacks.
+While watermarking can be robust to ﬁnetuning or pruning attacks [40], [47], it is particularly
+vulnerable to the emerging model extraction attack (see Section V-C2). This is because model
+extraction attacks only extract the key functionality of the model, however, watermarks are often
+task-irrelevant. Despite the above weaknesses, watermarking is the only technique that can embed
+the owner identity/signature into the model, which is beyond the functionalities of ﬁngerprinting
+or testing.
+水印技术具有侵入性（依赖于训练过程），而指纹识别和测试技术则不具侵入性（独立于训练
+过程）。水印技术的有效性取决于所有者模型对水印的记忆程度，以及该记忆对不同攻击的稳
+健性。尽管水印技术对于微调或剪枝攻击具有稳健性 [40], [47]，但它对新兴的模型提取攻击
+（见第V-C2节）尤为脆弱。这是因为模型提取攻击仅提取模型的核心功能，而水印通常与任务
+无关。尽管存在上述弱点，水印仍是唯一能够将所有者身份或签名嵌入模型的技术，这是指纹
+识别或测试技术所不具备的功能。
+
+Fingerprinting shares certain similarities with testing. However, they differ in their goals.
+Fingerprinting aims for “uniqueness”, i.e., a unique ﬁngerprint of the model, while testing aims for
+“completeness”, i.e., to test as many dimensions as possible to characterize not only the unique but
+also the common properties of the model. Arguably, effective ﬁngerprints are also valid black-box
+testing metrics. But as a testing framework, our DEEPJUDGE is not restricted to a particular
+metric or test case generation method. Our experiments in Section VI show that a single metric or
+ﬁngerprint is not sufﬁcient to handle the diverse and adaptive model stealing attacks. In Section
+VI-B, we will also show that our DEEPJUDGE can survive those adaptive attacks that break
+ﬁngerprinting by dynamically changing the test case generation strategy. We anticipate a longrunning arms race in deep learning copyright protection between model owners and adversaries,
+where watermarking, ﬁngerprinting and testing methods are all important for a comprehensive
+defense.
+
+Scholaread
+
+靠岸学术
+
+22
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+指纹识别与测试具有某些相似之处。然而，它们的目标有所不同。指纹识别旨在实现“唯一
+性”，即获取模型的唯一指纹，而测试旨在实现“完整性”，即通过测试尽可能多的维度，不
+仅表征模型的唯一属性，也表征其共有属性。可以说，有效的指纹也是有效的黑盒测试指标。
+但作为一种测试框架，我们的DEEPJUDGE并不局限于特定的指标或测试用例生成方法。我们在第
+六节中的实验表明，单一的指标或指纹不足以应对多样化且具有自适应性的模型窃取攻击。在
+第六节B部分中，我们还将展示我们的DEEPJUDGE能够通过动态改变测试用例生成策略，抵御那
+些破坏指纹识别的自适应攻击。我们预计在深度学习版权保护领域，模型所有者与攻击者之间
+将展开长期的军备竞赛，其中水印、指纹识别和测试方法对于实现全面防御都至关重要。
+
+V. EXPERIMENTS
+V. 实验
+
+We have implemented DEEPJUDGE as a self-contained toolkit in Python2. In the following, we
+ﬁrst evaluate the performance of DEEPJUDGE against model ﬁnetuning and model pruning
+(Section V-B), which are two threat scenarios extensively studied by watermarking methods [1],
+[9]. We then examine DEEPJUDGE against more challenging model extraction attacks in Section
+V-C. Finally, we test the robustness of DEEPJUDGE under adaptive attacks in Section VI.
+Overall, we evaluated DEEPJUDGE with 11 attack methods, 3 baselines, and over 300 deep
+learning models trained on 4 datasets.
+我们已将 DEEPJUDGE 实现为一个基于 Python2 的独立工具包。在下文中，我们首先评估了
+DEEPJUDGE 在模型微调和模型剪枝（第 V-B 节）这两种水印方法广泛研究的威胁场景下的性能
+[1], [9]。随后，我们在第 V-C 节中检验了 DEEPJUDGE 对抗更具挑战性的模型提取攻击的能
+力。最后，我们在第 VI 节中测试了 DEEPJUDGE 在自适应攻击下的鲁棒性。总体而言，我们使
+用 11 种攻击方法、3 种基准模型以及在 4 个数据集上训练的 300 多个深度学习模型对
+DEEPJUDGE 进行了评估。
+
+A. Experimental Setup
+A. 实验设置
+
+1) Datasets & Victim Models: We run the experiments on three image classiﬁcation datasets
+(i.e., MNIST [24], CIFAR10 [22] and ImageNet [36]) and one audio recognition dataset (i.e.,
+SpeechCommands [42]). The models used for the four datasets are summarized in Table III,
+including three convolutional architectures and one recurrent neural network. For each dataset,
+we divide the training data into two subsets. The ﬁrst subset (50% of the training examples) is
+used to train the victim model. More detailed experimental settings can be found in Appendix
+A.
+1) 数据集与受害者模型：我们在三个图像分类数据集（即 MNIST [24]、CIFAR10 [22] 和
+ImageNet [36]）以及一个音频识别数据集（即 SpeechCommands [42]）上进行了实验。四
+个数据集所使用的模型总结于表 [III] 中，包括三种卷积架构和一种循环神经网络。对于
+
+Scholaread
+
+靠岸学术
+
+23
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+每个数据集，我们将训练数据划分为两个子集。第一个子集（50% 的训练样本）用于训练
+受害者模型。更详细的实验设置可在附录 A 中找到。
+
+2) Positive suspect models: Positive suspect models are derived from the victim models via
+ﬁnetuning, pruning, or model extraction. These models are considered as stolen copies of the
+owner’s victim model. DEEPJUDGE should provide evidence for the victim to claim
+ownership.
+2) 正向嫌疑模型：正向嫌疑模型是通过微调、剪枝或模型提取等方式从受害者模型衍生而来
+的。这些模型被视为所有者受害者模型的被盗副本。DEEPJUDGE 应为受害者提供证据以主
+张其所有权。
+
+3) Negative suspect models: Negative suspect models have the same architecture as the victim
+models but are trained independently using either the remaining 50% of training data or the
+same data but with different random initializations. The negative suspect models serve as the
+control group to show that DEEPJUDGE will not claim wrong ownership. These models are
+also used to compute the testing thresholds (τ ). The same training pipeline and the setting are
+used to train the negative suspect models. Speciﬁcally, “Neg-1” are trained with different
+random initializations while “Neg-2” are trained using a separate dataset (the other 50% of
+training samples).
+3) 负面嫌疑模型：负面嫌疑模型与受害者模型具有相同的架构，但通过使用剩余50%的训练
+数据或使用相同数据但采用不同随机初始化方式进行独立训练。负面嫌疑模型作为对照
+组，旨在证明DEEPJUDGE不会做出错误的权属判定。这些模型也用于计算测试阈值（τ）。
+负面嫌疑模型的训练采用了与受害者模型相同的训练流程和设置。具体而言，“Neg-1”模
+型通过不同的随机初始化进行训练，而“Neg-2”模型则使用独立的数据集（其余50%的训
+练样本）进行训练。
+TABLE III: Datasets and victim models.
+表 III：数据集与受害者模型。
+
+4) Seed selection: Seed selection prepares the Seeds examples used to generate the test cases.
+Here, we apply the sampling strategy used in DeepGini [12] to select a set of highconﬁdence
+seeds from the test dataset (details are in Appendix B). The intuition is that high-conﬁdence
+seeds are well-learned by the victim model, thus carrying more unique features of the victim
+
+Scholaread
+
+靠岸学术
+
+24
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+model. More adaptive seed selection strategies are explored in the adaptive attack section VIB1.
+4) 种子选择：种子选择旨在准备用于生成测试用例的种子示例。在此，我们应用 DeepGini
+[12] 中使用的采样策略，从测试数据集中选择一组高置信度种子（详情见附录 B）。其直
+觉在于，高置信度种子已被受害者模型充分学习，因此携带了更多受害者模型的独特特
+征。关于更具自适应性的种子选择策略，将在自适应攻击章节 VI-B1 中进行探讨。
+
+5) Adversarial example generation: We use three classic attacks including FGSM [14], PGD
+[28] and CW [4] to generate adversarial test cases as introduced in Section IV-C1.
+5) 对抗样本生成：我们使用三种经典攻击方法，包括FGSM [14]、PGD [28]和CW [4]，以生
+成如第IV-C1节所述的对抗性测试用例。
+
+B. Defending Against Model Finetuning & Pruning
+B. 防御模型微调与剪枝
+
+As model ﬁnetuning and pruning threats are similar in processing the victim model (see Section
+III), we discuss them together here. These two are also the most extensively studied threats in
+prior watermarking works [1], [40].
+由于模型微调和剪枝威胁在处理受害者模型的方式上相似（见第三节），我们在此将它们一并
+讨论。这两种威胁也是先前水印研究中被探讨得最为广泛的威胁 [1], [40]。
+
+1) Attack strategies: Given a victim model and a small set of data in the same task domain, we
+consider the following four commonly used model ﬁnetuning & pruning strategies: a)
+Finetune the last layer (FT-LL). Update the parameters of the last layer while freezing all
+other layers. b) Finetune all layers (FT-AL). Update the parameters of the entire model. c)
+Retrain all layers (RT-AL). Re-initialize the parameters of the last layer then update the
+parameters of the entire model. d) Parameter pruning (P-r%). Prune r percentage of the
+parameters that have the smallest absolute values, then ﬁnetune the pruned model to restore
+the accuracy. We test both low (r=20%) and high (r=60%) pruning rates. Typical
+dataaugmentations are also used to strengthen the attacks. More details of these attacks are in
+Appendix C.
+1) 攻击策略：给定一个受害者模型和同一任务领域内的一小部分数据，我们考虑以下四种常
+用的模型微调与剪枝策略：a) 微调最后一层（FT-LL）。更新最后一层的参数，同时冻结
+所有其他层。b) 微调所有层（FT-AL）。更新整个模型的参数。c) 重训练所有层（RTAL）。重新初始化最后一层的参数，然后更新整个模型的参数。d) 参数剪枝（P-r%）。剪
+除绝对值最小的 r% 的参数，然后对剪枝后的模型进行微调以恢复精度。我们测试了低
+（r=20%）和高（r=60%）两种剪枝率。此外，还使用了典型的数据增强方法来加强攻击。
+关于这些攻击的更多细节请参阅附录 C。
+
+Scholaread
+
+靠岸学术
+
+25
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+2) Effectiveness of DEEPJUDGE: The results are presented separately for black-box vs. whitebox settings.
+2) DEEPJUDGE的有效性：针对黑盒与白盒环境分别呈现了实验结果。
+
+Black-box Testing. In this setting, only the output probabilities of the suspect model are
+accessible. Here, DEEPJUDGE uses the two black-box metrics: RobD and JSD. For both metrics,
+the smaller the value, the more similar the suspect model is to the victim model. Table IV reports
+the results of DEEPJUDGE on the four datasets. Note that we randomly repeat the experiment 6
+times for each ﬁnetuning or pruning attack and 12 times for independent training (as more
+negative suspect models will result in a more accurate judging threshold). Then, we report the
+average and standard deviation (in the form of a ± b) in each entry of Table IV. Clearly, all
+positive suspect models are more similar to the victim model with signiﬁcantly smaller RobD and
+JSD values than negative suspect models. Speciﬁcally, a low RobD value indicates that the
+adversarial examples generated on the victim model have a high transferability to the suspect
+model, i.e., its decision boundary is closer to the victim model. In contrast, the RobD values of the
+negative suspect models are much larger than that of the positives, which matches our intuition in
+Fig. 2.
+黑盒测试。在此设定下，仅可获取可疑模型的输出概率。在此，DEEPJUDGE 使用了两种黑盒指
+标：RobD 和 JSD。对于这两个指标，数值越小，表明可疑模型与受害者模型越相似。表 IV 报
+告了 DEEPJUDGE 在四个数据集上的结果。请注意，我们针对每次微调或剪枝攻击随机重复实验
+6 次，针对独立训练重复 12 次（因为更多的负样本可疑模型将产生更精确的判定阈值）。随
+后，我们在表 IV 的每个条目中报告了平均值和标准差（以 a ± b 的形式表示）。显然，所
+有正样本可疑模型的 RobD 和 JSD 值均显著更小，表明其与受害者模型更为相似。具体而言，
+较低的 RobD 值表明在受害者模型上生成的对抗样本对可疑模型具有较高的可迁移性，即其决
+策边界更接近受害者模型。相比之下，负样本可疑模型的 RobD 值远大于正样本，这与我们在
+图 2 中的直觉相符。
+
+To further conﬁrm the effectiveness of the proposed metrics, we show the ROC curve for a total of
+54 models (30 positive suspect models and 24 negative suspect models) for RobD and JSD in
+Figure 4. The AUC values are 1 for both metrics. Note that we omit the plots for the following
+white-box testing as the AUC values for all metrics are also 1.
+为了进一步证实所提指标的有效性，我们在图 4 中展示了针对 RobD 和 JSD 的总计 54 个模
+型（30 个正向疑似模型和 24 个负向疑似模型）的 ROC 曲线。两个指标的 AUC 值均为 1。请
+注意，我们省略了后续白盒测试的图表，因为所有指标的 AUC 值也均为 1。
+
+White-box Testing. In this setting, all intermediate-layer outputs of the suspect model are
+accessible. DEEPJUDGE can thus use the four white-box metrics (i.e., NOD, NAD, LOD,and
+LAD) to test the models. Table V reports the results on the four datasets. Similar to the two blackbox metrics, the smaller the white-box metrics, the more likely the suspect model is a stolen copy.
+As shown in Table V, there is a fundamental difference between the two sets (positive vs.
+
+Scholaread
+
+靠岸学术
+
+26
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+negative) of suspect models according to each of the four metrics. That is, the two sets of models
+are completely separable, leading to highly accurate detection of the positive copies. It is not
+surprising as white-box testing can collect more ﬁne-grained information from the suspect models.
+In both the black-box and white-box settings, the voting in DEEPJUDGE overwhelmingly
+supports the correct ﬁnal judgement (the ‘Copy?’ column).
+白盒测试。在此设定下，可访问可疑模型的所有中间层输出。因此，DEEPJUDGE 可以利用四种
+白盒指标（即 NOD、NAD、LOD 和 LAD）来测试模型。表 V 报告了四个数据集上的结果。与两
+种黑盒指标类似，白盒指标越小，可疑模型为被盗副本的可能性就越大。如表 V 所示，根据这
+四项指标中的每一项，两组（正样本与负样本）可疑模型之间存在本质差异。也就是说，这两
+组模型是完全可分的，从而实现了对正样本副本的高精度检测。这并不令人意外，因为白盒测
+试能够从可疑模型中收集更细粒度的信息。在黑盒和白盒两种设定下，DEEPJUDGE 中的投票结
+果均以压倒性优势支持最终的正确判断（“Copy?”列）。
+
+Combined Visualization. To better understand the power of DEEPJUDGE, we combine the
+black-box and white-box testing results for each suspect model into a single radar chart in Fig. 5.
+Each dimension of the radar chart corresponds to a similarity score given by one testing metric.
+For better visual effect, we normalize the values of the testing metrics into the range [0, 1], and the
+larger the normalized value, the more similar the suspect model to the victim. Thus, the ﬁlled area
+could be viewed as the accumulated supporting evidence by DEEPJUDGE metrics for
+determining whether the suspect model is a stolen copy. Clearly, DEEPJUDGE is able to
+accurately distinguish positive suspects from negative ones. Among the positive suspect models,
+the areas of RTAL and P-60% are noticeably smaller than the other two, meaning they are harder
+to detect. This is because these two attacks make the most parameter modiﬁcations to the victim
+model. Comparing the metrics, activation-based metrics (e.g., NAD) demonstrate better
+performance than output-based metrics (e.g., NOD), while white-box metrics are stronger than
+black-box metrics, especially against strong attacks like RTAL. In Appendix D, we also analyze
+the inﬂuencing factors including adversarial test case generation and layer selection (for
+computing the testing metrics) via several calibration experiments. An analysis of how different
+levels of ﬁnetuning or pruning affect DEEPJUDGE is presented in Appendix H.
+组合可视化。为了更好地理解 DEEPJUDGE 的效能，我们将每个可疑模型的黑盒与白盒测试结果
+整合至图 5 的雷达图中。雷达图的每个维度对应一个测试指标给出的相似度得分。为获得更好
+的视觉效果，我们将测试指标的数值归一化至 [0, 1] 区间，归一化后的数值越大，表示可疑
+模型与受害者模型越相似。因此，填充区域可被视为 DEEPJUDGE 指标为判定可疑模型是否为窃
+取副本所提供的累积支持证据。显然，DEEPJUDGE 能够准确区分正向可疑模型与负向可疑模
+型。在正向可疑模型中，RTAL 和 P-60% 的区域明显小于其他两个，这意味着它们更难被检
+测。这是因为这两种攻击对受害者模型进行了最多的参数修改。对比各项指标，基于激活的指
+标（如 NAD）表现优于基于输出的指标（如 NOD），且白盒指标强于黑盒指标，特别是在应对
+RTAL 等强攻击时。在附录 D 中，我们还通过若干校准实验分析了包括对抗性测试用例生成和
+层选择（用于计算测试指标）在内的影响因素。关于不同程度的微调或剪枝如何影响
+DEEPJUDGE 的分析详见附录 H。
+
+Scholaread
+
+靠岸学术
+
+27
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+f DEEPJUDGE
+
+Time Cost o
+. The time cost of generating test cases using 1k seeds is provided in
+appendix Table IX. For the black-box setting, we report the cost of PGD-based generation, while
+for the white-box setting, we report that of Algorithm 2. It shows that the time cost of white-box
+generation is slightly higher but is still very efﬁcient in practice. The maximum time cost occurs
+on the SpeechCommands dataset for white-box generation, which is ∼ 1 hours. This time cost is
+regarded as efﬁcient since test case generation is a one-time effort, and the additional time cost of
+scanning a suspect model with the test cases is almost negligible.
+
+.2
+
+DEEPJUDGE的时间成本。使用1k个种子生成测试用例的时间成本见附录表IX。对于黑盒设置，我
+们报告了基于PGD的生成成本，而对于白盒设置，我们报告了算法2的成本。结果表明，白盒生
+成的时间成本略高，但在实际应用中仍然非常高效。白盒生成在SpeechCommands数据集上的最
+大时间成本约为1.2小时。该时间成本被认为是高效的，因为测试用例生成是一次性工作，且使
+用测试用例扫描可疑模型所增加的时间成本几乎可以忽略不计。
+TABLE IV: Performance of DEEPJUDGE against model ﬁnetuning and pruning attacks in the black-box setting. PGD
+[28] is used to generate the adversarial test cases. ACC is the validation accuracy. For each metric, the values below
+(indicating ‘copy’) or above (indicating ‘not copy’) the threshold τλ (the last row) are highlighted in red (copy alert) and
+green (no alert), respectively. ‘Yes (2/2)’: two of the metrics vote for ‘copy’ (pcopy = 100%); ‘No (0/2)’: none of the
+metrics vote for ‘copy’ (pcopy = 0%) .
+表 IV：DEEPJUDGE 在黑盒设置下针对模型微调和剪枝攻击的性能。PGD [28] 被用于生成对抗性测试用例。ACC 为验
+证准确率。对于每个指标，低于（表示“复制”）或高于（表示“非复制”）阈值 τλ （最后一行）的值分别以红色
+（复制警报）和绿色（无警报）突出显示。“是 (2/2)”：两个指标均判定为“复制” (pcopy = 100%); “否
+(0/2)”：没有任何指标判定为“复制” (pcopy = 0%) 。
+
+Scholaread
+
+靠岸学术
+
+28
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Fig. 4: The detection ROC curves of metrics RobD and JSD on CIFAR-10 suspect models, and AU C = 1 for both metrics.
+图 4：在 CIFAR-10 可疑模型上指标 RobD 和 JSD 的检测 ROC 曲线，两种指标的 AUC 均为 1。
+
+Remark 1: DEEPJUDGE is effective and efﬁcient in identifying ﬁnetuning and pruning copies.
+注1：DEEPJUDGE在识别微调和剪枝副本方面既有效又高效。
+
+3) Comparison with existing techniques: We compare DEEPJUDGE with three state-of-the-art
+copyright defense methods against model ﬁnetuning and pruning attacks. More details of these
+defense methods can be found in Appendix E.
+3) 与现有技术的比较：我们将 DEEPJUDGE 与三种针对模型微调和剪枝攻击的最先进版权防
+御方法进行了比较。有关这些防御方法的更多详细信息，请参阅附录 E。
+
+Black-box: Comparison to Watermarking and Fingerprinting. DNNWatermarking [47] is a
+black-box watermarking method based on backdoors, and IPGuard [2] is a black-box
+ﬁngerprinting method based on targeted adversarial attacks. Here, we compare these two baselines
+with DEEPJUDGE in the black-box setting. For DNNWatermarking, we train the watermarked
+model (i.e., victim model) using additionally patched samples from scratch to embed the
+watermarks, and the TSA (Trigger Set Accuracy) of the suspect model is calculated for ownership
+veriﬁcation. IPGuard ﬁrst generates targeted adversarial examples for the watermarked model then
+calculates the MR (Matching Rate) (between the victim and the suspect) for veriﬁcation. For
+DEEPJUDGE, we only apply the RobD (robustness distance) metric here for a fair comparison.
+黑盒：与水印技术和指纹技术的比较。DNNWatermarking [47] 是一种基于后门的黑盒水印方
+法，而 IPGuard [2] 是一种基于目标对抗攻击的黑盒指纹方法。在此，我们在黑盒设置下将这
+两个基准方法与 DEEPJUDGE 进行比较。对于 DNNWatermarking，我们使用额外的补丁样本从头
+开始训练带水印的模型（即受害者模型）以嵌入水印，并计算可疑模型的触发集准确率（TSA）
+以进行所有权验证。IPGuard 首先为带水印的模型生成目标对抗样本，然后计算（受害者模型
+与可疑模型之间的）匹配率（MR）以进行验证。对于 DEEPJUDGE，为了公平比较，我们此处仅
+应用鲁棒性距离（RobD）度量。
+
+The left subﬁgure of Fig. 6 visualizes the results. DEEPJUDGE demonstrates the best overall
+performance in this black-box setting. DNNWatermarking and IPGuard fail to identify the
+positive suspect models duplicated by FT-AL, RTAL, P-20% and P-60%. Their scores (TSA and
+MR) drop drastically against these four attacks. This basically means that the embedded
+watermarks are completely removed, or the ﬁngerprint can no longer be veriﬁed. While for the
+RobD metric of DEEPJUDGE, the gap remains huge between the negative and positive suspects,
+demonstrating much better effectiveness to diverse ﬁnetuning and pruning attacks.
+图 6 的左侧子图展示了实验结果。DEEPJUDGE 在此黑盒设置下表现出最佳的整体性能。
+DNNWatermarking 和 IPGuard 未能识别出由 FT-AL、RTAL、P-20% 和 P-60% 复制的阳性可疑
+模型。针对这四种攻击，它们的得分（TSA 和 MR）均大幅下降。这基本上意味着嵌入的水印已
+
+Scholaread
+
+靠岸学术
+
+29
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+被完全移除，或者指纹已无法再被验证。而对于 DEEPJUDGE 的 RobD 指标，阴性与阳性可疑模
+型之间的差距依然巨大，证明了其对各种微调和剪枝攻击具有更好的有效性。
+
+White-box: Comparison to Watermarking. EmbeddingWatermark [40] is a white-box
+
+watermarking method based on signatures. It requires access to model parameters for signature
+extraction. We train the victim model with the embedding regularizer [40] from scratch to embed
+a 128-bits signature. The E (Bit Error Rate) is calculated and used to measure the veriﬁcation
+performance. The right subﬁgure of Fig. 6 visualizes the comparison results to two whitebox
+DEEPJUDGE metrics NOD and NAD. The three metrics demonstrate a comparable performance
+with NAD wins on 4 out of the 5 positive suspects. Note that the huge gap between the positives
+and negatives indicates that all metrics can correctly identify the positive suspects. Here, a single
+metric of DEEPJUDGE was able to achieve the same level of protection as
+EmbeddingWatermark.
+
+BR
+
+白盒：与水印技术的比较。EmbeddingWatermark [40] 是一种基于签名的白盒水印方法。该方
+法需要访问模型参数以提取签名。我们使用嵌入正则化器 [40] 从头训练受害者模型，以嵌入
+128 位的签名。误码率（BER）被计算并用于衡量验证性能。图 [6] 的右侧子图展示了与两种
+白盒 DEEPJUDGE 指标 NOD 和 NAD 的比较结果。这三个指标表现出相当的性能，其中 NAD 在
+5 个阳性嫌疑对象中的 4 个上表现更优。值得注意的是，阳性与阴性样本之间的巨大差距表
+明，所有指标均能正确识别阳性嫌疑对象。在此，DEEPJUDGE 的单一指标即可达到与
+EmbeddingWatermark 同等的保护水平。
+TABLE V: Performance of DEEPJUDGE against model ﬁnetuning and pruning attacks in the white-box setting.
+Algorithm 2 is used to generate the test cases. For each metric, the values below (indicating ‘copy’) or above (indicating
+‘not copy’) the threshold τλ (the last row) are highlighted in red (copy alert) and green (no alert) respectively. ‘Yes (4/4)’:
+all 4 metrics vote for ‘copy’ (pcopy = 100%); ‘No (0/4)’: none of the metrics vote for ‘copy’ (pcopy = 0%) .
+表 V：DEEPJUDGE 在白盒环境下针对模型微调和剪枝攻击的性能。算法 2 用于生成测试用例。对于每个指标，低于
+（表示“复制”）或高于（表示“非复制”）阈值 τλ （最后一行）的值分别以红色（复制警报）和绿色（无警报）突
+出显示。“是 (4/4)”：所有 4 个指标均投票为“复制” (pcopy = 100%); “否 (0/4)”：没有任何指标投票为“复
+制” (pcopy = 0%)
+
+Scholaread
+
+靠岸学术
+
+30
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Fig. 5: Similarities of different suspect models to the victim model on CIFAR-10 (left 3 columns) and SpeechCommands
+(right 3 columns). We use the orange line for the positive suspect models and the blue line for negatives. Each dimension
+of the radar chart corresponds to a similarity score given by one DEEPJUDGE metric. The similarity score is computed by
+ﬁrst normalizing the metric, e.g., RobD, to [0, 1] then taking 1 − RobD.
+图 5：不同可疑模型与受害者模型在 CIFAR-10（左侧 3 列）和 SpeechCommands（右侧 3 列）数据集上的相似度。
+我们使用橙色线条表示正向可疑模型，蓝色线条表示负向可疑模型。雷达图的每个维度对应一个由 DEEPJUDGE 指标给
+出的相似度得分。相似度得分的计算方法是先将指标（例如 RobD）归一化至 [0, 1]，然后取 1 − RobD。
+
+Remark 2: Compared to state-of-the-art defense methods, DEEPJUDGE performs better in the
+black-box setting and comparably in the white-box setting against model ﬁnetuning and pruning
+attacks, while not tampering with model training.
+注2：与现有最先进的防御方法相比，DEEPJUDGE在黑盒设置下表现更优，在白盒设置下针对模
+型微调和剪枝攻击的表现相当，且无需干扰模型训练过程。
+
+C. Defending Against Model Extraction
+C. 防御模型提取
+
+Model extraction (also known as model stealing) is considered to be a more challenging threat to
+DNN copyright. In this part, we evaluate DEEPJUDGE against model extraction attacks, which
+has not been thoroughly studied in prior work.
+模型提取（亦称为模型窃取）被认为是对深度神经网络（DNN）版权更具挑战性的威胁。在本部
+分中，我们评估了 DEEPJUDGE 对抗模型提取攻击的效果，该领域在既往研究中尚未得到充分探
+讨。
+
+1) Attack strategies: We consider model extraction with two different types of supporting data:
+auxiliary or synthetic (see Section III). We consider the following state-of-the-art model
+extraction attacks: a) JBA (Jacobian-Based Augmentation [33]) samples a set of seeds from
+the test dataset, then applies Jacobian-based data augmentation to synthesize more data from
+the seeds. b) Knockoff (Knockoff Nets [32]) works with an auxiliary dataset that shares
+similar attributes as the original training data used to train the victim model. c) ESA (ES
+Attack [45]) requires no additional data but a
+1) 攻击策略：我们考虑使用两种不同类型的辅助数据进行模型提取：辅助数据或合成数据
+（见第三节）。我们考虑以下最先进的模型提取攻击：a) JBA（基于雅可比矩阵的增强
+[33]）从测试数据集中采样一组种子，然后应用基于雅可比矩阵的数据增强，从这些种子
+
+Scholaread
+
+靠岸学术
+
+31
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+中合成更多数据。b) Knockoff（Knockoff Nets [32]）使用与训练受害者模型所用的原始
+训练数据具有相似属性的辅助数据集。c) ESA（ES Attack [45]）不需要额外数据，但
+
+huge amount of queries. ESA utilizes an adaptive gradientbased optimization algorithm to
+synthesize data from random noise. ESA could be applied in scenarios where it is hard to access
+the task domain data, such as personal health data. With the extracted data, the adversary can train
+a new model from scratch, assuming knowledge of the victim model’s architecture. The new
+model is considered as a successful stealing if its performance matches with the victim model.
+海量的查询。ESA 利用一种基于自适应梯度的优化算法，从随机噪声中合成数据。ESA 可应用
+于难以获取任务领域数据的场景，例如个人健康数据。在已知受害者模型架构的前提下，攻击
+者可以利用提取出的数据从零开始训练一个新模型。如果新模型的性能与受害者模型相当，则
+认为模型窃取成功。
+
+Fig. 6: DEEPJUDGE vs. three state-of-the-art copyright defense methods. Left: a comparison with two black-box
+methods [47], [2]; Right: a comparison with one white-box method [40]. The results are normalized into [0, 1] for better
+visualization. The higher the normalized value, the better the identiﬁcation of a positive suspect model.
+图 6：DEEPJUDGE 与三种最先进的版权防御方法的对比。左图：与两种黑盒方法 [47]、[2] 的比较；右图：与一种白
+盒方法 [40] 的比较。结果已归一化至 [0, 1] 区间以便于可视化。归一化值越高，说明对阳性可疑模型的识别效果越
+好。
+
+TABLE VI: Performance of DEEPJUDGE against model extraction attacks in the black-box setting. PGD [28] is used to
+generate adversarial test cases. ACC is the validation accuracy. For each metric, the values below (indicating ‘copy’) or
+above (indicating ‘not copy’) the threshold τλ (the last row) are highlighted in red (copy alert) and green (no alert),
+respectively. ‘Yes (2/2)’: two of the metrics vote for positive (pcopy = 100%); ‘No (0/2)’: none of the metrics vote for
+positive (pcopy = 0%) . See more details about the 3 extraction attacks in Appendix F.
+表 VI：DEEPJUDGE 在黑盒设置下针对模型提取攻击的性能。PGD [28] 被用于生成对抗性测试用例。ACC 为验证准确
+率。对于每一项指标，低于（表示“复制”）或高于（表示“非复制”）阈值 τλ （最后一行）的值分别以红色（复制
+警报）和绿色（无警报）突出显示。“Yes (2/2)”：两个指标均投票为阳性 (pcopy = 100%); “No (0/2)”：没有指
+标投票为阳性 (pcopy = 0%) 。有关 3 种提取攻击的更多详细信息，请参阅附录 F。
+
+2) Failure of watermarking: Our experiments in Section V-B show the effectiveness and
+robustness of watermarking to ﬁnetuning and pruning attacks. Unfortunately, here we show
+that the embedded watermarks can be removed by model extraction attacks. We show the
+results of DNNWatermarking and EmbeddingWatermark in Fig. 12. The extracted models by
+
+Scholaread
+
+靠岸学术
+
+32
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+different extraction attacks all differ greatly from the victim model according to either TSA
+(from DNNWatermarking) or BER (from EmbeddingWatermark). For example, the TSA
+value for the victim model is 100%, however, the TSA values for the three extracted copies
+are all below 1%. This basically means that the original watermarks are all erased in the
+extracted models. It will inevitably lead to failed ownership claims. This is somewhat not too
+surprising as watermarks are task-irrelevant contents and not the focus of model extraction.
+2) 水印失效：我们在第V-B节中的实验展示了水印在抵御微调和剪枝攻击方面的有效性和鲁
+棒性。然而，在此我们证明嵌入的水印可以通过模型提取攻击被移除。我们在图12中展示
+了DNNWatermarking和EmbeddingWatermark的结果。根据TSA（来自DNNWatermarking）或
+BER（来自EmbeddingWatermark）的评估，不同提取攻击所得到的模型与受害者模型均存在
+巨大差异。例如，受害者模型的TSA值为100%，而三个提取副本的TSA值均低于1%。这基本
+上意味着原始水印在提取出的模型中已被完全擦除。这将不可避免地导致所有权声明失
+败。考虑到水印是与任务无关的内容，且并非模型提取的重点，这一结果并不令人意外。
+
+3) Effectiveness of DEEPJUDGE: Table VI summarizes the results of DEEPJUDGE, which
+successfully identiﬁes all positive suspect models, except when the stolen copies (by JBA)
+have extremely poor performance with 15%, 44% and 55% lower accuracy than the
+corresponding victim model. We note that model extraction does not always work, and poorly
+performed extractions are less likely to pose a real
+3) DEEPJUDGE的有效性：表VI总结了DEEPJUDGE的评估结果。该方法成功识别了所有正向嫌疑
+模型，仅在被盗副本（通过JBA获取）性能极差，且准确率比相应的受害者模型低15%、44%
+和55%的情况下除外。我们注意到，模型提取并非总是有效，且性能较差的提取结果不太可
+能构成实质性威胁。
+
+threat. We also observe that DEEPJUDGE works better when the extraction is better, which
+therefore counters the ultimate perfect matching goal of model extraction attacks.
+威胁。我们还观察到，当提取效果更好时，DEEPJUDGE 的表现也更佳，这因此与模型提取攻击
+的最终完美匹配目标相抵触。
+
+Compared to model ﬁnetuning or pruning, the average RobD and JSD values on extracted models
+are relatively larger, meaning that the decision boundaries of extracted models are more different
+from that of the victim model. The reason is that extracted models are often trained from a random
+point, while ﬁnetuning only slightly shifts the original boundary of the victim model, as depicted
+in Fig. 2. As such, model extraction is more stealthy and more challenging for ownership
+veriﬁcation. Nonetheless, the two metrics RobD and JSD, can still reveal the unique similarities
+(smaller values) of the extracted models to the victim model: the better the extraction (higher
+accuracy of the extracted model), the lower the RobD and JSD values. This indicates that the
+extracted model behaves more similarly to the victim as its decision boundary gradually
+approaching that of the victim, and also highlights the unique advantage of DEEPJUDGE against
+
+Scholaread
+
+靠岸学术
+
+33
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+model extraction attacks. Note that JBA attack can only extract 50% of the original accuracy on
+either CIFAR-10 or SpeechCommands, which should not be considered as successful extractions.
+与模型微调或剪枝相比，提取模型上的平均 RobD 和 JSD 值相对较大，这意味着提取模型的决
+策边界与受害者模型的决策边界差异更大。其原因是提取模型通常从随机点开始训练，而微调
+仅轻微偏移了受害者模型的原始边界，如图 2 所示。因此，模型提取更具隐蔽性，对所有权验
+证而言也更具挑战性。尽管如此，RobD 和 JSD 这两个指标仍能揭示提取模型与受害者模型之
+间独特的相似性（较小的值）：提取效果越好（提取模型的准确率越高），RobD 和 JSD 的值
+就越低。这表明随着提取模型的决策边界逐渐接近受害者模型，其行为与受害者模型越发相
+似，同时也凸显了 DEEPJUDGE 在应对模型提取攻击方面的独特优势。需要注意的是，JBA 攻击
+在 CIFAR-10 或 SpeechCommands 上仅能提取出原始准确率的 50%，这不应被视为成功的提
+取。
+
+In Fig. 7, we further show the evolution of the RobD and JSD values throughout the entire
+extraction process of Knockoff, ESA and JBA attacks. We ﬁnd that both RobD (orange line) and
+JSD (red line) values decrease as the extraction progresses, again, except for JBA. This conﬁrms
+our speculation that, when tested by DEEPJUDGE, a better extracted model will expose more
+similarities to its victim. By contrast, we also study how these two values change during the
+training process of the negative model in Fig. 7, which shows that the independently trained
+negative suspect models tend to vary more from the victim model and produce higher RobD and
+JSD values.
+在图 7 中，我们进一步展示了在 Knockoff、ESA 和 JBA 攻击的整个提取过程中 RobD 和 JSD
+值的演变。我们发现，除 JBA 外，RobD（橙色线）和 JSD（红色线）的值均随提取过程的推进
+而降低。这证实了我们的推测，即当通过 DEEPJUDGE 进行测试时，提取效果越好的模型与受害
+者模型表现出的相似性越高。相比之下，我们还在图 7 中研究了这两个值在负样本模型训练过
+程中的变化，结果表明，独立训练的负样本嫌疑模型往往与受害者模型差异更大，并产生更高
+的 RobD 和 JSD 值。
+
+Scholaread
+
+靠岸学术
+
+34
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Fig. 7: The RobD (orange line) and JSD (red line) scores between the victim and extracted models throughout the entire
+extraction procedure (deﬁned by sample sizes, epochs or rounds) on MNIST.
+图 7：在 MNIST 数据集上，整个模型提取过程（由样本量、训练轮数或迭代次数定义）中，受害者模型与提取模型之
+间的 RobD（橙色线）和 JSD（红色线）得分。
+
+Remark 3: Model extraction attacks are more challenging than ﬁnetuning or pruning attacks,
+however, DEEPJUDGE can still correctly identify those successful extractions. Moreover, the
+better the extraction, the easier the extracted model will be identiﬁed by DEEPJUDGE as a stolen
+copy.
+注3：模型提取攻击比微调或剪枝攻击更具挑战性，然而，DEEPJUDGE 仍然能够准确识别出这些
+成功的提取行为。此外，提取效果越好，被 DEEPJUDGE 识别为被盗副本的可能性就越高。
+
+VI. ROBUSTNESS TO ADAPTIVE ATTACKERS
+VI. 对自适应攻击者的鲁棒性
+
+In this section, we explore potential adaptive attacks to DEEPJUDGE based on the adversary’s
+knowledge of DEEPJUDGE: 1) the adversary knows the testing metrics and the test cases, or 2)
+the adversary only knows the testing metrics. Contrast evaluation of watermarking &
+ﬁngerprinting against similar adaptive attacks are in Appendix G.
+在本节中，我们根据攻击者对 DEEPJUDGE 的了解程度，探讨了针对 DEEPJUDGE 的潜在自适应
+攻击：1) 攻击者了解测试指标和测试用例；或 2) 攻击者仅了解测试指标。关于水印和指纹技
+术针对类似自适应攻击的对比评估，请参阅附录 G。
+
+A. Knowing Both Testing Metrics and Test Cases
+A. 同时获知测试指标与测试用例
+
+In this threat model, the adversary has full knowledge of DEEPJUDGE including the testing
+metrics Λ and the secret test cases T . We also assume the adversary has a subset of clean data.
+In DEEPJUDGE, we have two test settings, i.e., whitebox testing and black-box testing. The two
+testings differ in the testing metrics and the generated test cases (see examples in Fig. 17). The
+black-box test cases are labeled. Therefore, the adversary can mix T into its clean subset to
+ﬁnetune the stolen model to have large testing distances (i.e., black-box testing metrics RobD and
+JSD) while maintaining good classiﬁcation performance. This will fool DEEPJUDGE to identify
+the stolen model to be signiﬁcantly different from the victim model. This adaptive attack against
+black-box testing is denoted by Adapt-B. Since the white-box test cases are unlabeled, the
+adversary can use the predicted labels (by the victim model) as ground-truth and ﬁnetunes the
+stolen model following a similar procedure as Adapt-B. This attack against white-box testing is
+denoted by Adapt-W. Note that the sufﬁx ‘-B/-W’ marks the target testing setting to attack, while
+both attacks are white-box adaptive attacks knowing all the information.
+
+Scholaread
+
+靠岸学术
+
+35
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+在此威胁模型中，攻击者完全知晓 DEEPJUDGE，包括测试指标 Λ 和秘密测试用例 T 。我们还
+假设攻击者拥有部分干净的数据集。在 DEEPJUDGE 中，我们有两种测试设置，即白盒测试和黑
+盒测试。这两种测试在测试指标和生成的测试用例上有所不同（参见图 17 中的示例）。黑盒
+测试用例是带有标签的。因此，攻击者可以将 T 混入其干净的数据子集中，对被窃取的模型
+进行微调，使其在保持良好分类性能的同时，具有较大的测试距离（即黑盒测试指标 RobD 和
+JSD）。这将欺骗 DEEPJUDGE，使其将该被窃取的模型识别为与受害者模型存在显著差异。这种
+针对黑盒测试的自适应攻击被记为 Adapt-B。由于白盒测试用例没有标签，攻击者可以使用
+（受害者模型）预测的标签作为真值，并按照类似于 Adapt-B 的流程对被窃取的模型进行微
+调。这种针对白盒测试的攻击被记为 Adapt-W。请注意，后缀“-B/-W”标记了所攻击的目标测
+试设置，而这两种攻击均为知晓所有信息的白盒自适应攻击。
+
+Fig. 8: Detection ROC curve of RobD with exposed (left) and new (right) test cases against Adapt-B attack on CIFAR-10.
+图 8：RobD 在 CIFAR-10 数据集上针对 Adapt-B 攻击的检测 ROC 曲线，左侧为已知测试用例，右侧为新测试用例。
+
+The results of DEEPJUDGE using the exposed test cases T are reported in Table VII. It shows
+that: 1) DEEPJUDGE is robust to Adapt-W, which fails to maximize the output distance and
+activation distance simultaneously nor maintaining the original classiﬁcation accuracy; 2) though
+DEEPJUDGE is not robust to Adapt-B when the test cases are exposed with labels, it can easily
+recover the performance with new test cases generated with different seeds (see the ROC curves
+on the exposed and new test cases in Fig. 8); and 3) DEEPJUDGE can still correctly identify the
+stolen copies by Adapt-B when combining black-box and white-box testings (the ﬁnal judgements
+are all correct). Comparing the non-trivial effort of retraining/ﬁnetuning a model to the efﬁcient
+generation of new test cases, DEEPJUDGE holds a clear advantage in the arms race against
+ﬁnetuning-based adaptive attacks.
+使用暴露测试用例 T 的 DEEPJUDGE 结果如表 VII 所示。结果表明：1) DEEPJUDGE 对 AdaptW 具有鲁棒性，该攻击方法既无法同时最大化输出距离和激活距离，也无法维持原始的分类准
+确率；2) 尽管当测试用例带有标签暴露时，DEEPJUDGE 对 Adapt-B 不具备鲁棒性，但通过使
+用不同随机种子生成的新测试用例，它可以轻松恢复性能（参见图 8 中关于暴露测试用例和新
+测试用例的 ROC 曲线）；3) 当结合黑盒与白盒测试时，DEEPJUDGE 仍能正确识别由 Adapt-B
+窃取的副本（最终判定结果均正确）。与重新训练/微调模型所需的大量工作相比，DEEPJUDGE
+在生成新测试用例方面具有高效性，这使其在针对基于微调的自适应攻击的军备竞赛中占据明
+显优势。
+
+Scholaread
+
+靠岸学术
+
+36
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+It is noteworthy that Adapt-W did not break all white-box metrics of DEEPJUDGE, since the
+mechanism of white-box testing is robust. Speciﬁcally, black-box testing characterizes the
+behaviors of the output layer, while white-box testing characterizes the internal behaviors of more
+shallow layers. Due to the over-parameterization property of DNNs, it is relatively easy to ﬁnetune the model to overﬁt the set of black-box test cases, subverting the results of the black-box
+metrics. However, in white-box testing, changing the activation status of all hidden neurons on the
+set of white-box test cases is almost impossible without completely retraining the model.
+Therefore, white-box testing is inherently more robust to adaptive attacks, especially when the test
+cases are exposed.
+值得注意的是，Adapt-W 并未破坏 DEEPJUDGE 的所有白盒指标，因为白盒测试的机制具有鲁棒
+性。具体而言，黑盒测试表征输出层的行为，而白盒测试则表征更浅层的内部行为。由于深度
+神经网络（DNN）的过参数化特性，通过微调模型以过拟合黑盒测试用例集从而颠覆黑盒指标的
+结果相对容易。然而，在白盒测试中，若不完全重新训练模型，几乎不可能改变所有隐藏神经
+元在白盒测试用例集上的激活状态。因此，白盒测试对自适应攻击具有天然的鲁棒性，尤其是
+在测试用例已知的情况下。
+
+B. Knowing Only the Testing Metrics
+B. 仅获知测试指标
+
+In this threat model, the adversary can still adapt in different ways. We consider two adaptive
+attacks: adversarial training targeting on black-box testing and a general transfer learning attack
+on white-box testing, respectively.
+在此威胁模型中，攻击者仍然可以通过不同方式进行适应。我们分别考虑了两种自适应攻击：
+针对黑盒测试的对抗性训练，以及针对白盒测试的通用迁移学习攻击。
+
+1) Blind adversarial training: Since our black-box testing mainly relies on probing the decision
+
+boundary difference using adversarial test cases, the adversary may utilize adversarial training
+to improve the robustness of the stolen copy. Given the PGD parameters and a subset of clean
+data (20% of the original training data), the adversary iteratively trains the stolen model to
+smooth the model decision boundaries following [28]. This type of adaptive attack is denoted
+by AdvTrain. As Table VII shows, it can indeed circumvent our black
+
+1) 盲对抗训练：由于我们的黑盒测试主要依赖于利用对抗性测试用例来探测决策边界的差
+异，攻击者可能会利用对抗训练来提高被窃取模型的鲁棒性。给定PGD参数和一部分干净数
+据（原始训练数据的20%），攻击者按照[28]的方法迭代训练被窃取的模型，以平滑模型决
+策边界。这种类型的自适应攻击被记为AdvTrain。如表[VII]所示，它确实可以规避我们的
+黑盒检测。
+-
+
+box testing, with a sacriﬁce of ∼ 10% performance (a phenomenon known as accuracy-robustness
+trade-off [39], [46]). However, interestingly, if we replace the high-conﬁdence seeds used in
+
+Scholaread
+
+靠岸学术
+
+37
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+DEEPJUDGE with low-conﬁdence seeds, DEEPJUDGE becomes effective again (as shown in
+Fig. 9). One possible reason is that, compared to high-conﬁdence seeds, these lowconﬁdence seeds
+are natural boundary (hard) examples that are close to the decision boundary, thus can generate
+more test cases to cross the adversarially smoothed decision boundary within certain perturbation
+budget. Examples of high/low conﬁdence test seeds are provided in Fig. 15. It is also worth
+mentioning that our white-box testing still performs well in this case. Overall, DEEPJUDGE is
+robust to Adv-Train or at least can be made robust by efﬁciently updating the seeds.
+黑盒测试，并牺牲了约 10% 的性能（这种现象被称为准确性与鲁棒性的权衡 [39], [46]）。
+然而，有趣的是，如果我们用低置信度种子替换 DEEPJUDGE 中使用的高置信度种子，
+DEEPJUDGE 会再次变得有效（如图 [9] 所示）。一个可能的原因是，与高置信度种子相比，这
+些低置信度种子是接近决策边界的自然边界（困难）样本，因此可以在一定的扰动预算内生成
+更多的测试用例来跨越对抗平滑后的决策边界。高/低置信度测试种子的示例见图 [15]。值得
+一提的是，我们的白盒测试在这种情况下仍然表现良好。总的来说，DEEPJUDGE 对对抗训练
+（Adv-Train）具有鲁棒性，或者至少可以通过高效更新种子使其具备鲁棒性。
+TABLE VII: Performance of DEEPJUDGE against several adaptive attacks on the CIFAR-10 dataset. Adapt-B: adaptive
+attack against black-box testing; Adapt-W: adaptive attack against white-box testing; Adv-Train: adversarial training, VTL:
+vanilla transfer learning. For each metric, the values below (indicating ‘copy’) or above (indicating ‘not copy’) the
+threshold τλ (the last row) are highlighted in red (copy alert) and green (no alert) respectively.
+表 VII：DEEPJUDGE 在 CIFAR-10 数据集上针对多种自适应攻击的性能表现。Adapt-B：针对黑盒测试的自适应攻击；
+Adapt-W：针对白盒测试的自适应攻击；Adv-Train：对抗训练；VTL：普通迁移学习。对于每一项指标，低于（表
+示“复制”）或高于（表示“非复制”）阈值 τλ （最后一行）的数值分别以红色（复制警报）和绿色（无警报）高亮
+显示。
+
+Fig. 9: Detection ROC curve of RobD with adversarial test cases generated from high-conﬁdence (left) or low-conﬁdence
+seeds (right) against Adv-Train attack on CIFAR-10.
+图 9：在 CIFAR-10 数据集上，针对 Adv-Train 攻击，RobD 的检测 ROC 曲线。对抗测试用例分别由高置信度（左）
+或低置信度（右）种子生成。
+
+Scholaread
+
+靠岸学术
+
+38
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+2) Transfer learning: The adversary may transfer the stolen copy of the victim model to a new
+dataset. The adversary exploits the main structure of the victim model as a backbone and adds
+more layers to it. Here, we test a vanilla transfer learning (VTL) strategy from the 10-class
+CIFAR-10 to a 5- class SVHN [31]. The last layer of the CIFAR-10 victim model is ﬁrst
+replaced by a new classiﬁcation layer. We then ﬁne-tune all layers on the subset of SVHN
+data. Note that, in this setting, the black-box metrics are no longer feasible since the suspect
+model has different output dimensions to the victim model, however, the white-box metrics
+can still be applied since the shallow layers are kept. The results are reported in Table VII.
+Remarkably, DEEPJUDGE succeeds in identifying transfer learning attacks with distinctively
+low testing distances and an AU C = 1.
+2) 迁移学习：攻击者可以将窃取的受害者模型副本迁移至新的数据集。攻击者利用受害者模
+型的主体结构作为骨干网络，并为其添加更多层。在此，我们测试了一种从10类CIFAR-10
+到5类SVHN的普通迁移学习（VTL）策略[31]。首先将CIFAR-10受害者模型的最后一层替换
+为一个新的分类层，随后在SVHN数据的子集上对所有层进行微调。需要注意的是，在此设
+置下，由于可疑模型的输出维度与受害者模型不同，黑盒指标不再适用；然而，由于保留
+了浅层网络，白盒指标仍然有效。结果如表VII所示。值得注意的是，DEEPJUDGE成功识别
+出了迁移学习攻击，其测试距离极低，且AUC = 1。
+
+In one recent work [29], it was observed that the knowledge of the victim model could be
+transferred to the stolen models.
+在近期的一项研究 [29] 中，研究人员观察到受害者模型的知识可以迁移至被窃取的模型中。
+
+Dataset Inference (DI) technique was then proposed to probe whether the victim’s knowledge (i.e.,
+private training data) is preserved in the suspect model. We believe such knowledgelevel testing
+metrics could also be incorporated into DEEPJUDGE to make it more comprehensive. An analysis
+of how different levels of transfer learning could affect DEEPJUDGE can be found in Appendix
+H.
+随后提出了数据集推理（Dataset Inference, DI）技术，旨在探测受害者模型的知识（即私有
+训练数据）是否被保留在嫌疑模型中。我们认为，此类知识层面的测试指标也可以被纳入
+DEEPJUDGE，以使其更加全面。关于不同程度的迁移学习如何影响 DEEPJUDGE 的分析，请参见
+附录 H。
+
+Remark 4: DEEPJUDGE is fairly robust to adversarial ﬁnetuning, adversarial training or transfer
+learning based adaptive attacks, although sometimes it needs to regenerate the seeds or test cases.
+注4：DEEPJUDGE 对基于对抗性微调、对抗性训练或迁移学习的自适应攻击具有相当的鲁棒性，
+尽管有时需要重新生成种子或测试用例。
+
+VII. CONCLUSION
+VII. 结论
+
+Scholaread
+
+靠岸学术
+
+39
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+In this work, we proposed DEEPJUDGE, a novel testing framework for copyright protection of
+deep learning models. The core of DEEPJUDGE is a family of multi-level testing metrics that
+characterize different aspects of similarities between the victim model and a suspect model.
+Efﬁcient and ﬂexible test case generation methods are also developed in DEEPJUDGE to help
+boost the discriminating power of the testing metrics. Compared to watermarking methods,
+DEEPJUDGE does not need to tamper with the model training process. Compared to
+ﬁngerprinting methods, it can defend more diverse attacks and is more resistant to adaptive
+attacks. DEEPJUDGE is applicable in both black-box and white-box settings against model
+ﬁnetuning, pruning and extraction attacks. Extensive experiments on multiple benchmark datasets
+demonstrate the effectiveness and efﬁciency of DEEPJUDGE. We have implemented
+DEEPJUDGE as a self-contained opensource toolkit. As a generic testing framework, new testing
+metrics or test case generation methods can be effortlessly incorporated into DEEPJUDGE to help
+defend future threats to deep learning copyright protection.
+在这项工作中，我们提出了DEEPJUDGE，这是一种用于深度学习模型版权保护的新型测试框架。
+DEEPJUDGE的核心是一系列多级测试指标，用于表征受害者模型与可疑模型之间不同层面的相似
+性。DEEPJUDGE还开发了高效且灵活的测试用例生成方法，以帮助增强测试指标的判别能力。与
+水印方法相比，DEEPJUDGE无需篡改模型训练过程。与指纹识别方法相比，它能够防御更多样化
+的攻击，并对自适应攻击具有更强的抵抗力。DEEPJUDGE适用于黑盒和白盒环境，可针对模型微
+调、剪枝和提取攻击进行防御。在多个基准数据集上的广泛实验证明了DEEPJUDGE的有效性和高
+效性。我们已将DEEPJUDGE实现为一个独立的开源工具包。作为一个通用的测试框架，新的测试
+指标或测试用例生成方法可以轻松地整合到DEEPJUDGE中，以帮助防御未来对深度学习版权保护
+的威胁。
+
+ACKNOWLEDGEMENT
+致谢
+
+We are grateful to the anonymous reviewers and shepherd for their valuable comments. This
+research was supported by the Key R&D Program of Zhejiang (2022C01018) and the NSFC
+Program (62102359, 61833015).
+我们感谢匿名审稿人和责任编辑提出的宝贵意见。本研究得到了浙江省重点研发计划
+（2022C01018）和国家自然科学基金项目（62102359, 61833015）的支持。
+
+REFERENCES
+参考文献
+
+[1] Yossi Adi, Carsten Baum, Moustapha Cisse, Benny Pinkas, and Joseph Keshet. Turning your
+weakness into a strength: Watermarking deep neural networks by backdooring. In USENIX
+Security, pages 1615– 1631, 2018.
+
+Scholaread
+
+靠岸学术
+
+40
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+[2] Xiaoyu Cao, Jinyuan Jia, and Neil Zhenqiang Gong. IPGuard: Protecting intellectual property
+of deep neural networks via ﬁngerprinting the classiﬁcation boundary. In Asia CCS, pages 14–25,
+2021.
+[3] Nicholas Carlini, Matthew Jagielski, and Ilya Mironov. Cryptanalytic extraction of neural
+network models. In CRYPTO, pages 189–218. Springer, 2020.
+[4] Nicholas Carlini and David Wagner. Towards evaluating the robustness of neural networks. In
+S&P, pages 39–57. IEEE, 2017.
+[5] Chenyi Chen, Ari Seff, Alain Kornhauser, and Jianxiong Xiao. DeepDriving: Learning
+affordance for direct perception in autonomous driving. In ICCV, pages 2722–2730, 2015.
+[6] Keunwoo Choi, Deokjin Joo, and Juho Kim. Kapre: On-gpu audio preprocessing layers for a
+quick implementation of deep neural network models with keras. In Machine Learning for Music
+Discovery Workshop at ICML, 2017.
+[7] Ronan Collobert, Jason Weston, L´ eon Bottou, Michael Karlen, Koray Kavukcuoglu, and
+Pavel Kuksa. Natural language processing (almost) from scratch. Journal of machine learning
+research, 12(ARTICLE):2493–2537, 2011.
+[8] Jacson Rodrigues Correia-Silva, Rodrigo F Berriel, Claudine Badue, Alberto F de Souza, and
+Thiago Oliveira-Santos. Copycat CNN: Stealing knowledge by persuading confession with
+random non-labeled data. In IJCNN, pages 1–8. IEEE, 2018.
+[9] Bita Darvish Rouhani, Huili Chen, and Farinaz Koushanfar. DeepSigns: an end-to-end
+watermarking framework for ownership protection of deep neural networks. In ASPLOS, pages
+485–497, 2019.
+[10] Lixin Fan, Kam Woh Ng, and Chee Seng Chan. Rethinking deep neural network ownership
+veriﬁcation: Embedding passports to defeat ambiguity attacks. 2019.
+[11] Alhussein Fawzi, Seyed-Mohsen Moosavi-Dezfooli, and Pascal Frossard. The robustness of
+deep networks: A geometrical perspective. IEEE Signal Processing Magazine, 34(6):50–62, 2017.
+[12] Yang Feng, Qingkai Shi, Xinyu Gao, Jun Wan, Chunrong Fang, and Zhenyu Chen.
+DeepGini: prioritizing massive tests to enhance the robustness of deep neural networks. In ISSTA,
+pages 177–188, 2020.
+[13] Bent Fuglede and Flemming Topsoe. Jensen-shannon divergence and hilbert space
+embedding. In International Symposium on Information Theory, page 31. IEEE, 2004.
+
+Scholaread
+
+靠岸学术
+
+41
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+[14] Ian J Goodfellow, Jonathon Shlens, and Christian Szegedy. Explaining and harnessing
+adversarial examples. arXiv preprint arXiv:1412.6572, 2014.
+[15] Alex Graves, Abdel-rahman Mohamed, and Geoffrey Hinton. Speech recognition with deep
+recurrent neural networks. In ICASSP, pages 6645–6649. IEEE, 2013.
+[16] Tianyu Gu, Kang Liu, Brendan Dolan-Gavitt, and Siddharth Garg. BadNets: Evaluating
+backdooring attacks on deep neural networks. IEEE Access, 7:47230–47244, 2019.
+[17] Shangwei Guo, Tianwei Zhang, Han Qiu, Yi Zeng, Tao Xiang, and Yang Liu. The hidden
+vulnerability of watermarking for deep neural networks. arXiv preprint arXiv:2009.08697, 2020.
+[18] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image
+recognition. In CVPR, pages 770–778, 2016.
+[19] Matthew Jagielski, Nicholas Carlini, David Berthelot, Alex Kurakin, and Nicolas Papernot.
+High accuracy and high ﬁdelity extraction of neural networks. In USENIX Security, pages 1345–
+1362, 2020.
+[20] Hengrui Jia, Christopher A Choquette-Choo, Varun Chandrasekaran, and Nicolas Papernot.
+Entangled watermarks as a defense against model extraction. In USENIX Security, 2021.
+[21] Mika Juuti, Sebastian Szyller, Samuel Marchal, and N Asokan. PRADA: protecting against
+dnn model stealing attacks. In EuroS&P, pages 512– 527. IEEE, 2019.
+[22] Alex Krizhevsky, Geoffrey Hinton, et al. Learning multiple layers of features from tiny
+images. 2009.
+[23] Erwan Le Merrer, Patrick Perez, and Gilles Tr´ edan. Adversarial frontier stitching for remote
+neural network watermarking. Neural Computing and Applications, 32(13):9233–9244, 2020.
+[24] Yann LeCun, Corinna Cortes, and CJ Burges. MNIST handwritten digit database. 2010.
+[25] Kang Liu, Brendan Dolan-Gavitt, and Siddharth Garg. Fine-pruning: Defending against
+backdooring attacks on deep neural networks. In International Symposium on Research in Attacks,
+Intrusions, and Defenses, pages 273–294. Springer, 2018.
+[26] Zhuang Liu, Mingjie Sun, Tinghui Zhou, Gao Huang, and Trevor Darrell. Rethinking the
+value of network pruning. arXiv preprint arXiv:1810.05270, 2018.
+
+Scholaread
+
+靠岸学术
+
+42
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+[27] Nils Lukas, Yuxuan Zhang, and Florian Kerschbaum. Deep neural network ﬁngerprinting by
+conferrable adversarial examples. In ICLR, 2021.
+[28] Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt, Dimitris Tsipras, and Adrian
+Vladu. Towards deep learning models resistant to adversarial attacks. arXiv preprint
+arXiv:1706.06083, 2017.
+[29] Pratyush Maini, Mohammad Yaghini, and Nicolas Papernot. Dataset inference: Ownership
+resolution in machine learning. In ICLR, 2021.
+[30] Ninareh Mehrabi, Fred Morstatter, Nripsuta Saxena, Kristina Lerman, and Aram Galstyan. A
+survey on bias and fairness in machine learning. arXiv preprint arXiv:1908.09635, 2019.
+[31] Y Netzer, T Wang, A Coates, A Bissacco, B Wu, and AY Ng. Reading digits in natural
+images with unsupervised feature learning. In Workshop on deep learning and unsupervised
+feature learning, 2011.
+[32] Tribhuvanesh Orekondy, Bernt Schiele, and Mario Fritz. Knockoff nets: Stealing
+functionality of black-box models. In CVPR, pages 4954–4963, 2019.
+[33] Nicolas Papernot, Patrick McDaniel, Ian Goodfellow, Somesh Jha, Z Berkay Celik, and
+Ananthram Swami. Practical black-box attacks against machine learning. In Asia CCS, pages 506–
+519, 2017.
+[34] Kexin Pei, Yinzhi Cao, Junfeng Yang, and Suman Jana. DeepXplore: Automated whitebox
+testing of deep learning systems. In SOSP, pages 1–18, 2017.
+[35] Alex Renda, Jonathan Frankle, and Michael Carbin. Comparing rewinding and ﬁne-tuning in
+neural network pruning. arXiv preprint arXiv:2003.02389, 2020.
+[36] Olga Russakovsky, Jia Deng, Hao Su, Jonathan Krause, Sanjeev Satheesh, Sean Ma, Zhiheng
+Huang, Andrej Karpathy, Aditya Khosla, Michael Bernstein, et al. Imagenet large scale visual
+recognition challenge. International journal of computer vision, 115(3):211–252, 2015.
+[37] Or Sharir, Barak Peleg, and Yoav Shoham. The cost of training nlp models: A concise
+overview. arXiv preprint arXiv:2004.08900, 2020.
+[38] Florian Tram` er, Fan Zhang, Ari Juels, Michael K Reiter, and Thomas Ristenpart. Stealing
+machine learning models via prediction APIs. In USENIX Security, pages 601–618, 2016.
+
+Scholaread
+
+靠岸学术
+
+43
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+[39] Dimitris Tsipras, Shibani Santurkar, Logan Engstrom, Alexander Turner, and Aleksander
+Madry. Robustness may be at odds with accuracy. arXiv preprint arXiv:1805.12152, 2018.
+[40] Yusuke Uchida, Yuki Nagai, Shigeyuki Sakazawa, and Shin’ichi Satoh. Embedding
+watermarks into deep neural networks. In ICMR, pages 269–277, 2017.
+[41] Bolun Wang, Yuanshun Yao, Shawn Shan, Huiying Li, Bimal Viswanath, Haitao Zheng, and
+Ben Y Zhao. Neural cleanse: Identifying and mitigating backdoor attacks in neural networks. In
+S&P, pages 707– 723. IEEE, 2019.
+[42] Pete Warden. Speech commands: A dataset for limited-vocabulary speech recognition. arXiv
+preprint arXiv:1804.03209, 2018.
+[43] Dongxian Wu, Yisen Wang, Shu-Tao Xia, James Bailey, and Xingjun Ma. Skip connections
+matter: On the transferability of adversarial examples generated with resnets. ICLR, 2020.
+[44] Jason Yosinski, Jeff Clune, Anh Nguyen, Thomas Fuchs, and Hod Lipson. Understanding
+neural networks through deep visualization. arXiv preprint arXiv:1506.06579, 2015.
+[45] Xiaoyong Yuan, Lei Ding, Lan Zhang, Xiaolin Li, and Dapeng Wu. Es attack: Model stealing
+against deep neural networks without data hurdles. arXiv preprint arXiv:2009.09560, 2020.
+[46] Hongyang Zhang, Yaodong Yu, Jiantao Jiao, Eric Xing, Laurent El Ghaoui, and Michael
+Jordan. Theoretically principled trade-off between robustness and accuracy. In ICML, pages
+7472–7482. PMLR, 2019.
+[47] Jialong Zhang, Zhongshu Gu, Jiyong Jang, Hui Wu, Marc Ph Stoecklin, Heqing Huang, and
+Ian Molloy. Protecting intellectual property of deep neural networks with watermarking. In Asia
+CCS, pages 159–172, 2018.
+APPENDIX
+附录
+
+A. Details of Datasets and Models
+A. 数据集与模型详情
+
+We use four benchmark datasets from two domains for the evaluation:
+我们使用来自两个领域的四个基准数据集进行评估：
+
+Scholaread
+
+靠岸学术
+
+44
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+• MNIST [24]. This is a handwritten digits (from 0 to 9) dataset, consisting of 70,000 images
+
+with size 28×28×1, of which 60,000 and 10,000 are training and test data.
+• MNIST [24]。这是一个手写数字（从0到9）数据集，包含70,000张尺寸为28×28×1的图
+
+像，其中60,000张为训练数据，10,000张为测试数据。
+• CIFAR-10 [22]. This is a 10-class image classiﬁcation dataset, consisting of 60,000 images
+
+with size 32×32×3, of which 50,000 and 10,000 are training and testing data.
+• CIFAR-10 [22]。这是一个包含10个类别的图像分类数据集，由60,000张尺寸为32×32×3
+的图像组成，其中训练数据为50,000张，测试数据为10,000张。
+• ImageNet [36]. This is a large-scale image dataset containing more than 1.2 million training
+
+images of 1,000 categories. It is more challenging due to the higher image resolution
+224×224×3. We randomly sample 100 classes to construct a subset of ImageNet, of which
+120,000 are training data and 30,000 are testing data.
+• ImageNet [36]。这是一个大规模图像数据集，包含超过120万张涵盖1,000个类别的训练图
+
+像。由于其较高的图像分辨率（224×224×3），该数据集更具挑战性。我们随机抽取了
+100个类别来构建ImageNet的一个子集，其中包含120,000条训练数据和30,000条测试数
+据。
+• Speech Commands [42]. This is an audio dataset of 10 single spoken words, consisting of
+
+about 40,000 training samples and 4,000 testing samples. We pre-processed the data to obtain
+a Mel Spectrogram [6]. Each audio sample is transformed into an array of size 120 × 85.
+• 语音指令 [42]。这是一个包含10个单一口语单词的音频数据集，由约40,000个训练样本和
+
+4,000个测试样本组成。我们对数据进行了预处理以获得梅尔频谱图 [6]。每个音频样本被
+转换为一个大小为120 × 85的数组。
+
+To explore the scalability of DEEPJUDGE, various model structures are tested as in Table III.
+LeNet-5, ResNet-20 and VGG-16 are standard CNN structures, while LSTM(128) is an RNN
+structure: an LSTM layer with 128 hidden units, followed by three fully-connected layers
+(128/64/10).
+为了探究 DEEPJUDGE 的可扩展性，我们对表 III 中的各种模型结构进行了测试。LeNet-5、
+ResNet-20 和 VGG-16 为标准的 CNN 结构，而 LSTM(128) 则是一种 RNN 结构：即一个包含
+128 个隐藏单元的 LSTM 层，后接三个全连接层（128/64/10）。
+
+B. Seed Selection Strategy
+B. 种子选择策略
+
+Scholaread
+
+靠岸学术
+
+45
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Seed selection is important for generating high-quality test cases. We use DeepGini [12] to
+measure the certainty of each candidate sample. Given the victim model f and a testing dataset
+D , we ﬁrst calculate the Certainty Score (CS) for each seed x ∈ D as:
+PC
+CS(f L , x) = i fiL (x)2 , then we rank the seed list by the certainty score, and the ﬁrst part of
+the seeds of the highest scores (i.e., most certainties) will be chosen for the following generation
+process. Here, we assume to have two seeds {x1 , x2 } with CS(f L , x1 ) > CS(f L , x2 ) , that
+means the victim model f is more conﬁdent at x1 , which also means that x1 is farther from the
+decision boundary and easier for classiﬁcation (see examples in Fig. 15).
+种子选择对于生成高质量测试用例至关重要。我们使用 DeepGini [12] 来衡量每个候选样本的
+确定性。给定受害者模型 f
+
+和测试数据集 D ，我们首先计算每个种子 x ∈ D 的确定性得
+
+分 (CS)，公式为：CS(f L , x) =
+
+PC
+i
+
+fiL (x)2 ，然后根据确定性得分对种子列表进行排序，并
+
+将得分最高（即确定性最高）的前一部分种子选出，用于后续的生成过程。在此，我们假设有
+两个种子 {x1 , x2 } ，且满足 CS(f L , x1 ) > CS(f L , x2 ) ，这意味着受害者模型 f 对 x1
+的预测更具置信度，这也意味着 x1 距离决策边界更远，且更容易被分类（参见图 15 中的示
+例）。
+
+C. Data-augmentation
+C. 数据增强
+
+During the ﬁnetuning and pruning processes, typical dataaugmentation techniques are used to
+strengthen the attacks except for the SpeechCommands dataset, including random rotation (10◦ ) ,
+random width- and height-shift (both 0.1).
+在微调和剪枝过程中，除 SpeechCommands 数据集外，均采用典型的数据增强技术来增强攻击
+效果，包括随机旋转 (10◦ ) 以及随机宽度和高度偏移（均为 0.1）。
+
+D. Test Case Generation Details and Calibrations
+D. 测试用例生成细节与校准
+
+Speciﬁcally, we consider three adversarial attacks for generating black-box test cases (see
+Section IV-C1).
+具体而言，我们考虑了三种用于生成黑盒测试用例的对抗性攻击（见第IV-C1节）。
+
+FGSM [14] perturbs a normal example x by one single step of size ϵ to maximize the model’s
+prediction error with respect to the groundtruth label y:x′ = x + ϵ · sign(▽x L(f L (x), y)) , where
+sign(·) is the sign function, L is the cross entropy (CE) loss, and ▽x L is the gradient of the loss
+to the input.
+FGSM [14] 通过单步大小为 ϵ 的扰动对正常样本 x 进行处理，以最大化模型相对于真实标
+签 y:x′ = x + ϵ · sign(▽x L(f L (x), y)) 的预测误差，其中 sign(·) 为符号函数，L 为交叉
+熵 (CE) 损失，▽x L 为损失函数相对于输入的梯度。
+
+Scholaread
+
+靠岸学术
+
+46
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+PGD [28] is an iterative version of FGSM but with smaller step size:
+xk = Πϵ (xk−1 + α · sign(▽x L(f L (xk−1 ), y))) , TABLE VIII: The hyper-parameters used in
+different test case generation strategies.
+PGD [28] 是 FGSM 的迭代版本，但采用了更小的步长：
+
+xk = Πϵ (xk−1 + α · sign(▽x L(f L (xk−1 ), y))) ，表 VIII：不同测试用例生成策略中所使
+用的超参数。
+
+TABLE IX: Time cost (seconds) of test cases generation.
+表 IX：测试用例生成的时间成本（秒）。
+
+where xk is the adversarial example obtained at the k-th perturbation step, α is the step size and
+Πϵ is a projection (clipping) operation that projects the perturbation back onto the ϵ-ball centered
+around x if it goes beyond.
+其中 xk
+
+是在第 k 次扰动步骤中获得的对抗样本，α 是步长，Πϵ 是一种投影（裁剪）操
+
+作，若扰动超出以 x 为中心的 ε-球范围，则将其投影回该球内。
+
+CW [4] generates adversarial examples by solving the optimization problem:
+∥x′ − x∥22 − c · L(f L (x′ ), y) , where c is a hyperparameter balancing the two terms
+x′ = min
+′
+x
+
+and the pixel values of adversarial example x′ are bounded to be within a legitimate range, e.g.,
+[0, 1] for 0-1 normalized input.
+2
+
+CW [4] 通过求解以下优化问题来生成对抗样本：x′ = min
+∥x′ − x∥2 − c · L(f L (x′ ), y) ，
+′
+x
+
+其中 c
+
+是平衡这两项的超参数，且对抗样本 x′ 的像素值被限制在合法范围内，例如对于
+
+0-1 归一化输入，其范围为 [0, 1]。
+
+The hyper-parameters used for the generation algorithms on different datasets are summarized in
+Table VIII. Here, we take CIFAR-10 dataset as an example and analyze the inﬂuencing factors of
+the test case generation process.
+表 VIII 总结了不同数据集上生成算法所使用的超参数。在此，我们以 CIFAR-10 数据集为
+例，分析测试用例生成过程的影响因素。
+
+Scholaread
+
+靠岸学术
+
+47
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Adversarial Examples. PGD is the default choice for generating adversarial examples in the
+black-box setting. Here, we further compare PGD with two other methods, FGSM and CW. We
+use the same selected seeds for the generation. Table X shows the results of the RobD metric. We
+observe that the gap in RobD values between the positive and negative suspect models is very
+small when CW is used, which fails to distinguish the two types of models. One reason is that CW
+attack optimizes adversarial examples for minimal perturbations, which is more sensitive (less
+robust) to model modiﬁcations. FGSM can be regarded as a one-step PGD, which usually has a
+larger average perturbation than PGD. When the perturbation increases, the RobD value of
+negative suspect models would decrease since adversarial examples with larger perturbations tend
+to have better transferability [43]. It is similar to PGD3ϵ when the perturbation bound increases.
+In general, the absolute RobD gap between the positive and negative suspects tested with PGDgenerated test cases is larger than that of FGSM and CW. Moreover, PGD is relatively cheaper to
+calculate than CW, i.e., the time cost of PGD is 100× lower than CW. Overall, PGD is more
+suitable for ﬁngerprinting the decision boundary with untargeted adversarial examples, as shown
+in Fig. 2. We will explore more effective metrics and test case generation methods with diverse
+granularity in future work.
+对抗样本。PGD 是黑盒设置下生成对抗样本的默认选择。在此，我们进一步将 PGD 与另外两种
+方法 FGSM 和 CW 进行了比较。我们使用相同的选定种子进行生成。表 X 展示了 RobD 指标的
+结果。我们观察到，当使用 CW 时，正向和负向可疑模型之间的 RobD 值差距非常小，这导致
+无法区分这两类模型。原因之一是 CW 攻击通过优化对抗样本以实现最小扰动，这种方法对模
+型修改更为敏感（鲁棒性较差）。FGSM 可以被视为一步 PGD，其平均扰动通常大于 PGD。当扰
+动增加时，负向可疑模型的 RobD 值会下降，因为具有较大扰动的对抗样本往往具有更好的可
+迁移性 [43]。当扰动界限增加时，它与 PGD3ϵ 类似。总体而言，使用 PGD 生成的测试用例
+所测得的正向和负向可疑模型之间的绝对 RobD 差距大于 FGSM 和 CW。此外，PGD 的计算成本
+相对低于 CW，即 PGD 的时间成本比 CW 低 100 倍。综上所述，如图 2 所示，PGD 更适合利
+用非定向对抗样本对决策边界进行指纹识别。我们将在未来的工作中探索更有效的指标以及具
+有不同粒度的测试用例生成方法。
+
+Remark 5: Different generation strategies and parameters can impact DEEPJUDGE differently.
+Overall, PGD is a better choice for characterizing the model’s decision boundary.
+注5：不同的生成策略和参数对DEEPJUDGE的影响各不相同。总体而言，PGD是刻画模型决策边界
+的更优选择。
+
+Layer Selection. Layer selection is important when applying DEEPJUDGE in the white-box
+setting with NOD and NAD. Here, we evaluate how the choice of layers affects the performance
+of DEEPJUDGE. For comparison, we choose a shallow layer and a deep layer of the victim
+model, and re-generate the test cases respectively for each layer. Fig. 10 shows the results of NOD
+and NAD metrics. In general, the NOD/NAD difference between the positive and negative suspect
+models becomes much larger at the shallow layer. The reason is that the shallow layers of a
+network usually learn the low-level features [44], and they tend to stay the same or at least similar
+
+Scholaread
+
+靠岸学术
+
+48
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+during model ﬁnetuning. Particularly, the performance on RT-AL degrades the most when the
+deep layer is selected, since the parameters of the last layer are re-initialized. Thus, choosing the
+shallow layers to compute the NOD and NAD metrics could help the robustness of DEEPJUDGE.
+Moreover, the time cost of generating and testing with the shallow layer is 10× less than the deep
+layer, since most of the backpropagation computations are eliminated.
+层选择。在白盒设置下使用 NOD 和 NAD 应用 DEEPJUDGE 时，层选择至关重要。在此，我们评
+估层选择如何影响 DEEPJUDGE 的性能。为了进行比较，我们分别选择了受害者模型的浅层和深
+层，并为每一层重新生成测试用例。图 10 展示了 NOD 和 NAD 指标的结果。总体而言，在浅
+层时，正向和负向可疑模型之间的 NOD/NAD 差异变得大得多。其原因是网络的浅层通常学习低
+级特征 [44]，并且在模型微调过程中，这些层往往保持不变或至少保持相似。特别是在选择深
+层时，RT-AL 上的性能下降最为严重，因为最后一层的参数被重新初始化了。因此，选择浅层
+来计算 NOD 和 NAD 指标有助于提高 DEEPJUDGE 的鲁棒性。此外，由于消除了大部分反向传播
+计算，使用浅层进行生成和测试的时间成本比深层低 10 倍。
+TABLE X: Using different methods to generate adversarial examples for the RobD metric evaluation on CIFAR-10
+dataset. PGDϵ/3 : with 13 × perturbation bound, PGD3ϵ : with 3× bound, PGD10s : with 10× steps.
+表 X：在 CIFAR-10 数据集上使用不同方法生成用于 RobD 指标评估的对抗样本。PGDϵ/3：扰动界限为 13 × ；PGD3ϵ
+：扰动界限为 3×；PGD10s : ：迭代步数为 10×。
+
+Fig. 10: Normalized distance evaluations based on different layers of the CIFAR-10 network: ‘-Shallow’ means the results
+on the shallow layer, and ‘-Deep’ means the deep layer.
+图 10：基于 CIFAR-10 网络不同层的归一化距离评估：“-Shallow”表示浅层的结果，“-Deep”表示深层的结果。
+
+Remark 6: The shallow layers are a better choice for testing metrics NOD and NAD.
+
+Scholaread
+
+靠岸学术
+
+49
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+注6：浅层网络是测试指标NOD和NAD的更佳选择。
+
+E. Defense Baselines
+E. 防御基线
+
+1) Backdoor-based watermarking (Black-box): [47] embeds backdoors into the model. In our
+experiments, we select 500 samples from the training dataset, of which the ground truth labels
+are “automobile”. Then we patch an “apple” logo at the bottom right corner of each sample
+and change their labels to “cat” (see Fig. 11). These trigger examples (i.e., trigger set) are
+mixed into the clean training dataset to train
+1) 基于后门的模型水印（黑盒）：[47] 通过在模型中植入后门来实现。在我们的实验中，
+我们从训练数据集中选取了500个样本，其真实标签均为“汽车”。随后，我们在每个样本
+的右下角添加一个“苹果”标志，并将它们的标签更改为“猫”（见图11）。这些触发样
+本（即触发集）被混入干净的训练数据集中以进行训练。
+
+a watermarked model from scratch. The initial TSA of the watermarked model is 100.0% (on a
+separate trigger set).
+从零开始训练的加水印模型。加水印模型在（独立触发集上的）初始触发集准确率（TSA）为
+100.0%。
+
+Fig. 11: A trigger input example used in backdooring.
+图 11：后门攻击中使用的触发器输入示例。
+
+2) Signature-based watermarking (White-box): [40] embeds a T -bit vector (i.e., the watermark)
+b
+0, 1 T into one of the convolutional layers, by adding an additional parameter regularizer
+into the loss function: E(w) = E0 (w) + λER (w) , where E0 (w) is the original task loss
+function, ER (w) is the regularizer that imposes a certain restriction on the model parameters
+w , and λ is a hyper-parameter. In our experiments, λ is set to 0.01, and we embed a 128-bit
+watermark (generated by the random strategy) into the second convolutional block (Conv-2
+group) as recommended in [40]. The initial BER of the watermarked model is 3.13%.
+
+∈{ }
+
+Scholaread
+
+靠岸学术
+
+50
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+2) 基于签名的水印（白盒）：[40] 通过在损失函数中添加额外的参数正则化项，将一个 T
+位向量（即水印）b ∈ {0, 1}T 嵌入到其中一个卷积层中：E(w) = E0 (w) + λER (w) ，
+其中 E0 (w) 是原始任务损失函数，ER (w) 是对模型参数 w 施加特定约束的正则化
+项，λ 是超参数。在我们的实验中，λ 被设置为 0.01，并且按照 [40] 的建议，我们将
+一个 128 位的水印（由随机策略生成）嵌入到第二个卷积块（Conv-2 组）中。水印模型
+的初始误码率（BER）为 3.13%。
+
+3) Fingerprinting (Black-box): IPGuard [2] proposes a type of adversarial attack that targets on
+generating adversarial examples x′ around the classiﬁcation boundaries of the victim model,
+and the matching rate (MR) of these key samples is calculated for the veriﬁcation similar to
+[47]. We generate a set of 1,000 adversarial examples following [2] and the initial MR of the
+victim model on the generated key samples is 100.0%.
+3) 指纹识别（黑盒）：IPGuard [2] 提出了一种针对生成受害者模型分类边界附近对抗样本
+
+x′ 的对抗攻击，并计算这些关键样本的匹配率（MR）以进行验证，这与 [47] 类似。我们
+遵循 [2] 生成了一组 1,000 个对抗样本，受害者模型在生成的关键样本上的初始匹配率
+为 100.0%。
+
+F. Model Extraction Attacks
+F. 模型提取攻击
+
+Jacobian-Based Augmentation. The seeds used for augmentation are all sampled from the
+testing dataset. We sample 150 seeds for extracting the MNIST victim model, 500 seeds for
+SpeechCommands, 1,000 seeds for CIFAR-10, and use all other default settings [33].
+基于雅可比矩阵的增强。用于增强的种子均从测试数据集中采样。我们为提取MNIST受害者模型
+采样了150个种子，为SpeechCommands采样了500个种子，为CIFAR-10采样了1,000个种子，并使
+用了所有其他默认设置 [33]。
+
+Knockoff Nets. We use the Fashion-MNIST dataset for extracting the MNIST victim model, an
+independent speech dataset for SpeechCommands, and CIFAR-100 for CIFAR-10. We use other
+default hyper-parameter settings of [32].
+Knockoff Nets。我们使用 Fashion-MNIST 数据集来提取 MNIST 受害者模型，使用独立的语音
+数据集处理 SpeechCommands，并使用 CIFAR-100 处理 CIFAR-10。我们使用 [32] 中的其他默
+认超参数设置。
+
+ES Attack. We use the OPT-SYN algorithm [45] to heuristically synthesize the surrogate data.
+We set the stealing epoch to 50 for MNIST and 400 for CIFAR-10. We failed to extract the
+SpeechCommands Victim model since the validation accuracy could not exceed 20%. All other
+hyper-parameters are the same as in [45].
+
+Scholaread
+
+靠岸学术
+
+51
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+ES攻击。我们使用OPT-SYN算法[45]启发式地合成代理数据。我们将MNIST的窃取轮次设置为
+50，CIFAR-10设置为400。我们未能提取SpeechCommands受害者模型，因为其验证准确率无法超
+过20%。所有其他超参数与[45]中的设置相同。
+∗
+
+Functionality-equivalent Extraction. Besides the above three extraction attacks, we are also
+aware of the functionalityequivalent extraction attacks [19], [3] that attempt to obtain a precise
+functional approximation of the victim model. For instance, [3] proposed a differential attack that
+could steal the parameters of the victim model up to ﬂoating-point precision without the
+knowledge of training data. We remark that defending this type of attack is a trivial task for
+DEEPJUDGE as there will be no difference between the extracted model and the victim model in
+an ideal approximation.
+∗
+
+Functionality-equivalent Extraction。除了上述三种提取攻击外，我们也注意到旨在获取受
+
+害者模型精确功能近似的功能等价提取攻击 [19]、[3]。例如，[3] 提出了一种差分攻击，该
+攻击无需训练数据即可窃取受害者模型参数，且精度可达浮点数级别。我们指出，对于
+DEEPJUDGE 而言，防御此类攻击并非难事，因为在理想近似情况下，提取模型与受害者模型之
+间将不存在差异。
+
+Note that Black-box model extraction is still underexplored, and more extraction attacks may
+appear in the future. This poses a continuous challenge for deep learning copyright protection. We
+hope that DEEPJUDGE could evolve with the adversaries by incorporating more advanced testing
+metrics and test case generation methods, and provide a possibility to ﬁght against this continuing
+model stealing threat.
+需要注意的是，黑盒模型提取技术尚处于探索阶段，未来可能会出现更多的提取攻击。这对深
+度学习版权保护构成了持续的挑战。我们希望 DEEPJUDGE 能够通过整合更先进的测试指标和测
+试用例生成方法，与对抗者共同演进，并为应对这种持续的模型窃取威胁提供一种可能。
+
+G. Adaptive Attacks for Watermarking & Fingerprinting
+G. 针对水印与指纹技术的自适应攻击
+
+In addition to Section VI, here we conduct an extra evaluation of existing watermarking [40], [47]
+and ﬁngerprinting [2] methods under similar adaptive attack settings.
+除第六节外，我们在此针对类似的自适应攻击设置，对现有的水印 [40]、[47] 以及指纹识别
+[2] 方法进行了额外的评估。
+
+Adaptive attacks. Adv-Train and VTL are the two adaptive attacks in Table VII, while the
+Adapt-X attack is speciﬁcally designed for each method as follows:
+自适应攻击。Adv-Train 和 VTL 是表 VII 中的两种自适应攻击，而 Adapt-X 攻击则是针对每
+种方法专门设计的，具体如下：
+
+Scholaread
+
+靠岸学术
+
+52
+
+Scholaread
+
+靠岸学术
+
+•
+
+zaxkdaebjmqp
+
+Adapt-X for [40]. Since the embedded watermark (signature) is known, the adversary copies
+(steals) the victim model then ﬁne-tunes it on a small subset of clean examples while
+maximizing the embedding loss ER (w) on the signature.
+
+• 针对 [40] 的 Adapt-X。由于嵌入的水印（签名）是已知的，攻击者复制（窃取）受害者
+
+模型，然后在少量干净样本子集上对其进行微调，同时最大化签名上的嵌入损失 ER (w)
+。
+•
+
+Adapt-X for [47]. Since the embedded watermark (backdoor) is known, the adversary can
+follow a similar approach as above to steal the victim model and remove the backdoor
+watermark with a few backdoor-patched but correctly-labeled examples.
+
+• Adapt-X 针对 [47]。由于嵌入式水印（后门）已知，攻击者可以遵循与上述类似的方法来
+窃取受害者模型，并利用少量带有后门补丁但标签正确的样本来移除后门水印。
+•
+
+Adapt-X for [2]. Similar to our Adapt-B for DEEPJUDGE, the adversary copies the victim
+model then ﬁne-tunes it on a small subset of clean and correctly-labeled ﬁngerprint examples
+to circumvent ﬁngerprinting.
+
+• 针对 [2] 的 Adapt-X。与我们用于 DEEPJUDGE 的 Adapt-B 类似，攻击者复制受害者模
+
+型，随后在少量干净且标注正确的指纹样本子集上对其进行微调，以规避指纹识别。
+
+As the results in Table XI show, all three methods are completely broken by the adaptive attacks.
+DEEPJUDGE is the only method that can survive these attacks and was partially compromised
+but not fully broken (the ﬁnal judgments are still correct, as shown in the ‘Copy?’ column of Table
+VII). This implies that a single metric of watermarking or ﬁngerprinting is not sufﬁcient enough to
+combat adaptive attacks. By contrast, a testing framework with comprehensive testing metrics and
+test case generation methods may have the required ﬂexibility to address this challenge. For
+example, Adv-Train may break the black-box testing of DEEPJUDGE but cannot break the whitebox testing (see Section VI-B). Moreover, DEEPJUDGE can quickly recover its performance by
+switching to a new set of seeds (see Fig. 9).
+如表 XI 中的结果所示，所有三种方法均被自适应攻击完全破坏。DEEPJUDGE 是唯一能够抵御
+这些攻击的方法，尽管其受到部分损害，但并未完全失效（如表 VII 中“Copy?”一列所示，
+最终判断结果依然准确）。这意味着单一的水印或指纹识别指标不足以应对自适应攻击。相比
+之下，具备全面测试指标和测试用例生成方法的测试框架可能具备应对这一挑战所需的灵活
+性。例如，Adv-Train 可能破坏 DEEPJUDGE 的黑盒测试，但无法破坏其白盒测试（参见第六节
+B 部分）。此外，DEEPJUDGE 可以通过切换至一组新的种子（seeds）迅速恢复其性能（参见图
+9）。
+
+H. How Different Levels of Finetuning, Pruning and Transfer Learning Affect DEEPJUDGE?
+H. 不同程度的微调、剪枝与迁移学习如何影响 DEEPJUDGE？
+
+Scholaread
+
+靠岸学术
+
+53
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+There is a spectrum of building a new model with access to a victim model, from different ways of
+ﬁnetuning to transfer learning. Different levels of modiﬁcations to the victim model would
+accordingly inﬂuence the testing of DEEPJUDGE in different ways. Intuitively, a larger
+modiﬁcation would lead to more dissimilarity between the victim and suspect models and a larger
+metric distance.
+在能够访问受害者模型的前提下，构建新模型存在一个谱系，涵盖了从微调的不同方式到迁移
+学习的多种方法。对受害者模型进行不同程度的修改，将相应地以不同方式影响对 DEEPJUDGE
+的测试。直观上，修改幅度越大，受害者模型与嫌疑模型之间的差异就越大，度量距离也会随
+之增大。
+
+Here, we test different proportions of training samples and learning rates used for ﬁnetuning,
+proportions of pruned weights (pruning ratios) for pruning, and proportions of samples used for
+transfer learning (w.r.t. the setting described in Section VI-B2). Fig. 16 shows the metrics’ values
+at different levels of ﬁnetuning, pruning and transfer learning. At a high level, black-box metrics
+(i.e., RobD and JSD) have higher normalized distances than white-box metrics (i.e., NOD and
+NAD) on average. This implies that the model’s decision boundary is more sensitive to almost all
+levels of modiﬁcations. For ﬁnetuning, the two black-box metrics (yellow and orange bars)
+increase signiﬁcantly with the amount of ﬁnetuning samples or ampliﬁed learning rate, whereas
+the two whitebox metrics are relatively stable. Note that ‘4x’ (4 times the default learning rate)
+causes a signiﬁcant drop (∼ 20%) in the model accuracy. For pruning, all metrics including the
+whitebox metrics increase with the amount of pruned weights at a much higher rate than
+ﬁnetuning with different sample sizes. This indicates that pruning has more impact on the model
+than ﬁnetuning and will greatly distort the model’s internal activations (measured by the two
+white-box metrics NOD and NAD). Transfer learning has much higher metric values (only whitebox metrics are applicable here) than ﬁnetuning. This is because the victim model’s functionality
+has been greatly altered by transferring to a new data distribution. However, it seems that the
+modiﬁcation caused by transfer learning does not accumulate with more samples, resulting in
+similar metric values even with 40% more samples.
+在此，我们测试了用于微调的不同训练样本比例和学习率、用于剪枝的不同权重比例（剪枝
+率），以及用于迁移学习的样本比例（参照第VI-B2节所述设置）。图 16 展示了在不同微调、
+剪枝和迁移学习程度下的指标数值。总体而言，黑盒指标（即 RobD 和 JSD）的归一化距离平
+均高于白盒指标（即 NOD 和 NAD）。这意味着模型的决策边界对几乎所有程度的修改都更为敏
+感。对于微调，两个黑盒指标（黄色和橙色柱状图）随微调样本量或放大后的学习率显著增
+加，而两个白盒指标则相对稳定。需要注意的是，‘4x’（默认学习率的4倍）导致模型准确率
+出现显著下降（约 20%）。对于剪枝，所有指标（包括白盒指标）随剪枝权重比例的增加而上
+升，其增长速度远高于不同样本量下的微调。这表明剪枝对模型的影响比微调更大，并将极大
+地扭曲模型的内部激活状态（由两个白盒指标 NOD 和 NAD 衡量）。迁移学习的指标数值（此
+处仅适用白盒指标）远高于微调。这是因为受害模型的功能在迁移到新的数据分布后已发生了
+巨大改变。然而，迁移学习所导致的修改似乎并不会随样本量的增加而累积，即使增加 40% 的
+样本，指标数值依然相近。
+
+Scholaread
+
+靠岸学术
+
+54
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+In this work, we follow the principle that any derivations from the victim model other than
+independent training should be treated as having a certain level of copying. However, it can be
+hard to judge what degree of similarity (or level of modiﬁcation) should be considered as “real
+copying” in realworld scenarios. In DEEPJUDGE, we introduced a good range of testing metrics,
+hoping to provide more comprehensive evidence for making the ﬁnal judgement. Moreover, the
+ﬁnal judgement mechanism of DEEPJUDGE (Section IV-D) can be ﬂexibly adjusted to suit
+different application needs.
+在本研究中，我们遵循以下原则：除独立训练外，任何源自受害者模型的衍生行为均应被视为
+具有一定程度的抄袭。然而，在现实场景中，难以判定何种相似度（或修改程度）应被视
+为“实质性抄袭”。在 DEEPJUDGE 中，我们引入了一系列测试指标，旨在为最终判定提供更全
+面的证据。此外，DEEPJUDGE 的最终判定机制（第四节 D 部分）可以根据不同的应用需求进行
+灵活调整。
+
+Fig. 12: Existing watermarking methods [47] and [40] failed to verify the ownership of the extracted models by several
+extraction attacks.
+图 12：现有的水印方法 [47] 和 [40] 未能验证通过多种提取攻击所获取模型的归属权。
+
+I. Additional Figures
+I. 补充图表
+TABLE XI: Performance of existing watermarking and ﬁngerprinting baselines on CIFAR-10 dataset against adaptive
+attacks: 1) Adapt-X, adaptive attack designed speciﬁcally against the defense method; 2) Adv-Train, blind adversarial
+training; and 3) VTL, vanilla transfer learning. The broken metrics (close to the negatives) are highlighted in red. Adapt-X
+breaks all three metrics, while Adv-Train breaks the adversarial-examples-based ﬁngerprinting.
+表 XI：现有水印和指纹基准方法在 CIFAR-10 数据集上针对自适应攻击的性能：1) Adapt-X，专门针对该防御方法设
+计的自适应攻击；2) Adv-Train，盲对抗训练；以及 3) VTL，普通迁移学习。失效的指标（接近负值）以红色标出。
+Adapt-X 破坏了所有三个指标，而 Adv-Train 破坏了基于对抗样本的指纹识别。
+
+Scholaread
+
+靠岸学术
+
+55
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+Fig. 13: Similarity evaluation between the victim and suspect models on MNIST (left 3 columns) and ImageNet (right 3
+columns). We use the orange line for positive suspect models and the blue line for negatives.
+图 13：MNIST（左侧 3 列）和 ImageNet（右侧 3 列）上受害者模型与可疑模型之间的相似度评估。我们使用橙色线
+条表示阳性可疑模型，蓝色线条表示阴性可疑模型。
+
+Fig. 14: The RobD/JSD scores between the CIFAR-10 (ﬁrst row) and SpeechCommands (second row) victim models and
+their extracted copies by model extraction attacks.
+图14：CIFAR-10（第一行）和SpeechCommands（第二行）受害模型与其通过模型提取攻击所获取的副本之间的
+RobD/JSD得分。
+
+Fig. 15: Selected test seeds with the highest or lowest certainty scores. The ﬁrst row belongs to ‘automobile’ and the
+second row belongs to ‘horse’.
+
+Scholaread
+
+靠岸学术
+
+56
+
+Scholaread
+
+靠岸学术
+
+zaxkdaebjmqp
+
+图15：具有最高或最低确定性得分的选定测试种子。第一行属于“汽车”，第二行属于“马”。
+
+Fig. 16: DEEPJUDGE metrics computed at different levels of model modiﬁcations on CIFAR-10. ‘2x’ means 2 times the
+default learning rate.
+图 16：在 CIFAR-10 上针对不同模型修改程度计算的 DEEPJUDGE 指标。“2x”表示默认学习率的 2 倍。
+
+Fig. 17: Example test cases generated in black-box and whitebox testings. Note that the white-box test cases are not regular
+images and are unlabeled.
+图 17：黑盒测试与白盒测试中生成的测试用例示例。请注意，白盒测试用例并非规则图像，且未进行标注。
+
+Scholaread
+
+靠岸学术
+
+57
+
+
