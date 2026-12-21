@@ -32,6 +32,7 @@ Usage
 from __future__ import annotations
 
 import gc
+import collections
 import itertools
 import json
 import math
@@ -178,14 +179,21 @@ def collect(arm: str, names: list[str]) -> None:
 # ---------------------------------------------------------------------------
 
 _F = FEAT_ROOT
-_CACHE: dict[tuple[str, str], np.ndarray] = {}
+# Each pert array is ~0.8GB (32×3×4×128×D float32); an uncapped cache would
+# keep every (arm, name) a worker touches — worst case ~14GB/worker here, far
+# more on bigger panels. Evict LRU like score.py's _ld_cached.
+_CACHE: "collections.OrderedDict[tuple[str, str], np.ndarray]" = collections.OrderedDict()
+_CACHE_MAX = 3
 
 
 def ld(arm: str, name: str) -> np.ndarray:
     key = (arm, name)
     if key in _CACHE:
+        _CACHE.move_to_end(key)
         return _CACHE[key]
     _CACHE[key] = np.load(_F / arm / f"main_{name}.npz")["pert"]
+    while len(_CACHE) > _CACHE_MAX:
+        _CACHE.popitem(last=False)
     return _CACHE[key]
 
 

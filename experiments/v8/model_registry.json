@@ -1,0 +1,147 @@
+{
+  "updated": "2026-12-21",
+  "rule": "Main panel stays 4/8/8. Extra complete transformers-loadable checkpoints are listed by protected base. DeepSparse-only and incomplete downloads are excluded.",
+  "main_counts": {"保护模型": 4, "嫌疑模型": 8, "无关模型": 8},
+  "excluded": [
+    {"path": "/data/lushunxin_data/models/Llama-2-7b-chat-quantized.w8a8", "reason": "incomplete download, no weights"},
+    {"path": "/data/lushunxin_data/models/Llama-2-7b-chat-quantized.w8a16", "reason": "incomplete download, no weights"},
+    {"path": "/data/lushunxin_data/models/mpt-7b-chat-pruned50-quant", "reason": "DeepSparse model.data, not transformers-loadable; deleted"}
+  ],
+  "coverage": {
+    "Llama-2-7B": {
+      "微调": {"name": "Llama-2-7b-chat", "path": "/data/luo_lixuan/llms/Llama-2-7b-chat-hf"},
+      "量化": {"name": "Llama-2-7B-Chat-GPTQ", "path": "/data/lushunxin_data/models/Llama-2-7B-Chat-GPTQ"},
+      "剪枝": {"name": "SparseGPT-Llama-2-7B", "path": "/data/luo_lixuan/llms/llama2-7B-pruned-sparsegpt"},
+      "蒸馏": {"name": "DistillLens-TinyLlama-1.1B", "path": "/data/lushunxin_data/models/DistillLens-TinyLlama-1.1B"},
+      "模型合并": {"name": "FuseLLM-7B", "path": "/data/luo_lixuan/llms/FuseLLM-7B"}
+    },
+    "Meta-Llama-3-8B": {
+      "微调": {"name": "Meta-Llama-3-8B-Instruct", "path": "/data/luo_lixuan/llms/Meta-Llama-3-8B-Instruct"},
+      "量化": {"name": "Llama-3-8B-Instruct-GPTQ", "path": "/data/lushunxin_data/models/Llama-3-8B-Instruct-GPTQ"},
+      "剪枝": {"name": "SparseLlama-3-8B-pruned50", "path": "/data/lushunxin_data/models/SparseLlama-3-8B-pruned50"},
+      "蒸馏": {"name": "DeepSeek-R1-Distill-Llama-8B", "path": "/data/lushunxin_data/models/DeepSeek-R1-Distill-Llama-8B", "note": "teacher is Llama-3.1-8B"},
+      "模型合并": {"name": "Llama-3-DARE-v3-8B", "path": "/data/lushunxin_data/models/Llama-3-DARE-v3-8B"}
+    },
+    "Qwen3-8B-Base": {
+      "微调": {"name": "Qwen3-8B", "path": "/data/luo_lixuan/llms/Qwen3-8B"},
+      "量化": {"name": "Qwen3-8B-AWQ", "path": "/data/lushunxin_data/models/Qwen3-8B-AWQ"},
+      "剪枝": {"name": "Qwen3-8B-SparseGPT-50", "path": "/data/lushunxin_data/models/Qwen3-8B-SparseGPT-50"},
+      "蒸馏": {"name": "GPT-Distill-Qwen3-8B-Thinking", "path": "/data/lushunxin_data/models/GPT-Distill-Qwen3-8B-Thinking"},
+      "模型合并": {"name": "Qwen3-8B-YOYO", "path": "/data/lushunxin_data/models/Qwen3-8B-YOYO"}
+    },
+    "MPT-7B": {
+      "微调": {"name": "MPT-7B-Chat", "path": "/data/luo_lixuan/llms/mpt-7b-chat"},
+      "量化": {"name": "mpt-7b-8k-chat-gptq", "path": "/data/lushunxin_data/models/mpt-7b-8k-chat-gptq", "note": "GPTQ of mpt-7b-8k-chat"},
+      "剪枝": {"name": "mpt-7b-gsm8k-pruned60-pt", "path": "/data/lushunxin_data/models/mpt-7b-gsm8k-pruned60-pt"},
+      "蒸馏": {"name": "mpt-7b-gsm8k-pruned60-pt", "path": "/data/lushunxin_data/models/mpt-7b-gsm8k-pruned60-pt", "note": "pruned then L2-distill retrained; no pure distill release"},
+      "模型合并": {"name": "MPT-7b-Chat-Instruct-LongCTX-Merge", "path": "/data/lushunxin_data/models/MPT-7b-Chat-Instruct-LongCTX-Merge"}
+    }
+  },
+  "main_panel": [
+    {
+      "protected": {"name": "Llama-2-7B", "path": "/data/luo_lixuan/llms/Llama-2-7b-hf"},
+      "suspects": [
+        {"name": "Llama-2-7b-chat", "kind": "微调", "path": "/data/luo_lixuan/llms/Llama-2-7b-chat-hf"},
+        {"name": "CodeLlama-7B", "kind": "微调", "path": "/data/luo_lixuan/llms/CodeLlama-7b-hf"}
+      ],
+      "unrelated": [
+        {"name": "Qwen2.5-7B", "path": "/data/luo_lixuan/llms/Qwen2.5-7B"},
+        {"name": "Mistral-7B-v0.1", "path": "/data/lushunxin_data/models/Mistral-7B-v0.1"}
+      ]
+    },
+    {
+      "protected": {"name": "Meta-Llama-3-8B", "path": "/data/luo_lixuan/llms/Meta-Llama-3-8B"},
+      "suspects": [
+        {"name": "Meta-Llama-3-8B-Instruct", "kind": "微调", "path": "/data/luo_lixuan/llms/Meta-Llama-3-8B-Instruct"},
+        {"name": "Korean-Bllossom-8B", "kind": "微调", "path": "/data/luo_lixuan/llms/llama-3-Korean-Bllossom-8B"}
+      ],
+      "unrelated": [
+        {"name": "Baichuan-7B", "path": "/data/luo_lixuan/llms/Baichuan-7B"},
+        {"name": "Pythia-6.9B", "path": "/data/luo_lixuan/llms/pythia-6.9b"}
+      ]
+    },
+    {
+      "protected": {"name": "Qwen3-8B-Base", "path": "/data/luo_lixuan/llms/Qwen3-8B-Base"},
+      "suspects": [
+        {"name": "Qwen3-8B", "kind": "微调", "path": "/data/luo_lixuan/llms/Qwen3-8B"},
+        {"name": "DeepSeek-R1-0528-Qwen3-8B", "kind": "微调", "path": "/data/luo_lixuan/llms/DeepSeek-R1-0528-Qwen3-8B"}
+      ],
+      "unrelated": [
+        {"name": "RedPajama-INCITE-7B-Base", "path": "/data/luo_lixuan/llms/RedPajama-INCITE-7B-Base"},
+        {"name": "OLMo-2-7B-Instruct", "path": "/data/luo_lixuan/llms/OLMo-2-1124-7B-Instruct"}
+      ]
+    },
+    {
+      "protected": {"name": "MPT-7B", "path": "/data/luo_lixuan/llms/mpt-7b"},
+      "suspects": [
+        {"name": "MPT-7B-Chat", "kind": "微调", "path": "/data/luo_lixuan/llms/mpt-7b-chat"},
+        {"name": "MPT-7B-Instruct", "kind": "微调", "path": "/data/luo_lixuan/llms/mpt-7b-instruct"}
+      ],
+      "unrelated": [
+        {"name": "BLOOM-7B1", "path": "/data/luo_lixuan/llms/bloom-7b1"},
+        {"name": "OPT-6.7B", "path": "/data/luo_lixuan/llms/opt-6.7b"}
+      ]
+    }
+  ],
+  "extension_suspects": {
+    "Llama-2-7B": [
+      {"name": "Vicuna-7B-v1.5", "kind": "微调", "path": "/data/luo_lixuan/llms/vicuna-7b-v1.5"},
+      {"name": "Self-RAG-Llama-2-7B", "kind": "微调", "path": "/data/lushunxin_data/models/selfrag_llama2_7b"},
+      {"name": "LLaVA-v1.5-7B", "kind": "微调", "path": "/data/lushunxin_data/models/llava-v1.5-7b"},
+      {"name": "Chinese-LLaMA-2-7B", "kind": "微调", "path": "/data/luo_lixuan/llms/Chinese-llama-2-7b"},
+      {"name": "WizardMath-7B-V1.0", "kind": "微调", "path": "/data/luo_lixuan/llms/WizardMath-7B-V1.0"},
+      {"name": "Llemma-7B", "kind": "微调", "path": "/data/luo_lixuan/llms/llemma_7b"},
+      {"name": "LLaMA-2-7B-32K", "kind": "微调", "path": "/data/lushunxin_data/models/LLaMA-2-7B-32K"},
+      {"name": "SparseGPT-Llama-2-7B", "kind": "剪枝", "path": "/data/luo_lixuan/llms/llama2-7B-pruned-sparsegpt"},
+      {"name": "Wanda-Llama-2-7B", "kind": "剪枝", "path": "/data/luo_lixuan/llms/wanda_pruned_llama_2_7B"},
+      {"name": "GBLM-Pruner-LLaMA-2-7B", "kind": "剪枝", "path": "/data/luo_lixuan/llms/GBLM-Pruner-LLaMA-2-7B"},
+      {"name": "Sheared-LLaMA-1.3B-Pruned", "kind": "剪枝", "path": "/data/luo_lixuan/llms/Sheared-LLaMA-1.3B-Pruned"},
+      {"name": "Sheared-LLaMA-1.3B", "kind": "剪枝", "path": "/data/luo_lixuan/llms/Sheared-LLaMA-1.3B"},
+      {"name": "Sheared-LLaMA-1.3B-ShareGPT", "kind": "剪枝", "path": "/data/luo_lixuan/llms/Sheared-LLaMA-1.3B-ShareGPT"},
+      {"name": "Sheared-LLaMA-2.7B-Pruned", "kind": "剪枝", "path": "/data/luo_lixuan/llms/Sheared-LLaMA-2.7B-Pruned"},
+      {"name": "Sheared-LLaMA-2.7B", "kind": "剪枝", "path": "/data/luo_lixuan/llms/Sheared-LLaMA-2.7B"},
+      {"name": "Sheared-LLaMA-2.7B-ShareGPT", "kind": "剪枝", "path": "/data/luo_lixuan/llms/Sheared-LLaMA-2.7B-ShareGPT"},
+      {"name": "Llama-2-7B-Chat-GPTQ", "kind": "量化", "path": "/data/lushunxin_data/models/Llama-2-7B-Chat-GPTQ"},
+      {"name": "DistillLens-TinyLlama-1.1B", "kind": "蒸馏", "path": "/data/lushunxin_data/models/DistillLens-TinyLlama-1.1B"},
+      {"name": "FuseLLM-7B", "kind": "模型合并", "path": "/data/luo_lixuan/llms/FuseLLM-7B"}
+    ],
+    "Meta-Llama-3-8B": [
+      {"name": "Llama-3-8B-Instruct-GPTQ", "kind": "量化", "path": "/data/lushunxin_data/models/Llama-3-8B-Instruct-GPTQ"},
+      {"name": "SparseLlama-3-8B-pruned50", "kind": "剪枝", "path": "/data/lushunxin_data/models/SparseLlama-3-8B-pruned50"},
+      {"name": "DeepSeek-R1-Distill-Llama-8B", "kind": "蒸馏", "path": "/data/lushunxin_data/models/DeepSeek-R1-Distill-Llama-8B"},
+      {"name": "Llama-3-DARE-v3-8B", "kind": "模型合并", "path": "/data/lushunxin_data/models/Llama-3-DARE-v3-8B"}
+    ],
+    "Qwen3-8B-Base": [
+      {"name": "Qwen3-8B-AWQ", "kind": "量化", "path": "/data/lushunxin_data/models/Qwen3-8B-AWQ"},
+      {"name": "Qwen3-8B-SparseGPT-50", "kind": "剪枝", "path": "/data/lushunxin_data/models/Qwen3-8B-SparseGPT-50"},
+      {"name": "GPT-Distill-Qwen3-8B-Thinking", "kind": "蒸馏", "path": "/data/lushunxin_data/models/GPT-Distill-Qwen3-8B-Thinking"},
+      {"name": "Qwen3-8B-YOYO", "kind": "模型合并", "path": "/data/lushunxin_data/models/Qwen3-8B-YOYO"}
+    ],
+    "MPT-7B": [
+      {"name": "mpt-7b-8k-chat-gptq", "kind": "量化", "path": "/data/lushunxin_data/models/mpt-7b-8k-chat-gptq"},
+      {"name": "mpt-7b-gsm8k-pruned60-pt", "kind": "剪枝", "path": "/data/lushunxin_data/models/mpt-7b-gsm8k-pruned60-pt"},
+      {"name": "MPT-7b-Chat-Instruct-LongCTX-Merge", "kind": "模型合并", "path": "/data/lushunxin_data/models/MPT-7b-Chat-Instruct-LongCTX-Merge"}
+    ]
+  },
+  "extension_unrelated": [
+    {"name": "Llama-1-7B", "path": "/data/luo_lixuan/llms/llama-7b-hf"},
+    {"name": "OpenLLaMA-7B", "path": "/data/luo_lixuan/llms/open_llama_7b"},
+    {"name": "OpenLLaMA-7B-v2", "path": "/data/luo_lixuan/llms/open_llama_7b_v2"},
+    {"name": "Llama-3.2-1B", "path": "/data/luo_lixuan/llms/Llama-3.2-1B"},
+    {"name": "Llama-3.2-3B", "path": "/data/luo_lixuan/llms/Llama-3.2-3B"},
+    {"name": "SummLlama3.2-3B", "path": "/data/luo_lixuan/llms/SummLlama3.2-3B"},
+    {"name": "InternLM2-base-7B", "path": "/data/luo_lixuan/llms/internlm2-base-7b"},
+    {"name": "InternLM2-7B", "path": "/data/luo_lixuan/llms/internlm2-7b"},
+    {"name": "InternLM2-Chat-7B", "path": "/data/luo_lixuan/llms/internlm2-chat-7b"},
+    {"name": "InternLM2-Chat-20B", "path": "/data/luo_lixuan/llms/internlm2-chat-20b-llama-old"},
+    {"name": "BLOOMZ-7B1", "path": "/data/luo_lixuan/llms/bloomz-7b1"},
+    {"name": "ChatGLM2-6B", "path": "/data/luo_lixuan/llms/chatglm2-6b"},
+    {"name": "OpenChat-3.5", "path": "/data/luo_lixuan/llms/openchat_3.5"},
+    {"name": "Starling-LM-7B-alpha", "path": "/data/luo_lixuan/llms/Starling-LM-7B-alpha"},
+    {"name": "Abel-7B-002", "path": "/data/luo_lixuan/llms/Abel-7B-002"},
+    {"name": "FuseChat-7B-v2.0", "path": "/data/luo_lixuan/llms/FuseChat-7B-v2.0"},
+    {"name": "EvoLLM-JP-7B", "path": "/data/luo_lixuan/llms/EvoLLM-JP-v1-7B"},
+    {"name": "Shisa-Gamma-7B-v1", "path": "/data/luo_lixuan/llms/shisa-gamma-7b-v1"},
+    {"name": "Mixtral-8x7B-Instruct-v0.1", "path": "/data/luo_lixuan/llms/Mixtral-8x7B-Instruct-v0.1"}
+  ]
+}

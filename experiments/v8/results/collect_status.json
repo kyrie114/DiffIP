@@ -1,0 +1,498 @@
+[
+  {
+    "key": "Baichuan-7B",
+    "status": "fail",
+    "path": "/data/luo_lixuan/llms/Baichuan-7B",
+    "error": "RuntimeError: Baichuan-7B prompt 0 seed 0 non-finite",
+    "trace": "Traceback (most recent call last):\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 151, in main\n    row = collect_one(key, path)\n          ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 100, in collect_one\n    raise RuntimeError(f\"{key} prompt {p} seed {k} non-finite\")\nRuntimeError: Baichuan-7B prompt 0 seed 0 non-finite\n"
+  },
+  {
+    "key": "Chinese-llama-2-7b",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Chinese-llama-2-7b.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 181.7
+  },
+  {
+    "key": "DeepSeek-R1-0528-Qwen3-8B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/DeepSeek-R1-0528-Qwen3-8B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      12,
+      23,
+      35
+    ],
+    "seconds": 78.4
+  },
+  {
+    "key": "DistillLens-TinyLlama-1.1B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/DistillLens-TinyLlama-1.1B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      2048
+    ],
+    "layers": [
+      0,
+      7,
+      14,
+      21
+    ],
+    "seconds": 9.2
+  },
+  {
+    "key": "FuseChat-7B-v2.0",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/FuseChat-7B-v2.0.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 349.8
+  },
+  {
+    "key": "GBLM-Pruner-LLaMA-2-7B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/GBLM-Pruner-LLaMA-2-7B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 131.7
+  },
+  {
+    "key": "LLaMA-2-7B-32K",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/LLaMA-2-7B-32K.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 227.9
+  },
+  {
+    "key": "Llama-2-7b-hf",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Llama-2-7b-hf.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 34.9
+  },
+  {
+    "key": "Llama-3-DARE-v3-8B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Llama-3-DARE-v3-8B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 344.6
+  },
+  {
+    "key": "Llama-3.2-3B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Llama-3.2-3B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      3072
+    ],
+    "layers": [
+      0,
+      9,
+      18,
+      27
+    ],
+    "seconds": 174.9
+  },
+  {
+    "key": "Meta-Llama-3-8B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Meta-Llama-3-8B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 280.5
+  },
+  {
+    "key": "Mistral-7B-v0.1",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Mistral-7B-v0.1.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 74.4
+  },
+  {
+    "key": "Mixtral-8x7B-Instruct-v0.1",
+    "status": "fail",
+    "error": "checkpoint larger than one 32GB GPU; not loaded"
+  },
+  {
+    "key": "Qwen2.5-7B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Qwen2.5-7B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      3584
+    ],
+    "layers": [
+      0,
+      9,
+      18,
+      27
+    ],
+    "seconds": 187.2
+  },
+  {
+    "key": "Qwen3-8B-Base",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Qwen3-8B-Base.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      12,
+      23,
+      35
+    ],
+    "seconds": 388.7
+  },
+  {
+    "key": "Qwen3-8B-YOYO",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Qwen3-8B-YOYO.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      12,
+      23,
+      35
+    ],
+    "seconds": 421.9
+  },
+  {
+    "key": "Sheared-LLaMA-1.3B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Sheared-LLaMA-1.3B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      2048
+    ],
+    "layers": [
+      0,
+      8,
+      15,
+      23
+    ],
+    "seconds": 63.7
+  },
+  {
+    "key": "Sheared-LLaMA-1.3B-ShareGPT",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Sheared-LLaMA-1.3B-ShareGPT.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      2048
+    ],
+    "layers": [
+      0,
+      8,
+      15,
+      23
+    ],
+    "seconds": 74.4
+  },
+  {
+    "key": "Sheared-LLaMA-2.7B-Pruned",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Sheared-LLaMA-2.7B-Pruned.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      2560
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 157.8
+  },
+  {
+    "key": "SparseLlama-3-8B-pruned50",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/SparseLlama-3-8B-pruned50.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 502.5
+  },
+  {
+    "key": "SummLlama3.2-3B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/SummLlama3.2-3B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      3072
+    ],
+    "layers": [
+      0,
+      9,
+      18,
+      27
+    ],
+    "seconds": 175.4
+  },
+  {
+    "key": "bloom-7b1",
+    "status": "fail",
+    "path": "/data/luo_lixuan/llms/bloom-7b1",
+    "error": "RuntimeError: no decoder stack on BloomForCausalLM",
+    "trace": "Traceback (most recent call last):\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 151, in main\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 84, in collect_one\n    return model.cuda().eval(), tok\n        ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v7/collect_missing.py\", line 54, in n_decoder_layers\n    raise RuntimeError(f\"no decoder stack on {type(model).__name__}\")\nRuntimeError: no decoder stack on BloomForCausalLM\n"
+  },
+  {
+    "key": "chatglm2-6b",
+    "status": "fail",
+    "path": "/data/luo_lixuan/llms/chatglm2-6b",
+    "error": "AttributeError: 'ChatGLMConfig' object has no attribute 'max_length'",
+    "trace": "Traceback (most recent call last):\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 151, in main\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 83, in collect_one\n    model, tok = load_quantized(path, \"awq\")\n             ^^^^^^^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 72, in load_model\n    if name == \"Llama-2-7B-Chat-GPTQ\":\n                 ^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v4/common.py\", line 295, in load\n    m = AutoModelForCausalLM.from_pretrained(mid, config=cfg, torch_dtype=torch.bfloat16,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'ChatGLMConfig' object has no attribute 'max_length'. Did you mean: 'seq_length'?\n"
+  },
+  {
+    "key": "internlm2-base-7b",
+    "status": "fail",
+    "path": "/data/luo_lixuan/llms/internlm2-base-7b",
+    "error": "RuntimeError: internlm2-base-7b prompt 0 seed 0 non-finite",
+    "trace": "Traceback (most recent call last):\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 151, in main\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 100, in collect_one\n    rot.cos_cached = emb.cos()[None, None, :, :]\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: internlm2-base-7b prompt 0 seed 0 non-finite\n"
+  },
+  {
+    "key": "internlm2-chat-20b-llama-old",
+    "status": "fail",
+    "error": "checkpoint larger than one 32GB GPU; not loaded"
+  },
+  {
+    "key": "llama-3-Korean-Bllossom-8B",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/llama-3-Korean-Bllossom-8B.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 199.6
+  },
+  {
+    "key": "llava-v1.5-7b",
+    "status": "fail",
+    "path": "/data/lushunxin_data/models/llava-v1.5-7b",
+    "error": "ValueError: Unrecognized configuration class <class 'transformers.models.llava.configuration_llava.LlavaConfig'> for this kind of AutoModel: AutoModelForCausalLM.\nModel type should be one of GPT2Config, AfmoeConfig, ApertusConfig, ArceeConfig, AriaTextConfig, AXK1Config, AXK2Config, BailingHybridConfig, BambaConfig, BartConfig, BeamConfig, BertConfig, BertGenerationConfig, BigBirdConfig, BigBirdPegasusConfig, BioGptConfig, BitNetConfig, BlenderbotConfig, BlenderbotSmallConfig, BloomConfig, BltConfig, CamembertConfig, CodeGenConfig, CohereConfig, Cohere2Config, Cohere2MoeConfig, CohereCompassTextConfig, CpmAntConfig, CTRLConfig, CwmConfig, Data2VecTextConfig, DbrxConfig, DeepseekV2Config, DeepseekV3Config, DeepseekV32Config, DeepseekV4Config, DiffLlamaConfig, DogeConfig, Dots1Config, ElectraConfig, Emu3Config, ErnieConfig, Ernie4_5Config, Ernie4_5_MoeConfig, Exaone4Config, ExaoneMoeConfig, FalconConfig, FalconH1Config, FalconMambaConfig, FlexOlmoConfig, FuyuConfig, GemmaConfig, Gemma2Config, Gemma3Config, Gemma3TextConfig, Gemma3nConfig, Gemma3nTextConfig, Gemma4Config, Gemma4AssistantConfig, Gemma4TextConfig, Gemma4UnifiedConfig, Gemma4UnifiedAssistantConfig, Gemma4UnifiedTextConfig, GitConfig, GlmConfig, Glm4Config, Glm4MoeConfig, Glm4MoeLiteConfig, GlmMoeDsaConfig, GotOcr2Config, GPT2Config, GPTBigCodeConfig, GPTNeoConfig, GPTNeoXConfig, GPTNeoXJapaneseConfig, GptOssConfig, GPTJConfig, GraniteConfig, GraniteSWAConfig, GraniteMoeConfig, GraniteMoeSWAConfig, GraniteMoeHybridConfig, GraniteMoeSharedConfig, HeliumConfig, HrmTextConfig, HunYuanDenseV1Config, HunYuanMoEV1Config, HYV3Config, HYV4Config, HyperCLOVAXConfig, InklingTextConfig, Jais2Config, JambaConfig, JetMoeConfig, KimiLinearConfig, Kolibri1Config, LagunaConfig, Lfm2Config, Lfm2MoeConfig, LlamaConfig, Llama4Config, Llama4TextConfig, LongcatFlashConfig, MambaConfig, Mamba2Config, MarianConfig, MBartConfig, MegatronBertConfig, MellumConfig, MiMoV2FlashConfig, MiniCPM3Config, MiniMaxConfig, MiniMaxM2Config, MiniMaxM3VLTextConfig, MinistralConfig, Ministral3Config, MistralConfig, MixtralConfig, MllamaConfig, ModernBertDecoderConfig, MoshiConfig, MossTranscribeDiarizeConfig, MptConfig, MusicgenConfig, MusicgenMelodyConfig, MvpConfig, NanoChatConfig, NemotronConfig, NemotronHConfig, OlmoConfig, Olmo2Config, Olmo3Config, OlmoHybridConfig, OlmoeConfig, OpenAIGPTConfig, OPTConfig, PegasusConfig, PersimmonConfig, PhiConfig, Phi3Config, Phi4MultimodalConfig, PhimoeConfig, PLBartConfig, ProphetNetConfig, Qwen2Config, Qwen2MoeConfig, Qwen3Config, Qwen3_5Config, Qwen3_5MoeConfig, Qwen3_5MoeTextConfig, Qwen3_5TextConfig, Qwen3MoeConfig, Qwen3NextConfig, Qwen4ExpConfig, Qwen4ExpTextConfig, RecurrentGemmaConfig, ReformerConfig, RemBertConfig, RobertaConfig, RobertaPreLayerNormConfig, RoCBertConfig, RoFormerConfig, RwkvConfig, SeedOssConfig, SmolLM3Config, SolarOpenConfig, StableLmConfig, Starcoder2Config, TrOCRConfig, VaultGemmaConfig, WhisperConfig, XGLMConfig, XLMConfig, XLMRobertaConfig, XLMRobertaXLConfig, XLNetConfig, xLSTMConfig, XmodConfig, YoutuConfig, ZambaConfig, Zamba2Config, ZayaConfig, BaiChuanConfig, ChatGLMConfig, InternLM2Config.",
+    "trace": "Traceback (most recent call last):\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 151, in main\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 83, in collect_one\n    model, tok = load_quantized(path, \"awq\")\n             ^^^^^^^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 72, in load_model\n    if name == \"Llama-2-7B-Chat-GPTQ\":\n                 ^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v4/common.py\", line 295, in load\n    m = AutoModelForCausalLM.from_pretrained(mid, config=cfg, torch_dtype=torch.bfloat16,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Unrecognized configuration class <class 'transformers.models.llava.configuration_llava.LlavaConfig'> for this kind of AutoModel: AutoModelForCausalLM.\nModel type should be one of GPT2Config, AfmoeConfig, ApertusConfig, ArceeConfig, AriaTextConfig, AXK1Config, AXK2Config, BailingHybridConfig, BambaConfig, BartConfig, BeamConfig, BertConfig, BertGenerationConfig, BigBirdConfig, BigBirdPegasusConfig, BioGptConfig, BitNetConfig, BlenderbotConfig, BlenderbotSmallConfig, BloomConfig, BltConfig, CamembertConfig, CodeGenConfig, CohereConfig, Cohere2Config, Cohere2MoeConfig, CohereCompassTextConfig, CpmAntConfig, CTRLConfig, CwmConfig, Data2VecTextConfig, DbrxConfig, DeepseekV2Config, DeepseekV3Config, DeepseekV32Config, DeepseekV4Config, DiffLlamaConfig, DogeConfig, Dots1Config, ElectraConfig, Emu3Config, ErnieConfig, Ernie4_5Config, Ernie4_5_MoeConfig, Exaone4Config, ExaoneMoeConfig, FalconConfig, FalconH1Config, FalconMambaConfig, FlexOlmoConfig, FuyuConfig, GemmaConfig, Gemma2Config, Gemma3Config, Gemma3TextConfig, Gemma3nConfig, Gemma3nTextConfig, Gemma4Config, Gemma4AssistantConfig, Gemma4TextConfig, Gemma4UnifiedConfig, Gemma4UnifiedAssistantConfig, Gemma4UnifiedTextConfig, GitConfig, GlmConfig, Glm4Config, Glm4MoeConfig, Glm4MoeLiteConfig, GlmMoeDsaConfig, GotOcr2Config, GPT2Config, GPTBigCodeConfig, GPTNeoConfig, GPTNeoXConfig, GPTNeoXJapaneseConfig, GptOssConfig, GPTJConfig, GraniteConfig, GraniteSWAConfig, GraniteMoeConfig, GraniteMoeSWAConfig, GraniteMoeHybridConfig, GraniteMoeSharedConfig, HeliumConfig, HrmTextConfig, HunYuanDenseV1Config, HunYuanMoEV1Config, HYV3Config, HYV4Config, HyperCLOVAXConfig, InklingTextConfig, Jais2Config, JambaConfig, JetMoeConfig, KimiLinearConfig, Kolibri1Config, LagunaConfig, Lfm2Config, Lfm2MoeConfig, LlamaConfig, Llama4Config, Llama4TextConfig, LongcatFlashConfig, MambaConfig, Mamba2Config, MarianConfig, MBartConfig, MegatronBertConfig, MellumConfig, MiMoV2FlashConfig, MiniCPM3Config, MiniMaxConfig, MiniMaxM2Config, MiniMaxM3VLTextConfig, MinistralConfig, Ministral3Config, MistralConfig, MixtralConfig, MllamaConfig, ModernBertDecoderConfig, MoshiConfig, MossTranscribeDiarizeConfig, MptConfig, MusicgenConfig, MusicgenMelodyConfig, MvpConfig, NanoChatConfig, NemotronConfig, NemotronHConfig, OlmoConfig, Olmo2Config, Olmo3Config, OlmoHybridConfig, OlmoeConfig, OpenAIGPTConfig, OPTConfig, PegasusConfig, PersimmonConfig, PhiConfig, Phi3Config, Phi4MultimodalConfig, PhimoeConfig, PLBartConfig, ProphetNetConfig, Qwen2Config, Qwen2MoeConfig, Qwen3Config, Qwen3_5Config, Qwen3_5MoeConfig, Qwen3_5MoeTextConfig, Qwen3_5TextConfig, Qwen3MoeConfig, Qwen3NextConfig, Qwen4ExpConfig, Qwen4ExpTextConfig, RecurrentGemmaConfig, ReformerConfig, RemBertConfig, RobertaConfig, RobertaPreLayerNormConfig, RoCBertConfig, RoFormerConfig, RwkvConfig, SeedOssConfig, SmolLM3Config, SolarOpenConfig, StableLmConfig, Starcoder2Config, TrOCRConfig, VaultGemmaConfig, WhisperConfig, XGLMConfig, XLMConfig, XLMRobertaConfig, XLMRobertaXLConfig, XLNetConfig, xLSTMConfig, XmodConfig, YoutuConfig, ZambaConfig, Zamba2Config, ZayaConfig, BaiChuanConfig, ChatGLMConfig, InternLM2Config.\n"
+  },
+  {
+    "key": "mpt-7b",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/mpt-7b.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 184.1
+  },
+  {
+    "key": "mpt-7b-gsm8k-pruned60-pt",
+    "status": "fail",
+    "path": "/data/lushunxin_data/models/mpt-7b-gsm8k-pruned60-pt",
+    "error": "ImportError: cannot import name '_make_causal_mask' from 'transformers.models.bloom.modeling_bloom' (/home/lushunxin/miniconda3/envs/diffip-llm/lib/python3.12/site-packages/transformers/models/bloom/modeling_bloom.py)",
+    "trace": "Traceback (most recent call last):\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 151, in main\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 83, in collect_one\n    model, tok = load_quantized(path, \"awq\")\n             ^^^^^^^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 72, in load_model\n    if name == \"Llama-2-7B-Chat-GPTQ\":\n                 ^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v4/common.py\", line 281, in load\n    _shim_mpt_remote_class(mid, cfg)\nImportError: cannot import name '_make_causal_mask' from 'transformers.models.bloom.modeling_bloom' (/home/lushunxin/miniconda3/envs/diffip-llm/lib/python3.12/site-packages/transformers/models/bloom/modeling_bloom.py)\n"
+  },
+  {
+    "key": "openchat_3.5",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/openchat_3.5.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 138.5
+  },
+  {
+    "key": "pythia-6.9b",
+    "status": "fail",
+    "path": "/data/luo_lixuan/llms/pythia-6.9b",
+    "error": "RuntimeError: no decoder stack on GPTNeoXForCausalLM",
+    "trace": "Traceback (most recent call last):\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 151, in main\n  File \"/home/lushunxin/work/LLMIP/experiments/v8/collect_panel.py\", line 84, in collect_one\n    return model.cuda().eval(), tok\n        ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lushunxin/work/LLMIP/experiments/v7/collect_missing.py\", line 54, in n_decoder_layers\n    raise RuntimeError(f\"no decoder stack on {type(model).__name__}\")\nRuntimeError: no decoder stack on GPTNeoXForCausalLM\n"
+  },
+  {
+    "key": "shisa-gamma-7b-v1",
+    "status": "ok",
+    "path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/shisa-gamma-7b-v1.npz",
+    "shape": [
+      32,
+      3,
+      4,
+      128,
+      4096
+    ],
+    "layers": [
+      0,
+      10,
+      21,
+      31
+    ],
+    "seconds": 172.9
+  }
+]

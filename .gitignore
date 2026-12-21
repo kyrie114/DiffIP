@@ -55,6 +55,38 @@ llm_migration_v5/**/__pycache__/
 /llm_migration_v7/results/*/feats/
 /llm_migration_v7/results/*/qcache/
 
+# Current experiment layout: data-disk symlinks and regenerable caches
+experiments/v4/feats
+experiments/v4/feats_all
+experiments/v4/feats_even4
+experiments/v4/acts_reef_tqa
+experiments/v4/ckpt
+experiments/v4/scores_break
+experiments/v4/scores_dim
+experiments/v4/scores_layers
+experiments/v4/scores_mid2
+experiments/v4/scores_nl
+experiments/v4/scores_panel
+experiments/v4/scores_rms
+experiments/v4/scores_unrel
+experiments/v5/feats
+experiments/v5/feats_newseed
+experiments/v5/feats_qwen3
+experiments/v5/acts_reef
+experiments/v5/reef_acts
+experiments/v6/feats_pilot
+experiments/v7/disp_cache/
+experiments/v7/eapt_cache/
+experiments/v7/figs/
+experiments/v7/results/blocks/
+experiments/v7/results/*/blocks/
+experiments/v7/results/*/feats/
+experiments/v7/results/*/qcache/
+
+# Editor backups
+*~
+*~*
+
 # Regenerable figure build outputs (final figures live in paper_overleaf/figures/)
 /DiffIP-LLM_方法总览图*
 llm_migration_v5/paper_figures/*.png
