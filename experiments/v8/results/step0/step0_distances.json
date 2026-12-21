@@ -1,0 +1,127 @@
+{
+  "rows": [
+    {
+      "name": "fine_tune",
+      "role": "positive",
+      "d_geo": 0.46574892465612666,
+      "S_norm": 0.6349055091947565,
+      "d_flip": 0.34880573543037957,
+      "d_JSD": 0.25118182797422595,
+      "S_norm_probe_std": 0.09830753643124293
+    },
+    {
+      "name": "codellama",
+      "role": "positive",
+      "d_geo": 0.8174531713418293,
+      "S_norm": 0.44265419735418815,
+      "d_flip": 0.5051271533715757,
+      "d_JSD": 0.13323926220476223,
+      "S_norm_probe_std": 0.03223102536587317
+    },
+    {
+      "name": "llemma",
+      "role": "positive",
+      "d_geo": 0.8423240199672728,
+      "S_norm": 0.43114603833895465,
+      "d_flip": 0.5078199091232981,
+      "d_JSD": 0.20435974082961827,
+      "S_norm_probe_std": 0.019719991735222164
+    },
+    {
+      "name": "fusellm",
+      "role": "hard_positive",
+      "d_geo": 0.2742480304588643,
+      "S_norm": 0.7646965166693184,
+      "d_flip": 0.2814332656660105,
+      "d_JSD": 0.08418316717676864,
+      "S_norm_probe_std": 0.08396207863451696
+    },
+    {
+      "name": "abel",
+      "role": "hard_positive",
+      "d_geo": 0.9751483577583672,
+      "S_norm": 0.37714649088250196,
+      "d_flip": 0.5221988998373036,
+      "d_JSD": 0.2264834874004767,
+      "S_norm_probe_std": 0.0027640919393001895
+    },
+    {
+      "name": "llama3",
+      "role": "negative",
+      "d_geo": 0.9693342400871264,
+      "S_norm": 0.3793495594251519,
+      "d_flip": 0.5330033840469801,
+      "d_JSD": 0.6992883886346477,
+      "S_norm_probe_std": 0.0032724661218893384
+    },
+    {
+      "name": "llama1",
+      "role": "negative",
+      "d_geo": 0.9758438621418509,
+      "S_norm": 0.3768871969237284,
+      "d_flip": 0.5660017569234052,
+      "d_JSD": 0.13247478165672988,
+      "S_norm_probe_std": 0.0031405437348598075
+    },
+    {
+      "name": "mpt",
+      "role": "negative",
+      "d_geo": 0.9746727099403304,
+      "S_norm": 0.37733154460805646,
+      "d_flip": 0.6672112422352388,
+      "d_JSD": 0.37097449197201726,
+      "S_norm_probe_std": 0.0034547761767396864
+    },
+    {
+      "name": "qwen25",
+      "role": "negative",
+      "d_geo": 0.9723862182665058,
+      "S_norm": 0.3781919429281569,
+      "d_flip": null,
+      "d_JSD": 0.808895450230081,
+      "S_norm_probe_std": 0.003071429722325589
+    }
+  ],
+  "negative_bands": {
+    "d_geo": {
+      "min": 0.9693342400871264,
+      "max": 0.9758438621418509
+    },
+    "d_flip": {
+      "min": 0.5330033840469801,
+      "max": 0.6672112422352388
+    },
+    "d_JSD": {
+      "min": 0.13247478165672988,
+      "max": 0.808895450230081
+    },
+    "S_norm": {
+      "min": 0.3768871969237284,
+      "max": 0.3793495594251519
+    }
+  },
+  "old_floor": [
+    0.376,
+    0.38
+  ],
+  "verdict": {
+    "fusellm": {
+      "left_band_on": [
+        "S_norm",
+        "d_geo",
+        "d_flip",
+        "d_JSD"
+      ],
+      "outside_old_floor": true
+    },
+    "abel": {
+      "left_band_on": [
+        "d_flip"
+      ],
+      "outside_old_floor": false
+    }
+  },
+  "step0_pass": true,
+  "next": "step3",
+  "note": "A hard positive leaves a metric band when its scalar is outside the min-max range of the four negative models. step0_pass requires both FuseLLM and Abel to leave on at least one of d_geo, d_flip, d_JSD or to leave the old S_norm floor."
+}

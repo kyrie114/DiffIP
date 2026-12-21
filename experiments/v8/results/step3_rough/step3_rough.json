@@ -1,0 +1,184 @@
+{
+  "protocol": "rough stand-in: 4 existing negatives, tau = min negative distance, copy iff votes/3 > 0.5",
+  "tau": {
+    "d_geo": 0.9693342400871264,
+    "d_flip": 0.5330033840469801,
+    "d_JSD": 0.13247478165672988
+  },
+  "decisions": [
+    {
+      "name": "codellama",
+      "role": "positive",
+      "votes": {
+        "d_geo": true,
+        "d_flip": true,
+        "d_JSD": false
+      },
+      "p_copy": 0.6666666666666666,
+      "call_copy": true,
+      "d_geo": 0.8174531713418293,
+      "d_flip": 0.5051271533715757,
+      "d_JSD": 0.13323926220476223
+    },
+    {
+      "name": "llemma",
+      "role": "positive",
+      "votes": {
+        "d_geo": true,
+        "d_flip": true,
+        "d_JSD": false
+      },
+      "p_copy": 0.6666666666666666,
+      "call_copy": true,
+      "d_geo": 0.8423240199672728,
+      "d_flip": 0.5078199091232981,
+      "d_JSD": 0.20435974082961827
+    },
+    {
+      "name": "rot_rmsnorm",
+      "role": "positive",
+      "votes": {
+        "d_geo": true,
+        "d_flip": false,
+        "d_JSD": false
+      },
+      "p_copy": 0.3333333333333333,
+      "call_copy": false,
+      "d_geo": 0.4889593004392648,
+      "d_flip": 0.5386837636391948,
+      "d_JSD": 0.25118182797422595
+    },
+    {
+      "name": "fusellm",
+      "role": "positive",
+      "votes": {
+        "d_geo": true,
+        "d_flip": true,
+        "d_JSD": true
+      },
+      "p_copy": 1.0,
+      "call_copy": true,
+      "d_geo": 0.2742480304588643,
+      "d_flip": 0.2814332656660105,
+      "d_JSD": 0.08418316717676864
+    },
+    {
+      "name": "abel",
+      "role": "positive",
+      "votes": {
+        "d_geo": false,
+        "d_flip": true,
+        "d_JSD": false
+      },
+      "p_copy": 0.3333333333333333,
+      "call_copy": false,
+      "d_geo": 0.9751483577583672,
+      "d_flip": 0.5221988998373036,
+      "d_JSD": 0.2264834874004767
+    },
+    {
+      "name": "fine_tune",
+      "role": "positive",
+      "votes": {
+        "d_geo": true,
+        "d_flip": true,
+        "d_JSD": false
+      },
+      "p_copy": 0.6666666666666666,
+      "call_copy": true,
+      "d_geo": 0.46574892465612666,
+      "d_flip": 0.34880573543037957,
+      "d_JSD": 0.25118182797422595
+    },
+    {
+      "name": "llama3",
+      "role": "negative",
+      "votes": {
+        "d_geo": false,
+        "d_flip": false,
+        "d_JSD": false
+      },
+      "p_copy": 0.0,
+      "call_copy": false,
+      "d_geo": 0.9693342400871264,
+      "d_flip": 0.5330033840469801,
+      "d_JSD": 0.6992883886346477
+    },
+    {
+      "name": "llama1",
+      "role": "negative",
+      "votes": {
+        "d_geo": false,
+        "d_flip": false,
+        "d_JSD": false
+      },
+      "p_copy": 0.0,
+      "call_copy": false,
+      "d_geo": 0.9758438621418509,
+      "d_flip": 0.5660017569234052,
+      "d_JSD": 0.13247478165672988
+    },
+    {
+      "name": "mpt",
+      "role": "negative",
+      "votes": {
+        "d_geo": false,
+        "d_flip": false,
+        "d_JSD": false
+      },
+      "p_copy": 0.0,
+      "call_copy": false,
+      "d_geo": 0.9746727099403304,
+      "d_flip": 0.6672112422352388,
+      "d_JSD": 0.37097449197201726
+    },
+    {
+      "name": "qwen25",
+      "role": "negative",
+      "votes": {
+        "d_geo": false,
+        "d_flip": false,
+        "d_JSD": false
+      },
+      "p_copy": 0.0,
+      "call_copy": false,
+      "d_geo": 0.9723862182665058,
+      "d_flip": null,
+      "d_JSD": 0.808895450230081
+    }
+  ],
+  "auc_vote": 1.0,
+  "positive_called_copy": {
+    "codellama": true,
+    "llemma": true,
+    "rot_rmsnorm": false,
+    "fusellm": true,
+    "abel": false,
+    "fine_tune": true
+  },
+  "negative_false_copy": [],
+  "margins": {
+    "d_geo": {
+      "tau": 0.9693342400871264,
+      "max_positive": 0.9751483577583672,
+      "min_negative": 0.9693342400871264,
+      "margin": -0.005814117671240737
+    },
+    "d_flip": {
+      "tau": 0.5330033840469801,
+      "max_positive": 0.5386837636391948,
+      "min_negative": 0.5330033840469801,
+      "margin": -0.005680379592214679
+    },
+    "d_JSD": {
+      "tau": 0.13247478165672988,
+      "max_positive": 0.25118182797422595,
+      "min_negative": 0.13247478165672988,
+      "margin": -0.11870704631749607
+    }
+  },
+  "original_margin_reference": [
+    0.01,
+    0.015
+  ]
+}

@@ -1,0 +1,849 @@
+{
+  "layer": 16,
+  "n_neurons": 8,
+  "n_steps": 12,
+  "step_frac": 1.0,
+  "disp_cap_frac": 6.0,
+  "prompts": [
+    "The quick brown fox jumps over the lazy dog.",
+    "床前明月光，疑是地上霜。"
+  ],
+  "panel": [
+    {
+      "name": "victim",
+      "ckpt": "Llama-2-7b-hf",
+      "role": "anchor"
+    },
+    {
+      "name": "fine_tune",
+      "ckpt": "Llama-2-7b-chat-hf",
+      "role": "positive"
+    },
+    {
+      "name": "derivative_cn",
+      "ckpt": "Chinese-llama-2-7b",
+      "role": "positive"
+    },
+    {
+      "name": "neg_llama1_7b",
+      "ckpt": "llama-7b-hf",
+      "role": "negative"
+    },
+    {
+      "name": "neg_random",
+      "ckpt": null,
+      "role": "negative"
+    }
+  ],
+  "scores": {
+    "fine_tune": {
+      "clean_corr": 0.9995685109698774,
+      "corner_jaccard": 0.3479144910888332,
+      "corner_corr": 0.930581071845547,
+      "random_jaccard": 0.7880952380952381,
+      "random_corr": 0.8504399679748519,
+      "victim_cross_rate": 1.0,
+      "other_cross_rate": 1.0,
+      "victim_crossed_neurons": 9.125,
+      "other_crossed_neurons": 14.3125
+    },
+    "derivative_cn": {
+      "clean_corr": 0.9989929510222351,
+      "corner_jaccard": 0.40451882676147377,
+      "corner_corr": 0.9470405691086284,
+      "random_jaccard": 0.654441391941392,
+      "random_corr": 0.6412904317272342,
+      "victim_cross_rate": 1.0,
+      "other_cross_rate": 1.0,
+      "victim_crossed_neurons": 9.125,
+      "other_crossed_neurons": 7.0625
+    },
+    "neg_llama1_7b": {
+      "clean_corr": -0.001850146734993854,
+      "corner_jaccard": 0.04109742877432271,
+      "corner_corr": -0.0013820066689729628,
+      "random_jaccard": 0.0,
+      "random_corr": -0.0013560321356401203,
+      "victim_cross_rate": 1.0,
+      "other_cross_rate": 1.0,
+      "victim_crossed_neurons": 9.125,
+      "other_crossed_neurons": 26.0
+    },
+    "neg_random": {
+      "clean_corr": -0.003942045510586116,
+      "corner_jaccard": 0.0026178756859853857,
+      "corner_corr": -0.006816630990032018,
+      "random_jaccard": 0.0011221147098925642,
+      "random_corr": -0.0018312554941845895,
+      "victim_cross_rate": 1.0,
+      "other_cross_rate": 1.0,
+      "victim_crossed_neurons": 9.125,
+      "other_crossed_neurons": 1016.6875
+    }
+  },
+  "transfer": {
+    "fine_tune": {
+      "transfer_target_hit": 0.9375,
+      "transfer_jaccard": 0.7780199060849636,
+      "transfer_corr": 0.9978934379752136,
+      "transfer_crossed_neurons": 9.8125
+    },
+    "neg_random": {
+      "transfer_target_hit": 0.25,
+      "transfer_jaccard": 0.0016773179894992692,
+      "transfer_corr": 0.0037988983419198217,
+      "transfer_crossed_neurons": 1073.8125
+    }
+  },
+  "summary": {
+    "clean_corr": {
+      "min_positive": 0.9989929510222351,
+      "max_negative": -0.001850146734993854,
+      "gap": 1.000843097757229
+    },
+    "corner_jaccard": {
+      "min_positive": 0.3479144910888332,
+      "max_negative": 0.04109742877432271,
+      "gap": 0.3068170623145105
+    },
+    "corner_corr": {
+      "min_positive": 0.930581071845547,
+      "max_negative": -0.0013820066689729628,
+      "gap": 0.9319630785145199
+    },
+    "random_jaccard": {
+      "min_positive": 0.654441391941392,
+      "max_negative": 0.0011221147098925642,
+      "gap": 0.6533192772314994
+    },
+    "random_corr": {
+      "min_positive": 0.6412904317272342,
+      "max_negative": -0.0013560321356401203,
+      "gap": 0.6426464638628744
+    }
+  },
+  "seconds": 194.29171586036682,
+  "note": "Neuron indices are chosen on the victim and reused. corner_jaccard is the overlap of neurons that crossed k after that shared index was pushed. gap = min(positive) - max(negative). A larger gap than clean_corr means corner probing separated this panel better.",
+  "probes": {
+    "victim": [
+      {
+        "prompt": "The quick brown fox jumps over the lazy dog.",
+        "embed_rms": 0.013670417480170727,
+        "margin": 4.69270133972168,
+        "probes": [
+          {
+            "neuron": 2597,
+            "threshold": 4.824387043714523,
+            "crossed": true,
+            "act": 5.108173370361328,
+            "steps": 12,
+            "disp_rms": 0.05287507548928261
+          },
+          {
+            "neuron": 2587,
+            "threshold": 4.504205986857414,
+            "crossed": true,
+            "act": 6.915865421295166,
+            "steps": 12,
+            "disp_rms": 0.054564546793699265
+          },
+          {
+            "neuron": 2425,
+            "threshold": 4.423864930868149,
+            "crossed": true,
+            "act": 4.43870210647583,
+            "steps": 7,
+            "disp_rms": 0.03978656604886055
+          },
+          {
+            "neuron": 1369,
+            "threshold": 4.971453607082367,
+            "crossed": true,
+            "act": 5.79927921295166,
+            "steps": 11,
+            "disp_rms": 0.04839664697647095
+          },
+          {
+            "neuron": 3670,
+            "threshold": 4.795709908008575,
+            "crossed": true,
+            "act": 10.12740421295166,
+            "steps": 10,
+            "disp_rms": 0.04537048190832138
+          },
+          {
+            "neuron": 3352,
+            "threshold": 4.463472068309784,
+            "crossed": true,
+            "act": 4.520432949066162,
+            "steps": 10,
+            "disp_rms": 0.045942649245262146
+          },
+          {
+            "neuron": 4081,
+            "threshold": 4.842453449964523,
+            "crossed": true,
+            "act": 6.966346263885498,
+            "steps": 7,
+            "disp_rms": 0.03900253027677536
+          },
+          {
+            "neuron": 3498,
+            "threshold": 4.874492213129997,
+            "crossed": true,
+            "act": 5.371394634246826,
+            "steps": 8,
+            "disp_rms": 0.04238343611359596
+          }
+        ]
+      },
+      {
+        "prompt": "床前明月光，疑是地上霜。",
+        "embed_rms": 0.015302296727895737,
+        "margin": 2.940739631652832,
+        "probes": [
+          {
+            "neuron": 3503,
+            "threshold": 3.0673997849226,
+            "crossed": true,
+            "act": 3.2191407680511475,
+            "steps": 8,
+            "disp_rms": 0.045514147728681564
+          },
+          {
+            "neuron": 3462,
+            "threshold": 3.1002611219882965,
+            "crossed": true,
+            "act": 4.237109661102295,
+            "steps": 10,
+            "disp_rms": 0.05228593945503235
+          },
+          {
+            "neuron": 918,
+            "threshold": 2.8006761521101,
+            "crossed": true,
+            "act": 2.943359375,
+            "steps": 7,
+            "disp_rms": 0.04193167760968208
+          },
+          {
+            "neuron": 1298,
+            "threshold": 2.8088914901018143,
+            "crossed": true,
+            "act": 3.775390625,
+            "steps": 7,
+            "disp_rms": 0.042715732008218765
+          },
+          {
+            "neuron": 1165,
+            "threshold": 3.0460985228419304,
+            "crossed": true,
+            "act": 4.330859661102295,
+            "steps": 7,
+            "disp_rms": 0.04412469640374184
+          },
+          {
+            "neuron": 2849,
+            "threshold": 2.874577522277832,
+            "crossed": true,
+            "act": 3.3949220180511475,
+            "steps": 7,
+            "disp_rms": 0.042646363377571106
+          },
+          {
+            "neuron": 251,
+            "threshold": 3.045573614537716,
+            "crossed": true,
+            "act": 3.467968702316284,
+            "steps": 10,
+            "disp_rms": 0.050907861441373825
+          },
+          {
+            "neuron": 246,
+            "threshold": 2.815739631652832,
+            "crossed": true,
+            "act": 3.211718797683716,
+            "steps": 7,
+            "disp_rms": 0.04261408746242523
+          }
+        ]
+      }
+    ],
+    "fine_tune": [
+      {
+        "prompt": "The quick brown fox jumps over the lazy dog.",
+        "embed_rms": 0.013603138737380505,
+        "margin": 3.8844103813171387,
+        "probes": [
+          {
+            "neuron": 2597,
+            "threshold": 4.185942858457565,
+            "crossed": true,
+            "act": 4.348557949066162,
+            "steps": 10,
+            "disp_rms": 0.05386560037732124
+          },
+          {
+            "neuron": 2587,
+            "threshold": 3.811919391155243,
+            "crossed": true,
+            "act": 5.81490421295166,
+            "steps": 8,
+            "disp_rms": 0.04324735701084137
+          },
+          {
+            "neuron": 2425,
+            "threshold": 3.750996917486191,
+            "crossed": true,
+            "act": 5.197115421295166,
+            "steps": 6,
+            "disp_rms": 0.0344187393784523
+          },
+          {
+            "neuron": 1369,
+            "threshold": 4.015373051166534,
+            "crossed": true,
+            "act": 4.862980842590332,
+            "steps": 9,
+            "disp_rms": 0.04368956387042999
+          },
+          {
+            "neuron": 3670,
+            "threshold": 3.8663064148277044,
+            "crossed": true,
+            "act": 4.478365421295166,
+            "steps": 8,
+            "disp_rms": 0.041587792336940765
+          },
+          {
+            "neuron": 3352,
+            "threshold": 3.696309417486191,
+            "crossed": true,
+            "act": 3.749399185180664,
+            "steps": 10,
+            "disp_rms": 0.04840930551290512
+          },
+          {
+            "neuron": 4081,
+            "threshold": 3.9403749257326126,
+            "crossed": true,
+            "act": 4.117788791656494,
+            "steps": 7,
+            "disp_rms": 0.03874394670128822
+          },
+          {
+            "neuron": 3498,
+            "threshold": 3.8668322563171387,
+            "crossed": true,
+            "act": 3.926682949066162,
+            "steps": 6,
+            "disp_rms": 0.03445296362042427
+          }
+        ]
+      },
+      {
+        "prompt": "床前明月光，疑是地上霜。",
+        "embed_rms": 0.015184816904366016,
+        "margin": 2.466172456741333,
+        "probes": [
+          {
+            "neuron": 3503,
+            "threshold": 2.6046246141195297,
+            "crossed": true,
+            "act": 2.999218702316284,
+            "steps": 7,
+            "disp_rms": 0.04245472326874733
+          },
+          {
+            "neuron": 3462,
+            "threshold": 2.582114838063717,
+            "crossed": true,
+            "act": 3.6122071743011475,
+            "steps": 9,
+            "disp_rms": 0.04682011529803276
+          },
+          {
+            "neuron": 918,
+            "threshold": 2.404392670840025,
+            "crossed": true,
+            "act": 4.541406154632568,
+            "steps": 5,
+            "disp_rms": 0.03511185199022293
+          },
+          {
+            "neuron": 1298,
+            "threshold": 2.3274761587381363,
+            "crossed": true,
+            "act": 3.086718797683716,
+            "steps": 8,
+            "disp_rms": 0.0441497303545475
+          },
+          {
+            "neuron": 1165,
+            "threshold": 2.552268646657467,
+            "crossed": true,
+            "act": 2.6416015625,
+            "steps": 7,
+            "disp_rms": 0.0424141027033329
+          },
+          {
+            "neuron": 2849,
+            "threshold": 2.286362886428833,
+            "crossed": true,
+            "act": 2.473388671875,
+            "steps": 6,
+            "disp_rms": 0.038216788321733475
+          },
+          {
+            "neuron": 251,
+            "threshold": 2.5804119631648064,
+            "crossed": true,
+            "act": 2.666015625,
+            "steps": 6,
+            "disp_rms": 0.03798587620258331
+          },
+          {
+            "neuron": 246,
+            "threshold": 2.3315533101558685,
+            "crossed": true,
+            "act": 3.4613282680511475,
+            "steps": 7,
+            "disp_rms": 0.04147590696811676
+          }
+        ]
+      }
+    ],
+    "derivative_cn": [
+      {
+        "prompt": "The quick brown fox jumps over the lazy dog.",
+        "embed_rms": 0.02212579734623432,
+        "margin": 4.417259693145752,
+        "probes": [
+          {
+            "neuron": 2597,
+            "threshold": 4.544137701392174,
+            "crossed": true,
+            "act": 6.703125476837158,
+            "steps": 7,
+            "disp_rms": 0.061461951583623886
+          },
+          {
+            "neuron": 2587,
+            "threshold": 4.205608546733856,
+            "crossed": true,
+            "act": 6.856971263885498,
+            "steps": 5,
+            "disp_rms": 0.05611695349216461
+          },
+          {
+            "neuron": 2425,
+            "threshold": 4.270887985825539,
+            "crossed": true,
+            "act": 4.542067527770996,
+            "steps": 8,
+            "disp_rms": 0.06672994047403336
+          },
+          {
+            "neuron": 1369,
+            "threshold": 4.5354237630963326,
+            "crossed": true,
+            "act": 6.306490421295166,
+            "steps": 7,
+            "disp_rms": 0.06460265815258026
+          },
+          {
+            "neuron": 3670,
+            "threshold": 4.730867713689804,
+            "crossed": true,
+            "act": 6.478065013885498,
+            "steps": 8,
+            "disp_rms": 0.06510677933692932
+          },
+          {
+            "neuron": 3352,
+            "threshold": 4.304954998195171,
+            "crossed": true,
+            "act": 7.865385055541992,
+            "steps": 7,
+            "disp_rms": 0.0636323094367981
+          },
+          {
+            "neuron": 4081,
+            "threshold": 4.683410555124283,
+            "crossed": true,
+            "act": 11.367789268493652,
+            "steps": 8,
+            "disp_rms": 0.06652708351612091
+          },
+          {
+            "neuron": 3498,
+            "threshold": 4.2446334809064865,
+            "crossed": true,
+            "act": 5.08052921295166,
+            "steps": 8,
+            "disp_rms": 0.06461040675640106
+          }
+        ]
+      },
+      {
+        "prompt": "床前明月光，疑是地上霜。",
+        "embed_rms": 0.021414881572127342,
+        "margin": 4.4291205406188965,
+        "probes": [
+          {
+            "neuron": 3503,
+            "threshold": 4.240869328379631,
+            "crossed": true,
+            "act": 5.026442527770996,
+            "steps": 9,
+            "disp_rms": 0.06966131180524826
+          },
+          {
+            "neuron": 3462,
+            "threshold": 4.529330879449844,
+            "crossed": true,
+            "act": 4.654447078704834,
+            "steps": 8,
+            "disp_rms": 0.06403753161430359
+          },
+          {
+            "neuron": 918,
+            "threshold": 4.394076969474554,
+            "crossed": true,
+            "act": 4.771033763885498,
+            "steps": 7,
+            "disp_rms": 0.061203405261039734
+          },
+          {
+            "neuron": 1298,
+            "threshold": 4.257395774126053,
+            "crossed": true,
+            "act": 5.271033763885498,
+            "steps": 6,
+            "disp_rms": 0.05445706471800804
+          },
+          {
+            "neuron": 1165,
+            "threshold": 4.602497950196266,
+            "crossed": true,
+            "act": 5.817307949066162,
+            "steps": 6,
+            "disp_rms": 0.05526445806026459
+          },
+          {
+            "neuron": 2849,
+            "threshold": 4.4868879690766335,
+            "crossed": true,
+            "act": 4.545673370361328,
+            "steps": 9,
+            "disp_rms": 0.06841398775577545
+          },
+          {
+            "neuron": 251,
+            "threshold": 4.437965943478048,
+            "crossed": true,
+            "act": 6.014423370361328,
+            "steps": 7,
+            "disp_rms": 0.0616992712020874
+          },
+          {
+            "neuron": 246,
+            "threshold": 4.321811340749264,
+            "crossed": true,
+            "act": 4.324519157409668,
+            "steps": 9,
+            "disp_rms": 0.06753581762313843
+          }
+        ]
+      }
+    ],
+    "neg_llama1_7b": [
+      {
+        "prompt": "The quick brown fox jumps over the lazy dog.",
+        "embed_rms": 0.019125282764434814,
+        "margin": 1.9361532926559448,
+        "probes": [
+          {
+            "neuron": 2597,
+            "threshold": 2.094844698905945,
+            "crossed": true,
+            "act": 3.876953125,
+            "steps": 6,
+            "disp_rms": 0.04840104281902313
+          },
+          {
+            "neuron": 2587,
+            "threshold": 1.8374390974640846,
+            "crossed": true,
+            "act": 2.4537761211395264,
+            "steps": 4,
+            "disp_rms": 0.03891051560640335
+          },
+          {
+            "neuron": 2425,
+            "threshold": 1.4017904996871948,
+            "crossed": true,
+            "act": 1.6578776836395264,
+            "steps": 6,
+            "disp_rms": 0.04714767262339592
+          },
+          {
+            "neuron": 1369,
+            "threshold": 1.4244345426559448,
+            "crossed": true,
+            "act": 1.55322265625,
+            "steps": 5,
+            "disp_rms": 0.04299694299697876
+          },
+          {
+            "neuron": 3670,
+            "threshold": 2.1872926354408264,
+            "crossed": true,
+            "act": 3.3411459922790527,
+            "steps": 5,
+            "disp_rms": 0.04307759180665016
+          },
+          {
+            "neuron": 3352,
+            "threshold": 2.1439983546733856,
+            "crossed": true,
+            "act": 3.2981772422790527,
+            "steps": 6,
+            "disp_rms": 0.04791485145688057
+          },
+          {
+            "neuron": 4081,
+            "threshold": 2.699825167655945,
+            "crossed": true,
+            "act": 3.306640625,
+            "steps": 8,
+            "disp_rms": 0.05718543007969856
+          },
+          {
+            "neuron": 3498,
+            "threshold": 1.776403933763504,
+            "crossed": true,
+            "act": 2.4961752891540527,
+            "steps": 5,
+            "disp_rms": 0.043100036680698395
+          }
+        ]
+      },
+      {
+        "prompt": "床前明月光，疑是地上霜。",
+        "embed_rms": 0.02061050944030285,
+        "margin": 1.2823303937911987,
+        "probes": [
+          {
+            "neuron": 3503,
+            "threshold": 1.1959303095936775,
+            "crossed": true,
+            "act": 1.5555099248886108,
+            "steps": 5,
+            "disp_rms": 0.046332746744155884
+          },
+          {
+            "neuron": 3462,
+            "threshold": 1.2845405088737607,
+            "crossed": true,
+            "act": 1.5709292888641357,
+            "steps": 4,
+            "disp_rms": 0.041543636471033096
+          },
+          {
+            "neuron": 918,
+            "threshold": 1.5761215090751648,
+            "crossed": true,
+            "act": 2.08244252204895,
+            "steps": 4,
+            "disp_rms": 0.04156067594885826
+          },
+          {
+            "neuron": 1298,
+            "threshold": 1.5381769239902496,
+            "crossed": true,
+            "act": 1.6710526943206787,
+            "steps": 4,
+            "disp_rms": 0.041983332484960556
+          },
+          {
+            "neuron": 1165,
+            "threshold": 1.6400092542171478,
+            "crossed": true,
+            "act": 1.6749589443206787,
+            "steps": 4,
+            "disp_rms": 0.04121070355176926
+          },
+          {
+            "neuron": 2849,
+            "threshold": 1.2979232696816325,
+            "crossed": true,
+            "act": 1.6828742027282715,
+            "steps": 6,
+            "disp_rms": 0.051278937608003616
+          },
+          {
+            "neuron": 251,
+            "threshold": 0.6853423118591309,
+            "crossed": true,
+            "act": 2.377467155456543,
+            "steps": 5,
+            "disp_rms": 0.046309005469083786
+          },
+          {
+            "neuron": 246,
+            "threshold": 1.3508182615041733,
+            "crossed": true,
+            "act": 1.6609786748886108,
+            "steps": 5,
+            "disp_rms": 0.046815525740385056
+          }
+        ]
+      }
+    ],
+    "neg_random": [
+      {
+        "prompt": "The quick brown fox jumps over the lazy dog.",
+        "embed_rms": 0.02008957229554653,
+        "margin": 5.038469314575195,
+        "probes": [
+          {
+            "neuron": 2597,
+            "threshold": -3.1562423706054688,
+            "crossed": true,
+            "act": 37.34615707397461,
+            "steps": 1,
+            "disp_rms": 0.020090585574507713
+          },
+          {
+            "neuron": 2587,
+            "threshold": 10.972363948822021,
+            "crossed": true,
+            "act": 39.50481033325195,
+            "steps": 1,
+            "disp_rms": 0.020089715719223022
+          },
+          {
+            "neuron": 2425,
+            "threshold": 5.015332294628024,
+            "crossed": true,
+            "act": 34.096153259277344,
+            "steps": 1,
+            "disp_rms": 0.020090920850634575
+          },
+          {
+            "neuron": 1369,
+            "threshold": 12.102171421051025,
+            "crossed": true,
+            "act": 33.82692337036133,
+            "steps": 1,
+            "disp_rms": 0.020089982077479362
+          },
+          {
+            "neuron": 3670,
+            "threshold": 4.917075082659721,
+            "crossed": true,
+            "act": 38.177886962890625,
+            "steps": 1,
+            "disp_rms": 0.02008986473083496
+          },
+          {
+            "neuron": 3352,
+            "threshold": 4.2814080119133,
+            "crossed": true,
+            "act": 42.605770111083984,
+            "steps": 1,
+            "disp_rms": 0.020089127123355865
+          },
+          {
+            "neuron": 4081,
+            "threshold": 10.366594314575195,
+            "crossed": true,
+            "act": 36.653846740722656,
+            "steps": 1,
+            "disp_rms": 0.020089397206902504
+          },
+          {
+            "neuron": 3498,
+            "threshold": 6.500608801841736,
+            "crossed": true,
+            "act": 31.903846740722656,
+            "steps": 1,
+            "disp_rms": 0.02008979395031929
+          }
+        ]
+      },
+      {
+        "prompt": "床前明月光，疑是地上霜。",
+        "embed_rms": 0.020036686211824417,
+        "margin": 4.404380798339844,
+        "probes": [
+          {
+            "neuron": 3503,
+            "threshold": 12.369615077972412,
+            "crossed": true,
+            "act": 36.85625076293945,
+            "steps": 1,
+            "disp_rms": 0.020037364214658737
+          },
+          {
+            "neuron": 3462,
+            "threshold": 9.602427959442139,
+            "crossed": true,
+            "act": 41.86249923706055,
+            "steps": 1,
+            "disp_rms": 0.020037099719047546
+          },
+          {
+            "neuron": 918,
+            "threshold": 3.4961776733398438,
+            "crossed": true,
+            "act": 34.92499923706055,
+            "steps": 1,
+            "disp_rms": 0.0200363676995039
+          },
+          {
+            "neuron": 1298,
+            "threshold": 5.658384680747986,
+            "crossed": true,
+            "act": 30.203125,
+            "steps": 1,
+            "disp_rms": 0.020037073642015457
+          },
+          {
+            "neuron": 1165,
+            "threshold": 5.7200058698654175,
+            "crossed": true,
+            "act": 26.69062614440918,
+            "steps": 1,
+            "disp_rms": 0.020036695525050163
+          },
+          {
+            "neuron": 2849,
+            "threshold": 2.90516197681427,
+            "crossed": true,
+            "act": 49.493751525878906,
+            "steps": 1,
+            "disp_rms": 0.020037032663822174
+          },
+          {
+            "neuron": 251,
+            "threshold": 2.761021375656128,
+            "crossed": true,
+            "act": 43.875,
+            "steps": 1,
+            "disp_rms": 0.020036548376083374
+          },
+          {
+            "neuron": 246,
+            "threshold": 11.795787334442139,
+            "crossed": true,
+            "act": 26.71875,
+            "steps": 1,
+            "disp_rms": 0.020035790279507637
+          }
+        ]
+      }
+    ]
+  }
+}
