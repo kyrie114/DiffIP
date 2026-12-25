@@ -4,6 +4,24 @@
 
 ---
 
+## 2026-12-21 / 2026-12-25 · 负结果入库（`98738f7`）、数据异常排查与 `aligned_flip_distance` 优化
+
+### 本轮记录（commit `98738f7`）
+
+- **角落神经元探测**（`experiments/v4/results/exp_corner_neuron_result.json`）：`corner_jaccard` 间隔 `0.306817`、`corner_corr` 间隔 `0.931963`，均低于干净激活基线 `clean_corr` 的 `1.000843`；未提供额外区分度。
+- **v8 `-log` 距离与粗版三票**（`experiments/v8/validate_decision_results.json`、`step0/step0_distances.json`、`step3_rough/step3_rough.json`）：`neglog_median` 操作点 `tp=6, fp=0, sheared=1`；`step3_rough` 中 `rot_rmsnorm` 仅 `1/3`（`d_geo=0.488959` true、`d_flip=0.538684 > tau 0.533003` false、`d_JSD=0.251182 > tau 0.132475` false），`abel` 仅 `1/3`（仅 `d_flip=0.522199` 过线），且 `d_flip` 在 `qwen25`（`D_sus != D_vic`）上为 `null`。详见 [`docs/实验结果总账.md`](实验结果总账.md) #19–#21。
+
+### 待 GPU 复核的两处服务器数据异常
+
+1. **`FuseLLM-7B` 跨管线跳变 `+0.388`**：`v5` `p0_expanded_pool_result.json`（`norm_mean=0.376710`，AUC `0.4979 / 0.3881`）vs `v8/step0`（`S_norm=0.764697`），需在 Linux GPU 服务器核对缓存路径、模型权重与分词器来源。
+2. **`OpenChat-3.5 / Starling-7B` 疑似重复**：`p0_expanded_pool_result.json` 中 REEF `cka_full200` 等 4 项逐比特相同（`0.9530861985045238`），`p0_boundary_result.json` 中 `HuRef`/`AWM` 几乎相同（差 `4.45e-5` / `3.62e-7`，AWM seed 0 逐比特相同），需校验激活缓存 SHA256。
+
+### 计划中的工程修复（待验证，未重跑 GPU）
+
+- **`aligned_flip_distance` 优化**：计划在 `src/llmip/core/scoring.py` 新增并导出 `aligned_flip_distance(suspect_seq, victim_seq, n_components=8)`（先各自 PCA 投影并逐层做 `fit_step_alignment` 对齐后再算位移符号翻转率，兼容 `D_sus != D_vic`），并作为 `d_flip_aligned` 旁路接入 `experiments/v8/step0_score.py` 与 `experiments/v8/step3_rough.py`（保留旧 `d_flip`，不覆盖冻结 JSON）。当前仅限本地代码与合成单元测试推进，真实模型结论待服务器异常排查与 GPU 重跑后再更新。
+
+---
+
 ## 2026-12-18 · 反事实提示词探针（AttnDiff 语义冲突对）
 
 ### 问题

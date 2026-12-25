@@ -14,6 +14,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 from llmip.core.scoring import (  # noqa: E402
     BlockDistanceScore,
+    aligned_flip_distance,
     distance_from_similarities,
 )
 from llmip.stats.decision import (  # noqa: E402
@@ -163,6 +164,106 @@ class CalibrateAlphaTest(unittest.TestCase):
     def test_rejects_bad_target(self):
         with self.assertRaises(ValueError):
             calibrate_alpha([0.1], [1.0, 2.0], target_fpr=1.5)
+
+
+class AlignedFlipDistanceTest(unittest.TestCase):
+    @staticmethod
+    def _legacy_d_flip(suspect: np.ndarray, victim: np.ndarray) -> float:
+        dv = victim[:, 1:, :] - victim[:, :1, :]
+        ds = suspect[:, 1:, :] - suspect[:, :1, :]
+        return float((np.sign(dv) != np.sign(ds)).mean())
+
+    @staticmethod
+    def _synthetic_trajectory(seed: int = 2026) -> tuple[np.ndarray, np.ndarray]:
+        """Low-rank + noise [4, 128, 64] trajectory mimicking LLM hidden states."""
+        rng = np.random.default_rng(seed)
+        latent = rng.standard_normal((4, 128, 8))
+        basis = rng.standard_normal((8, 64))
+        vic = (latent @ basis + 0.05 * rng.standard_normal((4, 128, 64))).astype(
+            np.float32
+        )
+        return vic, latent
+
+    @staticmethod
+    def _rotation_features(x: np.ndarray) -> np.ndarray:
+        """Exact block-orthogonal Q + positive gamma transform from v8/step3_rough.py."""
+        v8_dir = os.path.join(_ROOT, "experiments", "v8")
+        if v8_dir not in sys.path:
+            sys.path.insert(0, v8_dir)
+        from step3_rough import rotation_features
+
+        return rotation_features(x)
+
+    def test_rotation_and_gamma_scaling_invariance(self):
+        vic, _ = self._synthetic_trajectory(seed=2026)
+        sus_rot = self._rotation_features(vic)
+
+        raw_flip = self._legacy_d_flip(sus_rot, vic)
+        aligned_flip = aligned_flip_distance(sus_rot, vic, n_components=8)
+
+        self.assertGreaterEqual(raw_flip, 0.45)
+        self.assertLessEqual(raw_flip, 0.55)
+        self.assertLess(aligned_flip, 0.15)
+
+    def test_independent_random_and_shuffled_pairing_near_chance(self):
+        vic, _ = self._synthetic_trajectory(seed=2026)
+        rng = np.random.default_rng(99)
+        indep = rng.standard_normal((4, 128, 64)).astype(np.float32)
+        shuffled = vic[:, rng.permutation(128), :]
+
+        d_indep = aligned_flip_distance(indep, vic, n_components=8)
+        d_shuf = aligned_flip_distance(shuffled, vic, n_components=8)
+
+        self.assertGreater(d_indep, 0.35)
+        self.assertLess(d_indep, 0.60)
+        self.assertGreater(d_shuf, 0.35)
+        self.assertLess(d_shuf, 0.60)
+
+    def test_unequal_widths_returns_valid_float(self):
+        vic_64, latent = self._synthetic_trajectory(seed=2026)
+        rng = np.random.default_rng(77)
+        basis_48 = rng.standard_normal((8, 48))
+        sus_48_related = (
+            latent @ basis_48 + 0.05 * rng.standard_normal((4, 128, 48))
+        ).astype(np.float32)
+        sus_48_indep = rng.standard_normal((4, 128, 48)).astype(np.float32)
+
+        d_rel = aligned_flip_distance(sus_48_related, vic_64, n_components=8)
+        d_ind = aligned_flip_distance(sus_48_indep, vic_64, n_components=8)
+
+        self.assertIsInstance(d_rel, float)
+        self.assertIsInstance(d_ind, float)
+        self.assertTrue(math.isfinite(d_rel))
+        self.assertTrue(math.isfinite(d_ind))
+        self.assertGreaterEqual(d_rel, 0.0)
+        self.assertLessEqual(d_rel, 1.0)
+        self.assertGreaterEqual(d_ind, 0.0)
+        self.assertLessEqual(d_ind, 1.0)
+        self.assertLess(d_rel, 0.15)
+        self.assertGreater(d_ind, 0.30)
+
+        # Also check v8 step0_score wrapper on 5D [P, K, L, N, D] unequal-width arrays.
+        v8_dir = os.path.join(_ROOT, "experiments", "v8")
+        if v8_dir not in sys.path:
+            sys.path.insert(0, v8_dir)
+        from step0_score import d_flip_aligned_pair, d_flip_pair
+
+        vic_5d = vic_64[None, None, ...]
+        sus_5d = sus_48_related[None, None, ...]
+        self.assertIsNone(d_flip_pair(sus_5d, vic_5d))
+        d_pair = d_flip_aligned_pair(sus_5d, vic_5d, n_components=8)
+        self.assertIsInstance(d_pair, float)
+        self.assertAlmostEqual(d_pair, d_rel)
+
+    def test_zero_displacement_and_layer_mismatch_edge_cases(self):
+        vic, _ = self._synthetic_trajectory(seed=2026)
+        self.assertEqual(aligned_flip_distance(vic, vic, n_components=8), 0.0)
+
+        constant = np.full((4, 128, 64), 3.14, dtype=np.float64)
+        self.assertEqual(aligned_flip_distance(constant, constant, n_components=8), 0.0)
+
+        with self.assertRaises(ValueError):
+            aligned_flip_distance(vic[:3], vic, n_components=8)
 
 
 if __name__ == "__main__":

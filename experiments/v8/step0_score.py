@@ -1,10 +1,12 @@
 """Step 0: three independent distances, no weighted composite.
 
-d_geo  : mean victim-variance-normalized ALS residual (the existing geometry).
-         Also stores S_norm = exp(-d_geo) so the old 0.376-0.380 floor is visible.
-d_flip : sign-flip inconsistency of paired displacements h_j - h_0.
-d_JSD  : mean Jensen-Shannon divergence of last-token distributions on the
-         32 probe prompts, after aligning vocabularies by token string.
+d_geo          : mean victim-variance-normalized ALS residual (the existing geometry).
+                 Also stores S_norm = exp(-d_geo) so the old 0.376-0.380 floor is visible.
+d_flip         : legacy raw sign-flip inconsistency of paired displacements h_j - h_0.
+d_flip_aligned : PCA + Procrustes-aligned sign-flip inconsistency of h_j - h_0
+                 (rotation-tolerant and width-agnostic when D_sus != D_vic).
+d_JSD          : mean Jensen-Shannon divergence of last-token distributions on the
+                 32 probe prompts, after aligning vocabularies by token string.
 
 Each model gets one scalar per metric. Nothing is averaged across metrics.
 """
@@ -26,6 +28,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "experiments" / "v4")]
 
 from llmip.core.preprocessing import project_sequences  # noqa: E402
 from llmip.core.reversion import fit_step_alignment  # noqa: E402
+from llmip.core.scoring import aligned_flip_distance  # noqa: E402
 
 FEAT4 = Path("/data/lushunxin_data/outputs/diffip/feats_v4")
 FEAT_ALL = Path("/data/lushunxin_data/outputs/diffip/feats_v4_all")
@@ -86,6 +89,21 @@ def d_flip_pair(sus: np.ndarray, vic: np.ndarray) -> float | None:
     ds = sus[:, :, :, 1:, :] - sus[:, :, :, :1, :]
     mismatch = np.sign(dv) != np.sign(ds)
     return float(mismatch.mean())
+
+
+def d_flip_aligned_pair(
+    sus: np.ndarray, vic: np.ndarray, n_components: int = 8
+) -> float:
+    """Mean PCA + step-aligned displacement sign-flip rate across (prompt, seed)."""
+    vals = []
+    for p in range(sus.shape[0]):
+        for k in range(sus.shape[1]):
+            vals.append(
+                aligned_flip_distance(
+                    sus[p, k], vic[p, k], n_components=n_components
+                )
+            )
+    return float(np.mean(vals))
 
 
 def jsd_from_logp(logp: np.ndarray, logq: np.ndarray) -> float:
@@ -172,6 +190,7 @@ def main() -> None:
         sus = load_pert(feat)
         geo, snorm, sims = d_geo_pair(sus, vic)
         flip = d_flip_pair(sus, vic)
+        flip_aligned = d_flip_aligned_pair(sus, vic)
         jsd = d_jsd_pair(vic_logits, np.load(NEW / f"logits_{stem}.npz"))
         row = {
             "name": name,
@@ -179,6 +198,7 @@ def main() -> None:
             "d_geo": geo,
             "S_norm": snorm,
             "d_flip": flip,
+            "d_flip_aligned": flip_aligned,
             "d_JSD": jsd,
             "S_norm_probe_std": float(np.std(sims)),
         }
@@ -186,8 +206,8 @@ def main() -> None:
         print(json.dumps(row), flush=True)
 
     bands = {}
-    for metric in ("d_geo", "d_flip", "d_JSD", "S_norm"):
-        neg = [r[metric] for r in rows if r["role"] == "negative" and r[metric] is not None]
+    for metric in ("d_geo", "d_flip", "d_flip_aligned", "d_JSD", "S_norm"):
+        neg = [r[metric] for r in rows if r["role"] == "negative" and r.get(metric) is not None]
         bands[metric] = {"min": min(neg), "max": max(neg)}
 
     verdict = {}
@@ -197,8 +217,8 @@ def main() -> None:
         # Old floor: S_norm outside 0.376-0.380.
         if not (0.376 <= row["S_norm"] <= 0.380):
             left.append("S_norm")
-        for metric in ("d_geo", "d_flip", "d_JSD"):
-            val = row[metric]
+        for metric in ("d_geo", "d_flip", "d_flip_aligned", "d_JSD"):
+            val = row.get(metric)
             if val is None:
                 continue
             band = bands[metric]
@@ -217,12 +237,12 @@ def main() -> None:
         "note": (
             "A hard positive leaves a metric band when its scalar is outside "
             "the min-max range of the four negative models. step0_pass requires "
-            "both FuseLLM and Abel to leave on at least one of d_geo, d_flip, d_JSD "
-            "or to leave the old S_norm floor."
+            "both FuseLLM and Abel to leave on at least one of d_geo, d_flip, "
+            "d_flip_aligned, d_JSD or to leave the old S_norm floor."
         ),
     }
     (OUT / "step0_distances.json").write_text(json.dumps(payload, indent=2))
-    for metric in ("d_geo", "d_flip", "d_JSD", "S_norm"):
+    for metric in ("d_geo", "d_flip", "d_flip_aligned", "d_JSD", "S_norm"):
         plot_metric(metric, rows, OUT / f"dist_{metric}.png")
     print(json.dumps({"verdict": verdict, "next": payload["next"]}, indent=2))
 

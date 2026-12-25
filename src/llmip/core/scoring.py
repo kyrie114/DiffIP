@@ -17,9 +17,12 @@ import numpy as np
 import numpy.typing as npt
 
 from ..utils.types import DiffIPResult, FloatArray
+from .preprocessing import project_sequences
+from .reversion import fit_step_alignment
 
 __all__ = [
     "BlockDistanceScore",
+    "aligned_flip_distance",
     "distance_from_result",
     "distance_from_similarities",
 ]
@@ -93,3 +96,45 @@ def distance_from_result(result: DiffIPResult) -> float:
     plain accessor that makes the intent explicit at call sites.
     """
     return float(result.distance)
+
+
+def _displacement_signs(step: FloatArray) -> FloatArray:
+    """Return signs of displacements relative to sample 0, clamping numerical zero."""
+    disp = step[1:] - step[:1]
+    scale = max(float(np.max(np.abs(disp))), 1.0)
+    tol = 1e-12 * scale
+    return np.where(np.abs(disp) <= tol, 0.0, np.sign(disp))
+
+
+def aligned_flip_distance(
+    suspect_seq: npt.ArrayLike,
+    victim_seq: npt.ArrayLike,
+    n_components: int | None = 8,
+) -> float:
+    """Mean paired displacement sign-flip rate after PCA + step alignment.
+
+    Projects ``suspect_seq`` and ``victim_seq`` independently via
+    :func:`project_sequences`, fits a per-layer orthogonal + diagonal-scale
+    alignment via :func:`fit_step_alignment`, transforms each suspect layer
+    into the victim PCA frame via ``alignment.transform``, and returns the mean
+    paired displacement sign mismatch ``sign(aligned[1:] - aligned[:1]) !=
+    sign(victim[1:] - victim[:1])`` in ``[0, 1]``.
+    """
+    projected = project_sequences(suspect_seq, victim_seq, n_components)
+    if projected.suspect.shape[0] != projected.victim.shape[0]:
+        raise ValueError(
+            "suspect_seq and victim_seq must have the same number of layers"
+        )
+
+    layer_mismatches: list[float] = []
+    for layer_idx in range(projected.suspect.shape[0]):
+        suspect_layer = projected.suspect[layer_idx]
+        victim_layer = projected.victim[layer_idx]
+        alignment = fit_step_alignment(suspect_layer, victim_layer)
+        aligned_layer = alignment.transform(suspect_layer)
+
+        ds_sign = _displacement_signs(aligned_layer)
+        dv_sign = _displacement_signs(victim_layer)
+        layer_mismatches.append(float(np.mean(ds_sign != dv_sign)))
+
+    return float(np.mean(layer_mismatches))
