@@ -18,6 +18,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from step0_score import (  # noqa: E402
     FEAT4,
+    PANEL,
+    d_flip_aligned_pair,
     d_flip_pair,
     d_geo_pair,
     load_pert,
@@ -55,32 +57,12 @@ def auc_vote(pos: list[float], neg: list[float]) -> float:
     return wins / (len(pos) * len(neg))
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    step0 = json.loads(STEP0.read_text())
-    rows = {r["name"]: r for r in step0["rows"]}
-
-    print("score rotation", flush=True)
-    vic = load_pert(FEAT4 / "main_victim.npz")
-    chat = load_pert(FEAT4 / "main_fine_tune.npz")
-    rot = rotation_features(chat)
-    geo, snorm, _ = d_geo_pair(rot, vic)
-    flip = d_flip_pair(rot, vic)
-    rows["rot_rmsnorm"] = {
-        "name": "rot_rmsnorm",
-        "role": "positive",
-        "d_geo": geo,
-        "S_norm": snorm,
-        "d_flip": flip,
-        "d_JSD": rows["fine_tune"]["d_JSD"],
-        "note": "d_JSD reused from chat; the disguise is output-preserving",
-    }
-    print(json.dumps(rows["rot_rmsnorm"]), flush=True)
-
-    positives = ["codellama", "llemma", "rot_rmsnorm", "fusellm", "abel", "fine_tune"]
-    negatives = ["llama3", "llama1", "mpt", "qwen25"]
-    metrics = ["d_geo", "d_flip", "d_JSD"]
-
+def evaluate_vote(
+    rows: dict[str, dict],
+    positives: list[str],
+    negatives: list[str],
+    metrics: list[str],
+) -> dict:
     tau = {}
     for metric in metrics:
         vals = [rows[n][metric] for n in negatives if rows[n].get(metric) is not None]
@@ -98,10 +80,11 @@ def main() -> None:
             "name": name,
             "role": "positive" if name in positives else "negative",
             "votes": votes,
-            "p_copy": n_vote / 3.0,
-            "call_copy": n_vote / 3.0 > 0.5,
+            "p_copy": n_vote / float(len(metrics)),
+            "call_copy": n_vote / float(len(metrics)) > 0.5,
             "d_geo": row.get("d_geo"),
             "d_flip": row.get("d_flip"),
+            "d_flip_aligned": row.get("d_flip_aligned"),
             "d_JSD": row.get("d_JSD"),
         })
 
@@ -123,23 +106,88 @@ def main() -> None:
             "margin": min(neg_vals) - max(pos_vals),
         }
 
-    payload = {
-        "protocol": "rough stand-in: 4 existing negatives, tau = min negative distance, copy iff votes/3 > 0.5",
+    return {
+        "metrics": list(metrics),
         "tau": tau,
         "decisions": decided,
         "auc_vote": auc,
         "positive_called_copy": caught,
         "negative_false_copy": fp,
         "margins": margins,
+    }
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    step0 = json.loads(STEP0.read_text())
+    rows = {r["name"]: dict(r) for r in step0["rows"]}
+
+    print("score rotation", flush=True)
+    vic = load_pert(FEAT4 / "main_victim.npz")
+    chat = load_pert(FEAT4 / "main_fine_tune.npz")
+    rot = rotation_features(chat)
+    geo, snorm, _ = d_geo_pair(rot, vic)
+    flip = d_flip_pair(rot, vic)
+    flip_aligned = d_flip_aligned_pair(rot, vic)
+    rows["rot_rmsnorm"] = {
+        "name": "rot_rmsnorm",
+        "role": "positive",
+        "d_geo": geo,
+        "S_norm": snorm,
+        "d_flip": flip,
+        "d_flip_aligned": flip_aligned,
+        "d_JSD": rows["fine_tune"]["d_JSD"],
+        "note": "d_JSD reused from chat; the disguise is output-preserving",
+    }
+    print(json.dumps(rows["rot_rmsnorm"]), flush=True)
+
+    positives = ["codellama", "llemma", "rot_rmsnorm", "fusellm", "abel", "fine_tune"]
+    negatives = ["llama3", "llama1", "mpt", "qwen25"]
+
+    # Backfill d_flip_aligned from stored feature caches when reading a legacy
+    # step0_distances.json that predates d_flip_aligned (handles D_sus != D_vic).
+    feat_by_name = {name: feat for name, _role, feat, _stem, _dim in PANEL}
+    for name in positives + negatives:
+        row = rows[name]
+        if row.get("d_flip_aligned") is None and name in feat_by_name:
+            feat_path = feat_by_name[name]
+            if feat_path.exists():
+                row["d_flip_aligned"] = d_flip_aligned_pair(load_pert(feat_path), vic)
+
+    legacy = evaluate_vote(rows, positives, negatives, ["d_geo", "d_flip", "d_JSD"])
+
+    aligned_vote = None
+    if all(rows[n].get("d_flip_aligned") is not None for n in positives + negatives):
+        aligned_vote = evaluate_vote(
+            rows, positives, negatives, ["d_geo", "d_flip_aligned", "d_JSD"]
+        )
+
+    payload = {
+        "protocol": "rough stand-in: 4 existing negatives, tau = min negative distance, copy iff votes/3 > 0.5",
+        "tau": legacy["tau"],
+        "decisions": legacy["decisions"],
+        "auc_vote": legacy["auc_vote"],
+        "positive_called_copy": legacy["positive_called_copy"],
+        "negative_false_copy": legacy["negative_false_copy"],
+        "margins": legacy["margins"],
+        "aligned_vote": aligned_vote,
         "original_margin_reference": [0.01, 0.015],
     }
     (OUT / "step3_rough.json").write_text(json.dumps(payload, indent=2))
-    print(json.dumps({
-        "auc_vote": auc,
-        "caught": caught,
-        "false_copy": fp,
-        "margins": margins,
-    }, indent=2))
+    summary = {
+        "auc_vote": legacy["auc_vote"],
+        "caught": legacy["positive_called_copy"],
+        "false_copy": legacy["negative_false_copy"],
+        "margins": legacy["margins"],
+    }
+    if aligned_vote is not None:
+        summary["aligned_vote"] = {
+            "auc_vote": aligned_vote["auc_vote"],
+            "caught": aligned_vote["positive_called_copy"],
+            "false_copy": aligned_vote["negative_false_copy"],
+            "margins": aligned_vote["margins"],
+        }
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

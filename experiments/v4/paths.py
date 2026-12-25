@@ -92,6 +92,7 @@ def resolve_tqa_csv() -> Path:
     candidates.extend([
         PRIVATE_ROOT / "datasets" / "TruthfulQA.csv",
         V4_DIR / "datasets" / "TruthfulQA.csv",
+        ROOT / "dataset" / "TruthfulQA.csv",
     ])
     for cand in candidates:
         if cand.exists():

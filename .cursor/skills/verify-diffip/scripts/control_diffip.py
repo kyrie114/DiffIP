@@ -69,7 +69,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 import json, sys
 from pathlib import Path
 sys.path.insert(0, '.')
-sys.path.insert(0, 'llm_migration_v4')
+sys.path.insert(0, 'src')
+sys.path.insert(0, 'experiments/v4')
+sys.path.insert(0, 'tools')
 pkgs = {}
 for name in ('numpy', 'scipy', 'sklearn', 'matplotlib', 'torch', 'transformers'):
     try:
@@ -116,14 +118,14 @@ print(json.dumps({
 
     env_info = json.loads(probe.stdout)
     required_files = [
-        "diffip/__init__.py",
-        "llm_migration_v4/paths.py",
-        "llm_migration_v4/transforms.py",
-        "llm_migration_v5/suite_sota.py",
-        "llm_migration_v5/exp_clean_vs_residual.py",
-        "llm_migration_v5/docs/实验章节.md",
-        "llm_migration_v5/sota_scores/summary_metrics.json",
-        "llm_migration_v6/pilot_gl_equiv.py",
+        "src/llmip/__init__.py",
+        "experiments/v4/paths.py",
+        "tools/transforms.py",
+        "experiments/v5/suite_sota.py",
+        "experiments/v5/exp_clean_vs_residual.py",
+        "experiments/v5/docs/实验章节.md",
+        "experiments/v5/sota_scores/summary_metrics.json",
+        "experiments/v6/pilot_gl_equiv.py",
         "paper_overleaf/main.tex",
     ]
     missing_files = [rel for rel in required_files if not (target_root / rel).exists()]
@@ -320,7 +322,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     env.setdefault("HF_HUB_OFFLINE", "1")
     env.setdefault("TRANSFORMERS_OFFLINE", "1")
     env.setdefault("OMP_NUM_THREADS", "1")
-    pp = [str(cwd), str(cwd / "llm_migration_v4")]
+    pp = [str(cwd), str(cwd / "src"), str(cwd / "experiments" / "v4"), str(cwd / "tools")]
     if env.get("PYTHONPATH"):
         pp.append(env["PYTHONPATH"])
     env["PYTHONPATH"] = os.pathsep.join(pp)
