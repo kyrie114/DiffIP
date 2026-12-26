@@ -46,6 +46,7 @@ DEFAULT_P0_JSON = V5_DIR / "sota_scores" / "p0_expanded_pool_result.json"
 # and experiments/v8/step0_collect.py.
 MODEL_NAMES = {
     "fusellm_7b": "FuseLLM-7B",
+    "abel_7b_002": "Abel-7B-002",
     "openchat_3_5": "openchat_3.5",
     "starling_7b": "Starling-LM-7B-alpha",
     "llama2_7b_hf": "Llama-2-7b-hf",
@@ -96,17 +97,35 @@ def candidate_v8_dirs(args: argparse.Namespace) -> list[Path]:
     return _dedupe_paths(cands)
 
 
+def candidate_v8_panel_dirs(args: argparse.Namespace) -> list[Path]:
+    cands: list[Path] = []
+    if args.data_dir:
+        cands.append(Path(args.data_dir) / "feats_v8_panel")
+    env_data = os.environ.get("DIFFIP_DATA_DIR", "").strip()
+    if env_data:
+        cands.append(Path(env_data) / "feats_v8_panel")
+    cands.extend([
+        REPO_ROOT / "data" / "feats_v8_panel",
+        DEFAULT_DATA_DIR / "feats_v8_panel",
+    ])
+    return _dedupe_paths(cands)
+
+
 def candidate_reef_dirs(args: argparse.Namespace) -> list[Path]:
     cands: list[Path] = []
     if args.reef_dir:
         cands.append(Path(args.reef_dir))
     cands.append(V5_DIR / "reef_acts")
     if args.data_dir:
+        cands.append(Path(args.data_dir) / "feats_v5_reef" / "reef_acts")
         cands.append(Path(args.data_dir) / "reef_acts")
     env_data = os.environ.get("DIFFIP_DATA_DIR", "").strip()
     if env_data:
+        cands.append(Path(env_data) / "feats_v5_reef" / "reef_acts")
         cands.append(Path(env_data) / "reef_acts")
     cands.extend([
+        REPO_ROOT / "data" / "feats_v5_reef" / "reef_acts",
+        DEFAULT_DATA_DIR / "feats_v5_reef" / "reef_acts",
         REPO_ROOT / "data" / "reef_acts",
         DEFAULT_DATA_DIR / "reef_acts",
     ])
@@ -129,14 +148,18 @@ def candidate_model_roots(args: argparse.Namespace) -> list[Path]:
     return _dedupe_paths(cands)
 
 
-def resolve_first_existing(dirs: list[Path], filename: str) -> tuple[Path | None, list[str]]:
+def resolve_first_existing(
+    dirs: list[Path], filenames: str | tuple[str, ...]
+) -> tuple[Path | None, list[str]]:
+    names = (filenames,) if isinstance(filenames, str) else filenames
     checked: list[str] = []
     found: Path | None = None
     for d in dirs:
-        cand = d / filename
-        checked.append(str(cand))
-        if found is None and cand.is_file():
-            found = cand
+        for filename in names:
+            cand = d / filename
+            checked.append(str(cand))
+            if found is None and cand.is_file():
+                found = cand
     return found, checked
 
 
@@ -440,17 +463,31 @@ def read_stored_p0_summary(p0_json: Path) -> dict[str, Any] | None:
 def build_plan(args: argparse.Namespace) -> dict[str, Any]:
     v5_dirs = candidate_v5_dirs(args)
     v8_dirs = candidate_v8_dirs(args)
+    v8_panel_dirs = candidate_v8_panel_dirs(args)
     reef_dirs = candidate_reef_dirs(args)
     model_roots = candidate_model_roots(args)
 
-    fuse_v5, fuse_v5_checked = resolve_first_existing(v5_dirs, "p0_pos_fusellm_7b.npz")
+    fuse_v5, fuse_v5_checked = resolve_first_existing(
+        v5_dirs, ("p0_pos_fusellm_7b.npz", "pool_pos_fusellm_7b.npz", "sota_pos_fusellm_7b.npz")
+    )
     fuse_v8, fuse_v8_checked = resolve_first_existing(v8_dirs, "feats_FuseLLM-7B.npz")
+    fuse_panel, fuse_panel_checked = resolve_first_existing(v8_panel_dirs, "FuseLLM-7B.npz")
 
-    oc_reef, oc_reef_checked = resolve_first_existing(reef_dirs, "p0_neg_openchat_3_5.npz")
-    st_reef, st_reef_checked = resolve_first_existing(reef_dirs, "p0_neg_starling_7b.npz")
+    oc_reef, oc_reef_checked = resolve_first_existing(
+        reef_dirs, ("p0_neg_openchat_3_5.npz", "pool_neg_openchat_3_5.npz", "sota_neg_openchat_3_5.npz")
+    )
+    st_reef, st_reef_checked = resolve_first_existing(
+        reef_dirs, ("p0_neg_starling_7b.npz", "pool_neg_starling_7b.npz", "sota_neg_starling_7b.npz")
+    )
 
-    oc_ours, oc_ours_checked = resolve_first_existing(v5_dirs, "p0_neg_openchat_3_5.npz")
-    st_ours, st_ours_checked = resolve_first_existing(v5_dirs, "p0_neg_starling_7b.npz")
+    oc_ours, oc_ours_checked = resolve_first_existing(
+        v5_dirs + v8_panel_dirs,
+        ("p0_neg_openchat_3_5.npz", "pool_neg_openchat_3_5.npz", "sota_neg_openchat_3_5.npz", "openchat_3.5.npz"),
+    )
+    st_ours, st_ours_checked = resolve_first_existing(
+        v5_dirs + v8_panel_dirs,
+        ("p0_neg_starling_7b.npz", "pool_neg_starling_7b.npz", "sota_neg_starling_7b.npz", "Starling-LM-7B-alpha.npz"),
+    )
 
     models_found = {
         alias: [str(p) for p in resolve_model_paths(model_roots, name)]
@@ -463,12 +500,14 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
         "candidate_dirs": {
             "v5_dirs": [str(p) for p in v5_dirs],
             "v8_dirs": [str(p) for p in v8_dirs],
+            "v8_panel_dirs": [str(p) for p in v8_panel_dirs],
             "reef_dirs": [str(p) for p in reef_dirs],
             "model_roots": [str(p) for p in model_roots],
         },
         "resolved": {
             "fusellm_v5_cache": str(fuse_v5) if fuse_v5 else None,
             "fusellm_v8_cache": str(fuse_v8) if fuse_v8 else None,
+            "fusellm_v8_panel_cache": str(fuse_panel) if fuse_panel else None,
             "openchat_reef_cache": str(oc_reef) if oc_reef else None,
             "starling_reef_cache": str(st_reef) if st_reef else None,
             "openchat_ours_cache": str(oc_ours) if oc_ours else None,
@@ -478,6 +517,7 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
         "checked_candidates": {
             "fusellm_v5_cache": fuse_v5_checked,
             "fusellm_v8_cache": fuse_v8_checked,
+            "fusellm_v8_panel_cache": fuse_panel_checked,
             "openchat_reef_cache": oc_reef_checked,
             "starling_reef_cache": st_reef_checked,
             "openchat_ours_cache": oc_ours_checked,
@@ -502,6 +542,7 @@ def _print_human(report: dict[str, Any]) -> None:
     for k in (
         "fusellm_v5_cache",
         "fusellm_v8_cache",
+        "fusellm_v8_panel_cache",
         "openchat_reef_cache",
         "starling_reef_cache",
         "openchat_ours_cache",
@@ -525,11 +566,13 @@ def _print_human(report: dict[str, Any]) -> None:
         print("\n[Dry-run] No files read as arrays and no files modified.")
         return
 
-    print("\n[1. FuseLLM-7B: v5 vs v8 cache comparison]")
+    print("\n[1. FuseLLM-7B: v5 vs v8 (or v8_deepjudge vs v8_panel) cache comparison]")
     fc = report.get("fusellm_comparison", {})
     if "status" in fc:
         print(f"  {fc['status']}: {fc.get('detail', '')}")
     else:
+        pair_labels = tuple(fc.get("labels", ("v5", "v8")))
+        print(f"  compared         : {pair_labels[0]} vs {pair_labels[1]}")
         print(f"  file_sha256_equal: {fc['file_sha256_equal']}")
         print(f"  same_realpath    : {fc['same_realpath']} (same_inode={fc['same_inode']})")
         print(f"  shape_equal      : {fc['shape_equal']} (dtype_equal={fc['dtype_equal']})")
@@ -542,7 +585,7 @@ def _print_human(report: dict[str, Any]) -> None:
             if "per_layer_cosine" in fc:
                 print(f"  per_layer_cosine : {fc['per_layer_cosine']}")
                 print(f"  disp_cosine      : {fc['displacement_cosine_overall']}")
-        for side in ("v5", "v8"):
+        for side in pair_labels:
             sd = fc.get(side, {})
             print(f"  [{side}] path={sd['file']['path']} sha256={sd['file']['sha256'][:16]}... "
                   f"size={sd['file']['size_bytes']} meta={sd.get('metadata')}")
@@ -620,19 +663,34 @@ def main() -> int:
 
     if not args.dry_run:
         res = report["resolved"]
-        # 1. FuseLLM-7B v5 vs v8
+        # 1. FuseLLM-7B v5 vs v8 (fallback: v8_deepjudge vs v8_panel)
         if res["fusellm_v5_cache"] and res["fusellm_v8_cache"]:
-            report["fusellm_comparison"] = compare_npz_pair(
+            comp = compare_npz_pair(
                 Path(res["fusellm_v5_cache"]),
                 Path(res["fusellm_v8_cache"]),
                 ("pert",),
                 "v5",
                 "v8",
             )
+            comp["labels"] = ["v5", "v8"]
+            report["fusellm_comparison"] = comp
+        elif res["fusellm_v8_cache"] and res["fusellm_v8_panel_cache"]:
+            comp = compare_npz_pair(
+                Path(res["fusellm_v8_cache"]),
+                Path(res["fusellm_v8_panel_cache"]),
+                ("pert",),
+                "v8_deepjudge",
+                "v8_panel",
+            )
+            comp["labels"] = ["v8_deepjudge", "v8_panel"]
+            report["fusellm_comparison"] = comp
         else:
             report["fusellm_comparison"] = {
                 "status": "MISSING_CACHE",
-                "detail": f"v5={res['fusellm_v5_cache']} v8={res['fusellm_v8_cache']}",
+                "detail": (
+                    f"v5={res['fusellm_v5_cache']} v8={res['fusellm_v8_cache']} "
+                    f"v8_panel={res['fusellm_v8_panel_cache']}"
+                ),
             }
 
         # 2. OpenChat vs Starling REEF activations

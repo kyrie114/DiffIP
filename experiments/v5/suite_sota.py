@@ -99,9 +99,14 @@ except ImportError:
         return [round(i * (total - 1) / (k - 1)) for i in range(k)]
 
 try:
-    from paths import extra_feat_dirs as _extra_feat_dirs, resolve_tqa_csv as _resolve_tqa_csv  # noqa: E402
+    from paths import (  # noqa: E402
+        extra_feat_dirs as _extra_feat_dirs,
+        resolve_data_dir as _resolve_data_dir,
+        resolve_tqa_csv as _resolve_tqa_csv,
+    )
 except ImportError:
     _extra_feat_dirs = lambda _k: []
+    _resolve_data_dir = lambda: None
     _resolve_tqa_csv = lambda: V4_DIR / "datasets" / "TruthfulQA.csv"
 
 try:
@@ -535,14 +540,29 @@ def load_tqa200() -> list[str]:
     return out
 
 
+def _reef_search_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    data_dir = _resolve_data_dir()
+    if data_dir is not None:
+        dirs.extend([
+            data_dir / "feats_v5_reef" / "reef_acts",
+            data_dir / "reef_acts",
+            data_dir / "feats_v5_acts_reef" / "acts_reef",
+        ])
+    dirs.extend([REEF_DIR, V4_REEF_DIR])
+    return dirs
+
+
 def locate_reef_feat(key: str) -> Path | None:
-    own = REEF_DIR / f"sota_{key}.npz"
-    if own.exists():
-        return own
+    search_dirs = _reef_search_dirs()
+    for d in search_dirs:
+        own = d / f"sota_{key}.npz"
+        if own.exists():
+            return own
     legacy = SUITE_MODELS[key].get("legacy_feat")
     if legacy and legacy.startswith("main_"):
         old_name = legacy[len("main_"):-len(".npz")]
-        for d in (REEF_DIR, V4_REEF_DIR):
+        for d in search_dirs:
             old_reef = d / f"{old_name}.npz"
             if old_reef.exists():
                 return old_reef

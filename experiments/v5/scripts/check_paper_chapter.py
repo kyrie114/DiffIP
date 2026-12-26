@@ -119,9 +119,12 @@ def main() -> None:
     require(text, f"{p0['summary']['new_neg_frozen20_mean_fpr']:.4f}")
     oc = p0["reef"]["neg_openchat_3_5"]["cka_full200"]
     st = p0["reef"]["neg_starling_7b"]["cka_full200"]
-    if oc == st:
-        fail("OpenChat and Starling REEF full CKA are bitwise identical - activation files are likely duplicated and must be re-collected")
+    if oc != st:
+        fail("OpenChat and Starling REEF layer-18 full CKA are expected to match (Starling freezes layers 0-29)")
+    if p0["ours"]["neg_openchat_3_5"]["norm_mean"] == p0["ours"]["neg_starling_7b"]["norm_mean"]:
+        fail("OpenChat and Starling LLMIP even4 scores are bitwise identical - activation files may be duplicated")
     require(text, f"{oc:.6f}")
+    require(text, "0–29")
     require(text, "internlm2-base-7b")
     require(text, "非有限")
     if "internlm2-base-7b" in text and "AUC" in text.split("internlm2-base-7b")[1][:80]:

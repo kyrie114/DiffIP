@@ -4,21 +4,29 @@
 
 ---
 
-## 2026-12-21 / 2026-12-25 · 负结果入库（`98738f7`）、数据异常排查与 `aligned_flip_distance` 优化
+## 2026-12-26 · 5090 实测核清三项服务器异常并落地 `v8` `d_flip_aligned` / `aligned_vote`
 
-### 本轮记录（commit `98738f7`）
+### 三项数据异常全部核清（`experiments/v5/scripts/diagnose_p0_anomalies.py` + GPU 3 重采）
+
+1. **`OpenChat-3.5` vs `Starling-7B` — 并非缓存文件重复**：GPU 3 重新采集 `feats_v5_reef/reef_acts/p0_neg_{openchat_3_5,starling_7b}.npz`（不同 SHA256：`cbd5431e...` vs `15986364...`，`max_abs_diff=21.25`）。逐层差分证实 `Starling-LM-7B-alpha` 冻结了与 `openchat_3.5` 逐位一致的第 `0–29` 层（30/32 层 `max_abs_diff=0`），仅第 `30–31` 层发生更新（L30 `4.51`、L31 `21.25`）。因此固定 Layer-18 的 REEF CKA 天然逐位一致（冻结 CPU `v5` 为 `0.9530861985045238`，GPU 3 CUDA 为 `0.9529961191868497`），而 `even4=[0,10,21,31]` 的 LLMIP（`0.3779` vs `0.3778`）与末两层 HuRef（差 `4.45e-5`）可自然区分。冻结 `p0_expanded_pool_result.json` 维持原 CPU 口径不变，并同步更新 `check_paper_chapter.py`、`实验章节.md` 与论文正文。
+2. **`Abel-7B-002` — 实为 Mistral 架构**：`/data/luo_lixuan/llms/Abel-7B-002/config.json` 为 `MistralForCausalLM`（`model_type='mistral'`, `vocab_size=32032`），非 `Llama-2` 底座；解释了 LLMIP/REEF/HuRef/AWM 四法全判无关。
+3. **`FuseLLM-7B` — 现存 `v8` 缓存一致指向真实 Llama-2 谱系**：`/data/luo_lixuan/llms/FuseLLM-7B/config.json` 为 `LlamaForCausalLM`（`vocab_size=32000`, `_name_or_path='meta-llama/Llama-2-7b-hf'`）；`feats_v8_deepjudge/feats_FuseLLM-7B.npz` 与 `feats_v8_panel/FuseLLM-7B.npz` 逐位一致（SHA256 `1affbb9d41716b4a`），实测 `S_norm=0.764697`、`d_flip_aligned=0.230259`、Pearson `0.9923`。冻结 `v5` Nov-26（`37a7903`，早于 `f03a603`）记录的 `0.3767` 对应旧缓存 `p0_pos_fusellm_7b.npz` 已不在磁盘上。
+
+### `v8` `step0_score.py` + `step3_rough.py` 真实特征缓存实测结果
+
+- 在 5090 真实特征缓存上运行完成，已将产物同步至 `experiments/v8/results/step0/`（含 `dist_d_flip_aligned.png`）与 `experiments/v8/results/step3_rough/step3_rough.json`；旧指标 `d_geo`/`S_norm`/`d_flip`/`d_JSD` 与历史冻结值一致（误差 `<1e-15`）。
+- **`d_flip_aligned` 关键读数**：`rot_rmsnorm` 由旧 `d_flip=0.538684`（掉票）降至 **`0.290131`**；`qwen25`（`D=3584`）由 `null` 恢复有效读数 **`0.455657`**；负例带 `[0.455657, 0.468153]`，正例 `fine_tune=0.282560`、`fusellm=0.230259`、`llemma=0.394334`、`codellama=0.409264`、`abel=0.444679`。
+- **`aligned_vote` 三票判决**：`auc_vote=1.0`，`negative_false_copy=[]`；**`rot_rmsnorm` 由 `1/3 (false)` 翻正为 `2/3 (true)`**；`d_flip_aligned` 单项间隔 **`+0.010978`**（唯一正间隔指标；剔除 Mistral 架构 `abel` 后间隔达 `+0.046393`）。
+
+---
+
+## 2026-12-21 / 2026-12-25 · 负结果入库（`98738f7`）、数据异常排查与 `aligned_flip_distance` 实现
+
+### 本轮记录（commit `98738f7` / `76bb17e`）
 
 - **角落神经元探测**（`experiments/v4/results/exp_corner_neuron_result.json`）：`corner_jaccard` 间隔 `0.306817`、`corner_corr` 间隔 `0.931963`，均低于干净激活基线 `clean_corr` 的 `1.000843`；未提供额外区分度。
-- **v8 `-log` 距离与粗版三票**（`experiments/v8/validate_decision_results.json`、`step0/step0_distances.json`、`step3_rough/step3_rough.json`）：`neglog_median` 操作点 `tp=6, fp=0, sheared=1`；`step3_rough` 中 `rot_rmsnorm` 仅 `1/3`（`d_geo=0.488959` true、`d_flip=0.538684 > tau 0.533003` false、`d_JSD=0.251182 > tau 0.132475` false），`abel` 仅 `1/3`（仅 `d_flip=0.522199` 过线），且 `d_flip` 在 `qwen25`（`D_sus != D_vic`）上为 `null`。详见 [`docs/实验结果总账.md`](实验结果总账.md) #19–#21。
-
-### 待 GPU 复核的两处服务器数据异常
-
-1. **`FuseLLM-7B` 跨管线跳变 `+0.388`**：`v5` `p0_expanded_pool_result.json`（`norm_mean=0.376710`，AUC `0.4979 / 0.3881`）vs `v8/step0`（`S_norm=0.764697`），需在 Linux GPU 服务器核对缓存路径、模型权重与分词器来源。
-2. **`OpenChat-3.5 / Starling-7B` 疑似重复**：`p0_expanded_pool_result.json` 中 REEF `cka_full200` 等 4 项逐比特相同（`0.9530861985045238`），`p0_boundary_result.json` 中 `HuRef`/`AWM` 几乎相同（差 `4.45e-5` / `3.62e-7`，AWM seed 0 逐比特相同），需校验激活缓存 SHA256。
-
-### 计划中的工程修复（待验证，未重跑 GPU）
-
-- **`aligned_flip_distance` 优化**：计划在 `src/llmip/core/scoring.py` 新增并导出 `aligned_flip_distance(suspect_seq, victim_seq, n_components=8)`（先各自 PCA 投影并逐层做 `fit_step_alignment` 对齐后再算位移符号翻转率，兼容 `D_sus != D_vic`），并作为 `d_flip_aligned` 旁路接入 `experiments/v8/step0_score.py` 与 `experiments/v8/step3_rough.py`（保留旧 `d_flip`，不覆盖冻结 JSON）。当前仅限本地代码与合成单元测试推进，真实模型结论待服务器异常排查与 GPU 重跑后再更新。
+- **v8 `-log` 距离与粗版三票**（`experiments/v8/validate_decision_results.json`、`step0/step0_distances.json`、`step3_rough/step3_rough.json`）：`neglog_median` 操作点 `tp=6, fp=0, sheared=1`；旧版 `step3_rough` 中 `rot_rmsnorm` 仅 `1/3`（`d_geo=0.488959` true、`d_flip=0.538684 > tau 0.533003` false、`d_JSD=0.251182 > tau 0.132475` false），`abel` 仅 `1/3`，且 `d_flip` 在 `qwen25`（`D_sus != D_vic`）上为 `null`。详见 [`docs/实验结果总账.md`](实验结果总账.md) #19–#21。
+- **`aligned_flip_distance` 工程实现**（`76bb17e`）：在 `src/llmip/core/scoring.py` 新增并导出 `aligned_flip_distance(suspect_seq, victim_seq, n_components=8)`，接入 `experiments/v8/step0_score.py` 与 `experiments/v8/step3_rough.py`（已于 2026-12-26 在 5090 真实特征缓存完成验证，见上条）。
 
 ---
 

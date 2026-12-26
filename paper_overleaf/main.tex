@@ -52,7 +52,7 @@ Large language models, intellectual property protection, model fingerprinting, r
 
 At present, IP protection mechanisms for LLMs are broadly categorized into active watermarking and post-hoc model fingerprinting~\cite{Cao2021IPGuard,Lukas2021Conferrable,Yan2025TIFS}. Active watermarking embeds verifiable signatures into model parameters~\cite{Uchida2017Embedding} or generation distributions~\cite{Adi2018Turning,Xu2024IF,Gubri2024TRAP} during training or fine-tuning, which risks degrading benign capability, proves vulnerable to erasure~\cite{Zhang2025MEraser} and downstream post-processing such as SFT~\cite{Zheng2023Vicuna}, quantization, and pruning~\cite{Frantar2023SparseGPT,Sun2024Wanda,Das2024GBLM}, and cannot retroactively protect already-released models. In contrast, existing post-hoc fingerprinting schemes fall into two main paradigms: \emph{parameter-based} and \emph{behavior-based} methods. Parameter-based methods analyze model weights, select stable parameters insensitive to minor perturbations as features, and combine them into a fingerprint vector~\cite{Zeng2024HuRef,Zeng2026AWM,Wang2026GhostSpec}. Behavior-based methods construct crafted input--output query pairs to verify ownership via API access by measuring how closely suspect outputs match expected targets~\cite{Pasquini2025LLMmap,Zhu2025Independence}, or extend query-driven probing to clean-text internal activations~\cite{Zhang2025REEF}. However, both paradigms exhibit critical limitations. Parameter-based methods (\texttt{HuRef}, \texttt{AWM}, \texttt{GhostSpec}) must parse large, architecture-specific weight matrices, incurring substantial storage and comparison overhead, and break down once an adversary applies functionality-preserving channel scaling or equivalent basis rotations. Behavior-based methods, on the other hand, require high query overhead when relying on external outputs and remain sensitive to decoding temperature, system prompts, and output filtering; even when probing internal activations on clean text (\texttt{REEF}), shared linguistic semantics learned across overlapping corpora~\cite{Kornblith2019CKA,Zou2023RepE,Huh2024Platonic} cause unrelated models to overlap closely with derived ones and leave detection unstable under pruning and quantization.
 
-To overcome these limitations, we propose \textbf{LLMIP}, a training-free, weight-free post-hoc fingerprinting framework grounded in \emph{paired local perturbation geometry}. \textbf{LLMIP} injects tiny paired perturbations into continuous prompt embeddings and tracks the resulting local hidden-state displacements across a few evenly spaced decoder layers. These local responses capture parameter-inherited Jacobian structure~\cite{Yan2025TIFS}, cleanly separating derived checkpoints from independently trained models. By compressing multi-layer trajectories into a compact low-dimensional subspace and performing lightweight alignment~\cite{Schonemann1966Procrustes}, \textbf{LLMIP} operates solely through forward activation hooks, substantially lowers storage and verification overhead, and removes coordinate shifts caused by aligned rotations and channel scaling. Finally, pairing same-prompt anchor calibration with source-layer variance normalization eliminates both prompt-difficulty fluctuations and cross-architecture scale disparities, enabling reliable lineage verification across diverse foundation families and post-training derivations.
+To address these challenges, we propose \textbf{LLMIP}, a training-free fingerprinting framework that identifies model lineage through paired local perturbation geometry. The key idea is to probe how hidden states respond to tiny matched perturbations around prompt embeddings, rather than comparing raw weights or static clean activations. Because parameter-derived models inherit the local input-to-hidden sensitivity of their parent while independently trained models do not, these local responses cleanly separate derived models from unrelated ones. At the same time, extracting them requires only lightweight forward passes without retraining or loading weight tensors, keeping storage and verification costs minimal. By compressing these perturbation responses into low-dimensional subspaces and aligning coordinate symmetries before anchor-calibrated scoring, LLMIP remains robust across routine post-training edits and aligned reparameterizations.
 
 \textbf{Contributions.} Our main contributions are summarized as follows:
 \begin{itemize}[leftmargin=*]
@@ -111,13 +111,6 @@ White-box model fingerprinting extracts identifying evidence from a model's inte
 
 A positive verdict ($\operatorname{Verify}=1$) provides geometric evidence consistent with derivation from $M$, whereas a negative verdict ($\operatorname{Verify}=0$) indicates insufficient lineage evidence under the specified protocol rather than a formal proof of independent pre-training. Because verification is evaluated on unseen seeds $k \neq k_0$ over prompt suite $D$, operational reliability must be validated empirically across realistic post-training derivations, reparameterization attacks, and calibration regimes. Fig.~\ref{fig:manifold_jacobian} illustrates the underlying geometric contrast between macroscopic clean-text representations and local tangent-space perturbation responses.
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.78\textwidth,trim=0pt 4pt 0pt 42pt,clip]{fig_manifold_jacobian.pdf}
-\caption{Geometric intuition underlying \textbf{LLMIP}: (a)~on macroscopic clean inputs $f(\mathcal{X})$, independently trained LLMs learn convergent linguistic manifolds around prompt embedding $\mathbf{E}_p(x_0) \equiv E_M(x)$; (b)~zooming into the local neighborhood via continuous isotropic micro-perturbations $\boldsymbol{\varepsilon}_j \sim \mathcal{N}(\mathbf{0}, \sigma^2\mathbf{I})$ ($\sigma = 2\!\times\!10^{-3}$) traces displacements $\mathbf{J}(\mathbf{E}_p)\boldsymbol{\varepsilon}_j$ spanning the lineage-specific tangent space $T_{\mathbf{E}_p}\mathcal{M}$.}
-\label{fig:manifold_jacobian}
-\end{figure*}
-
 \section{Methodology}\label{sec:methodology}
 
 We present \textbf{LLMIP}, a post-hoc, training-free fingerprinting framework that verifies large language model (LLM) ownership from paired local perturbation geometry without inspecting raw weight tensors or modifying training. As illustrated in Fig.~\ref{fig:method_overview}, \textbf{LLMIP} comprises four sequential stages: (1)~\emph{Perturbation Probing}, which excites a source model $M$ and a suspect model $\widehat{M}$ with matched isotropic micro-perturbations around a continuous prompt embedding anchor $\mathbf{E}_p$ to harvest local hidden-state displacements; (2)~\emph{Subspace Acquisition}, which aggregates displacements across sampled decoder layers and compresses them into compact, model-specific low-dimensional descriptors; (3)~\emph{Subspace Reversion}, which resolves aligned orthogonal and per-axis scaling symmetries to compute scale-normalized geometric similarity; and (4)~\emph{Copyright Detection}, which cancels prompt-level confounding via same-prompt relative anchor calibration to issue a binary provenance verdict.
@@ -127,87 +120,141 @@ We present \textbf{LLMIP}, a post-hoc, training-free fingerprinting framework th
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.92\textwidth]{fig1_method_overview.pdf}
-\caption{Overview of the four-stage implementation pipeline in \textbf{LLMIP}: (1)~\emph{Perturbation Probing} injects paired Gaussian micro-noise into continuous token embeddings via forward queries; (2)~\emph{Subspace Acquisition} harvests evenly spaced hidden states (\texttt{even4}) and compresses them via pooled PCA into compact descriptors; (3)~\emph{Subspace Reversion} performs closed-form ALS rotation/scaling alignment ($Q_\ell, \mathbf{S}_\ell$) and same-prompt anchor comparison ($\Delta_p$ against $V \equiv M$ and $R$); and (4)~\emph{Copyright Detection} issues provenance decisions.}
+\caption{Schematic depiction of the implementation steps in LLMIP: (1)~Perturbation Probing, (2)~Subspace Acquisition, (3)~Subspace Reversion, and (4)~Copyright Detection. For compact visual notation inside Fig.~\ref{fig:method_overview}, source model $M$ is denoted $V$, $\operatorname{diag}(s_\ell)$ is written $\mathbf{S}_\ell$, $\Delta_{x,k}$ is abbreviated $\Delta_p$, and $\tau$ is written $\tau_0$.}
 \label{fig:method_overview}
 \end{figure*}
 
-\subsection{Paired Embedding-Perturbation Probing and Sparse Layer Acquisition}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_manifold_jacobian.pdf}
+\caption{Visualization of the geometric intuition underlying LLMIP: (a)~global output manifold $f(\mathcal{X})$ around clean prompt embedding $\mathbf{E}_p(x_0)$; (b)~local tangent space $T_{\mathbf{E}_p}\mathcal{M}$ and Jacobian $\mathbf{J}(\mathbf{E}_p)$ probed by isotropic micro-perturbations $\boldsymbol{\varepsilon}_j \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$.}
+\label{fig:manifold_jacobian}
+\end{figure}
 
-Given prompt $x \in D$ of token length $T_x$, injecting discrete token substitutions induces erratic semantic jumps. Instead, \textbf{LLMIP} perturbs the continuous embedding matrix $E_M(x) \in \mathbb{R}^{T_x \times m}$ directly via~\eqref{eq:bg_perturb}, constructing a deterministic seed-$k$ cloud $\{\tilde{E}_{M,j}\}_{j=0}^{N-1}$ with $N = 128$ ($1$ unperturbed sample plus $127$ noisy probes) at small amplitude $\sigma = 2 \times 10^{-3}$ in the embedding's native \texttt{bfloat16} dtype. Crucially, probing is strictly \emph{1-to-1 paired}: $M$, $\widehat{M}$, reference $R$, and calibrator $C$ share identical pseudorandom noise configurations $\varepsilon_{k,j}$ under seed $k$, preserving sample-to-sample correspondence $j \leftrightarrow j$. On a representative \texttt{Llama-2-7B} embedding slice (RMS $1.69\times 10^{-2}$), $98.7\%$ of entries differ from clean embeddings at realized perturbation RMS $2.004\times 10^{-3}$, confirming that \texttt{bfloat16} rounding does not erase the registered probe.
+\subsection{Perturbation Probing}
 
-Passing $\{\tilde{E}_{M,j}\}$ forward through $M$ via \texttt{inputs\_embeds} requires neither weight tensor reads nor backward gradients. Writing $\mathbf{O}_{M,\ell}^{(j)} \in \mathbb{R}^{T_x \times m}$ for the $j$-th sample's hidden activation at decoder block $\ell$ (0-indexed block outputs), we apply unweighted mean-pooling across encoded token positions (with an all-ones attention mask including special tokens):
-\begin{equation}\label{eq:mean_pool}
-h_\ell^{(j)} = \frac{1}{T_x}\sum_{t=1}^{T_x} \mathbf{O}_{M,\ell}^{(j)}[t, :] \in \mathbb{R}^m.
-\end{equation}
-Denoting the flattened perturbation vector as $\bar{\boldsymbol{\varepsilon}}_j = \sigma\,\mathrm{vec}(\varepsilon_{k,j})$, first-order Taylor expansion around clean embedding $E_M(x)$ yields
-\begin{equation}\label{eq:jacobian_linear}
-h_\ell^{(j)} - h_\ell^{(0)} \approx \mathbf{J}_{x,\ell}(E_M(x))\,\bar{\boldsymbol{\varepsilon}}_j,
-\end{equation}
-directly confirming why continuous micro-displacements elicit lineage-specific parameter derivatives rather than clean semantic topology. Rather than recording every layer—which incurs heavy storage and amplifies output-head projection noise—we sample a sparse depth-adaptive set of $K = 4$ evenly spaced decoder blocks (\texttt{even4}) from a model of total depth $L$ (including pruned architectures such as $L = 32 - r$ under \texttt{LayerDrop-}$r$):
-\begin{equation}\label{eq:even4}
-\mathcal{L}_{\mathrm{even4}} = \left\{ \left\lfloor \frac{i(L-1)}{K-1} \right\rceil \;\middle|\; i = 0, 1, 2, 3 \right\}.
-\end{equation}
-Equation~\eqref{eq:even4} selects $\{0, 10, 21, 31\}$ on $32$-layer checkpoints, $\{0, 9, 18, 27\}$ on $28$-layer models, and $\{0, 12, 23, 35\}$ on $36$-layer \texttt{Qwen3-8B}. Stacking all $N$ pooled responses forms layer matrix $H_\ell^{(M)} \in \mathbb{R}^{N \times m}$.
+Perturbation probing elicits local geometric responses from a target LLM without modifying its parameters. Prior to this stage, the model owner fixes a prompt corpus $D$ and prepares two independent auxiliary models: a reference anchor $R$ and a held-out calibrator $C$ (detailed in Section~\ref{sec:exp_design}).
 
-\subsection{Compact PCA Projection, Closed-Form ALS Reversion, and Dual-Scale Normalization}\label{sec:subspace_als}
-
-Retaining or aligning raw $m$-dimensional clouds ($m \ge 3584$) with $N = 128 \ll m$ is both storage-heavy and statistically rank-deficient. For each probe $(x, k)$, \textbf{LLMIP} vertically stacks all $K$ layer matrices into $H^{(M)} \in \mathbb{R}^{KN \times m}$, subtracts the pooled mean $\bar{h}^{(M)}$, fits a model-specific top-$d$ basis $V^{(M)} \in \mathbb{R}^{m \times d}$ ($d = 8$) without whitening via truncated SVD, and projects every layer onto this shared $d$-dimensional frame:
-\begin{equation}\label{eq:pca_proj}
-Z_\ell^{(M)} = \big(H_\ell^{(M)} - \mathbf{1}_N \bar{h}^{(M)\top}\big)\, V^{(M)} \in \mathbb{R}^{N \times d}.
-\end{equation}
-For reproducibility, the frozen \texttt{v5} benchmark tables were produced under \texttt{scikit-learn}'s default \texttt{svd\_solver="auto"} (which selects the randomized range finder with $10$ oversampled dimensions and $7$ power iterations on $512 \times \{3584, 4096\}$ clouds), whereas the current codebase fixes deterministic \texttt{svd\_solver="full"}; substituting exact \texttt{"full"}/Gram principal components or a fixed range-finder seed shifts similarity by at most $4.7\times 10^{-4}$ (max $3.1\times 10^{-4}$ under $S$ and $1.8\times 10^{-4}$ under $S^{\mathrm{norm}}$ vs.\ seeded range finder) with $0/11{,}520$ verdict changes. Pooling across all $K$ layers fits within sample rank ($d \le KN - 1 = 511$) while preserving inter-layer relative scaling and orientation. Because $V^{(M)}$ is fitted independently per model and immediately discarded, each prompt--seed fingerprint requires storing only $K \times N \times d = 4 \times 128 \times 8$ scalars ($32\text{ KB}$ in \texttt{float64}, or $16\text{ KB}$ in \texttt{float32}).
-
-Let $X_\ell, Y_\ell \in \mathbb{R}^{d \times N}$ denote the transposed suspect and source descriptors $(Z_\ell^{(\widehat{M})})^\top$ and $(Z_\ell^{(M)})^\top$, re-centered per layer by subtracting sample means. Under aligned basis changes, orthogonal transformations and channel scalings manifest jointly as an unknown orthogonal matrix $Q_\ell \in O(d)$ and unconstrained diagonal scale vector $s_\ell \in \mathbb{R}^d$ in~\eqref{eq:bg_als} (across all $4{,}992$ fitted blocks in our benchmark, all fitted coordinates $s_{\ell,i}$ remain empirically non-negative). Initializing $Q_\ell^{(0)} = I_d$ and $s_\ell^{(0)} = \mathbf{1}_d$, Alternating Least Squares (ALS) minimizes~\eqref{eq:bg_als} via two exact closed-form coordinate updates at iteration $t$:
-\begin{enumerate}
-    \item \textbf{Orthogonal Procrustes step.} With $s_\ell^{(t-1)}$ fixed, compute $\mathbf{U}\boldsymbol{\Sigma}\mathbf{W}^\top = \mathrm{SVD}\big(Y_\ell (\diag(s_\ell^{(t-1)}) X_\ell)^\top\big)$; the optimal orthogonal matrix~\cite{Schonemann1966Procrustes} is
-    \begin{equation}\label{eq:procrustes_step}
-    Q_\ell^{(t)} = \mathbf{U}\mathbf{W}^\top.
-    \end{equation}
-    \item \textbf{Diagonal channel scaling step.} With $Q_\ell^{(t)}$ fixed, orthogonality decouples the quadratic objective across coordinates, yielding
-    \begin{equation}\label{eq:scale_step}
-    s_{\ell,i}^{(t)} = \frac{\big[X_\ell Y_\ell^\top Q_\ell^{(t)}\big]_{ii}}{\big[X_\ell X_\ell^\top\big]_{ii}}, \qquad i = 1, \dots, d.
-    \end{equation}
-\end{enumerate}
-Each update decreases $\mathcal{J}(Q_\ell, s_\ell)$ until $|\mathcal{J}^{(t-1)} - \mathcal{J}^{(t)}| \le 10^{-8}$ or the protocol cap $T_{\max} = 100$ iterations (we note transparently that $1{,}727$ of $4{,}992$ benchmark blocks reach the $100$-step cap prior to $10^{-8}$, representing a fixed truncation schedule rather than a global-stationarity certificate). Online verification runs strictly inside $\mathbb{R}^d$ in $O(T K d^2 N)$ operations, completely decoupled from hidden width $m$. Moreover, \eqref{eq:scale_step} embeds a built-in causal safeguard: if sample pairing is scrambled ($\pi(j) \neq j$), vanishing cross-covariance $\mathbb{E}[X_{\ell,\pi}Y_\ell^\top] \approx \mathbf{0}$ drives $s_{\ell,i} \rightarrow 0$, shrinking the aligned cloud toward the origin. Layers are compared directly at index-aligned \texttt{even4} slots without invoking cross-layer dynamic programming.
-
-\textbf{Dual-scale variance normalization ($1 - R_\ell^2$).} Across heterogeneous model families, intermediate hidden-state variance $V_\ell^{(M)} = \frac{1}{N}\|Y_\ell\|_F^2$ spans five orders of magnitude, causing unnormalized MSE residuals $d_\ell = \mathcal{J}^\star / N$ in~\eqref{eq:bg_sim} to explode on high-variance bases (e.g., \texttt{Qwen3-8B}) or saturate near unity on low-variance models (e.g., \texttt{MPT-7B}). Normalizing $d_\ell$ strictly by source-layer variance yields the clipped fraction of unexplained variance ($1 - R_\ell^2$):
-\begin{equation}\label{eq:norm_sim}
+For any probed model $B \in \{M, R, C, \widehat{M}\}$ and prompt $x \in D$, let $E_B(x) \in \mathbb{R}^{T_x \times m}$ denote the clean token embedding matrix, where $T_x$ is the token length of $x$ and $m$ is the hidden dimension of $B$. Under a paired perturbation draw $k$, perturbation probing injects matched isotropic Gaussian noise of amplitude $\sigma$ into $E_B(x)$ to form a batch of $N$ continuous inputs, as defined in Eq.~\eqref{eq:perturb}:
+\begin{equation}\label{eq:perturb}
 \begin{aligned}
-\tilde{d}_\ell &= \clip\!\left(\frac{d_\ell}{\max(V_\ell^{(M)}, \varepsilon)},\, 0,\, 1\right), \\
-S_{x,k}^{\mathrm{norm}}(A, M) &= \exp\!\left(-\frac{1}{K}\sum_{\ell=1}^{K} \tilde{d}_\ell\right),
+\tilde{E}_{B,0} &= E_B(x), \\
+\tilde{E}_{B,j} &= E_B(x) + \sigma\,\varepsilon_{k,j}, \quad j = 1,\dots,N-1,
 \end{aligned}
 \end{equation}
-with $\varepsilon = 10^{-12}$. Because normalization divides only by fixed victim energy $V_\ell^{(M)}$ while $s_\ell$ absorbs suspect scaling, $S_{x,k}^{\mathrm{norm}} \in [\exp(-1), 1] \approx [0.3679, 1]$ preserves aligned suspect-side orthogonal invariance while pinning independent models across architectures onto a uniform $\sim 0.376\text{--}0.379$ baseline floor. Crucially, $S_{x,k}$ and $S_{x,k}^{\mathrm{norm}}$ are distinct estimators rather than interchangeable rewrites: across reference clouds, the first decoder slot ($\ell_0 = 0$) exhibits median source energy $1.41\times 10^{-4}$ compared with $2.36\text{--}2.53$ in intermediate slots, so $S_{x,k}$ is governed by high-energy middle layers whereas $S_{x,k}^{\mathrm{norm}}$ weights all four depths comparably. On the $20$-direction Base-A protocol, both pass $18/20$ directions with complementary failure pairs ($S$: $11{,}409/11{,}520$ accuracy, $33/1{,}280$ FP, $78$ FN, missing \texttt{Qwen2.5/Llama-3} anchored at \texttt{MPT}; $S^{\mathrm{norm}}$: $11{,}493/11{,}520$ accuracy, $27/1{,}280$ FP, $0$ FN, $20/20$ AUC $= 1.0$, missing \texttt{Llama-3/MPT} anchored at \texttt{Baichuan}).
+where each $\varepsilon_{k,j} \in \mathbb{R}^{T_x \times m}$ consists of i.i.d.\ standard Gaussian entries $\mathcal{N}(0,1)$ paired via Common Random Numbers (CRN), and sample $j = 0$ retains the unperturbed clean embedding. Sharing the same draw $k$ preserves 1-to-1 sample correspondence ($j \leftrightarrow j$) across $M$, $\widehat{M}$, $R$, and $C$.
 
-\subsection{Same-Prompt Relative Calibration and Ownership Decision}
+Forwarding $\{\tilde{E}_{B,j}\}_{j=0}^{N-1}$ through model $B$ produces the hidden activation tensor $\mathbf{O}_{B,\ell}^{(j)} \in \mathbb{R}^{T_x \times m}$ at decoder layer $\ell$. Mean-pooling across all $T_x$ token positions yields a sequence-length-independent vector in Eq.~\eqref{eq:mean_pool}:
+\begin{equation}\label{eq:mean_pool}
+h_{B,\ell}^{(j)} = \frac{1}{T_x}\sum_{t=1}^{T_x} \mathbf{O}_{B,\ell}^{(j)}[t,:] \in \mathbb{R}^m.
+\end{equation}
+For small $\sigma$, first-order Taylor expansion around $E_B(x)$ links each pooled displacement to the local input-to-hidden Jacobian $\mathbf{J}_{x,\ell}$, as shown in Eq.~\eqref{eq:jacobian}:
+\begin{equation}\label{eq:jacobian}
+h_{B,\ell}^{(j)} - h_{B,\ell}^{(0)} \approx \mathbf{J}_{x,\ell}\!\left(E_B(x)\right)\bar{\boldsymbol{\varepsilon}}_j,
+\end{equation}
+where $\bar{\boldsymbol{\varepsilon}}_j = \sigma\,\mathrm{vec}(\varepsilon_{k,j})$ denotes the flattened perturbation vector.
 
-Even after variance normalization, raw alignment similarity exhibits a pronounced prompt-complexity confounder: structured math and code prompts elicit tighter local trajectories than open-ended queries across all models, producing a $r = 0.9556$ Pearson correlation between fine-tuned and unrelated checkpoints across $32$ prompts (independent of prompt length, $r = 0.022$) and depressing uncalibrated global thresholding to $\mathrm{AUC} = 0.702$ (Section~\ref{sec:mechanism}). Subtracting reference anchor similarity on the exact same prompt and seed via~\eqref{eq:bg_delta} ($\Delta_{x,k}$, using $S_{x,k}^{\mathrm{norm}}$ under multi-base evaluation) eliminates this confounder before thresholding against $\tau$ in~\eqref{eq:bg_tau} (with exploratory variants---an unconfirmed post-hoc $+0.002$ margin buffer and a dual-seed maximum---evaluated in Section~\ref{sec:mechanism}). Algorithm~\ref{alg:llmip} summarizes the complete extraction and verification pipeline.
+\subsection{Subspace Acquisition}
+
+Retaining raw $m$-dimensional hidden clouds across all $L$ decoder layers incurs prohibitive storage overhead and leads to rank deficiency whenever $N \ll m$. To maintain a compact footprint and remain compatible with structural layer deletion, LLMIP samples a sparse, depth-adaptive subset of $K$ evenly spaced decoder layers from a model of total depth $L$ via the \texttt{even4} rule, as defined in Eq.~\eqref{eq:even4}:
+\begin{equation}\label{eq:even4}
+\mathcal{L}_{\mathrm{even}}(L) = \left\{ \left\lfloor \frac{i(L-1)}{K-1} \right\rceil \;\middle|\; i = 0, 1, \dots, K-1 \right\},
+\end{equation}
+where $\lfloor \cdot \rceil$ denotes rounding to the nearest integer. Sampling evenly across depth captures representations from shallow to deep blocks while adapting automatically when interior layers are pruned.
+
+At each selected layer $\ell \in \mathcal{L}_{\mathrm{even}}(L)$, stacking the $N$ pooled responses forms a layer matrix $H_\ell^{(B)} \in \mathbb{R}^{N \times m}$. Stacking all $K$ layer matrices vertically produces the pooled trajectory $H^{(B)} \in \mathbb{R}^{KN \times m}$ with pooled mean vector $\bar{h}^{(B)} \in \mathbb{R}^m$. We compute a model-specific top-$d$ ($d \ll m$) right singular basis $V^{(B)} \in \mathbb{R}^{m \times d}$ via truncated SVD on the centered trajectory $H^{(B)} - \mathbf{1}_{KN}\bar{h}^{(B)\top}$, and project every sampled layer onto this shared $d$-dimensional frame, as given in Eq.~\eqref{eq:pca_proj}:
+\begin{equation}\label{eq:pca_proj}
+Z_\ell^{(B)} = \left(H_\ell^{(B)} - \mathbf{1}_N \bar{h}^{(B)\top}\right) V^{(B)} \in \mathbb{R}^{N \times d},
+\end{equation}
+where $\mathbf{1}_N \in \mathbb{R}^N$ is the all-ones column vector. Each model fits its projection basis $V^{(B)}$ independently without cross-model coordination and discards $V^{(B)}$ immediately after projection. Consequently, the resulting fingerprint $F_B(x, k) = \{Z_\ell^{(B)}\}_{\ell \in \mathcal{L}_{\mathrm{even}}(L)}$ stores only $K \times N \times d$ scalars ($O(KNd)$), decoupling archival storage from the hidden dimension $m$.
+
+\subsection{Subspace Reversion}\label{sec:subspace_als}
+
+Because each model projects its responses onto an independently fitted subspace basis---and a derived checkpoint may undergo coordinate permutations, channel scaling, or orthogonal rotations---directly comparing $Z_\ell^{(A)}$ of a candidate model $A \in \{R, C, \widehat{M}\}$ against $Z_\ell^{(M)}$ is invalid. To eliminate arbitrary translation offsets, we first transpose and sample-center each index-aligned layer cloud ($\ell = 1, \dots, K$) into $\mathbb{R}^{d \times N}$, as defined in Eq.~\eqref{eq:layer_center}:
+\begin{equation}\label{eq:layer_center}
+\begin{aligned}
+X_\ell &= \left(Z_\ell^{(A)}\right)^\top\!\left(I_N - \frac{1}{N}\mathbf{1}_N\mathbf{1}_N^\top\right), \\
+Y_\ell &= \left(Z_\ell^{(M)}\right)^\top\!\left(I_N - \frac{1}{N}\mathbf{1}_N\mathbf{1}_N^\top\right),
+\end{aligned}
+\end{equation}
+where $I_N \in \mathbb{R}^{N \times N}$ is the identity matrix. We then align $X_\ell$ onto $Y_\ell$ by solving the Anisotropic Orthogonal Procrustes Problem (AOPP), jointly fitting an orthogonal matrix $Q_\ell \in O(d)$ and a per-axis scaling vector $s_\ell \in \mathbb{R}^d$, as given in Eq.~\eqref{eq:als_obj}:
+\begin{equation}\label{eq:als_obj}
+\min_{Q_\ell \in O(d),\, s_\ell \in \mathbb{R}^d} \; \mathcal{J}(Q_\ell, s_\ell) = \left\| Q_\ell \operatorname{diag}(s_\ell) X_\ell - Y_\ell \right\|_F^2.
+\end{equation}
+
+Initialized with $Q_\ell^{(0)} = I_d$ and $s_\ell^{(0)} = \mathbf{1}_d$, Alternating Least Squares (ALS) minimizes Eq.~\eqref{eq:als_obj} via two closed-form coordinate updates at iteration $t$. First, holding $s_\ell^{(t-1)}$ fixed, the orthogonal step updates $Q_\ell^{(t)}$ through SVD, as shown in Eq.~\eqref{eq:procrustes}:
+\begin{equation}\label{eq:procrustes}
+\begin{aligned}
+\mathbf{U}\boldsymbol{\Sigma}\mathbf{W}^\top &= \mathrm{SVD}\!\left(Y_\ell \left[\operatorname{diag}\!\left(s_\ell^{(t-1)}\right) X_\ell\right]^\top\right), \\
+Q_\ell^{(t)} &= \mathbf{U}\mathbf{W}^\top.
+\end{aligned}
+\end{equation}
+Second, holding $Q_\ell^{(t)}$ fixed, orthogonality decouples Eq.~\eqref{eq:als_obj} across the $d$ coordinates, yielding the diagonal scaling update in Eq.~\eqref{eq:diag_scale}:
+\begin{equation}\label{eq:diag_scale}
+s_{\ell,i}^{(t)} = \frac{\left[X_\ell Y_\ell^\top Q_\ell^{(t)}\right]_{ii}}{\left[X_\ell X_\ell^\top\right]_{ii}}, \qquad i = 1,\dots,d,
+\end{equation}
+with near-zero denominator coordinates guarded by a small stability constant $\varepsilon > 0$. Each iteration monotonically decreases $\mathcal{J}$ until the objective change falls below a tolerance $\delta$ or reaches a fixed iteration cap $T_{\max}$. Because all operations execute within $\mathbb{R}^d$, alignment complexity is $O(T_{\max} K d^2 N)$ (plus $O(T_{\max} K d^3)$ for the low-dimensional SVDs), independent of hidden dimension $m$. Geometrically, derived checkpoints align onto $Y_\ell$ with small residual, independent models span incompatible tangent planes with large orthogonal residual, and scrambled sample pairing ($\pi(j) \neq j$) drives cross-covariance $X_\ell Y_\ell^\top \to \mathbf{0}$ so that Eq.~\eqref{eq:diag_scale} collapses $s_{\ell,i} \to 0$.
+
+Denoting the terminal per-sample residual at layer slot $\ell$ as $d_\ell = \mathcal{J}^\star / N$, the base trajectory similarity within a single model family is defined in Eq.~\eqref{eq:base_sim}:
+\begin{equation}\label{eq:base_sim}
+S_{x,k}(A, M) = \exp\!\left(-\frac{1}{K}\sum_{\ell=1}^K d_\ell\right).
+\end{equation}
+Across heterogeneous architectures, however, source-layer energy $\mathcal{E}_\ell^{(M)} = \frac{1}{N}\|Y_\ell\|_F^2$ can differ by orders of magnitude, causing unnormalized residuals to be dominated by high-variance layers or models. We therefore also define a variance-normalized residual (the clipped fraction of unexplained variance, $1 - R_\ell^2$) and its bounded companion similarity in Eqs.~\eqref{eq:norm_resid}--\eqref{eq:norm_sim}:
+\begin{equation}\label{eq:norm_resid}
+\tilde{d}_\ell = \operatorname{clip}\!\left(\frac{d_\ell}{\max\!\left(\mathcal{E}_\ell^{(M)}, \varepsilon\right)},\, 0,\, 1\right),
+\end{equation}
+\begin{equation}\label{eq:norm_sim}
+S_{x,k}^{\mathrm{norm}}(A, M) = \exp\!\left(-\frac{1}{K}\sum_{\ell=1}^K \tilde{d}_\ell\right) \in [\exp(-1), 1],
+\end{equation}
+where $\varepsilon > 0$ prevents division by zero. Because normalization divides only by the fixed source energy $\mathcal{E}_\ell^{(M)}$, suspect-side aligned invariance is preserved while mapping disparate architectures onto a common scale.
+
+Finally, because prompt complexity shifts raw similarity across all models simultaneously, LLMIP removes prompt-difficulty covariance by subtracting the similarity of the unrelated reference anchor $R$ evaluated on the identical prompt $x$ and perturbation draw $k$, yielding the relative anchor margin in Eq.~\eqref{eq:rel_margin}:
+\begin{equation}\label{eq:rel_margin}
+\Delta_{x,k}(A; R, M) = S_{x,k}(A, M) - S_{x,k}(R, M),
+\end{equation}
+where $S_{x,k}^{\mathrm{norm}}$ replaces $S_{x,k}$ under cross-architecture evaluation.
+
+\subsection{Copyright Detection}\label{sec:copyright}
+
+To establish an open-set decision boundary without exposing any derived positive models, LLMIP calibrates the detection threshold $\tau$ offline using only the independent held-out calibrator $C$ on a calibration perturbation draw $k_0$, as defined in Eq.~\eqref{eq:calib_tau}:
+\begin{equation}\label{eq:calib_tau}
+\tau = \max_{x \in D} \Delta_{x,k_0}(C; R, M).
+\end{equation}
+The extraction configuration, reference anchor scores, and calibrated threshold $\tau$ are stored as verification metadata $\mathcal{K}$ alongside the source fingerprint $F_M$. During online verification of a suspect model $\widehat{M}$, the verifier evaluates the prompt-matched relative margin $\Delta_{x,k}(\widehat{M}; R, M)$ on a fresh perturbation draw $k \neq k_0$, and outputs the binary provenance verdict in Eq.~\eqref{eq:verify_rule}:
+\begin{equation}\label{eq:verify_rule}
+\operatorname{Verify}(\widehat{M}, F_M, \mathcal{K}; x, k) =
+\begin{cases}
+1, & \Delta_{x,k}(\widehat{M}; R, M) \ge \tau, \\
+0, & \text{otherwise},
+\end{cases}
+\end{equation}
+where $1$ flags $\widehat{M}$ as derived from $M$, and $0$ indicates insufficient lineage evidence under the verification protocol.
+
+Algorithm~\ref{alg:llmip} summarizes the end-to-end extraction and verification workflow across all four stages (Lines~1--17). Because online comparison runs strictly within the low-dimensional subspace $\mathbb{R}^d$ without reading suspect weights, verification incurs only $O(T_{\max} K d^2 N)$ complexity.
 
 \begin{algorithm}[!t]
-\caption{LLMIP Fingerprint Extraction and Verification}\label{alg:llmip}
+\caption{LLMIP Fingerprint Extraction and Verification}
+\label{alg:llmip}
 \begin{algorithmic}[1]
-\REQUIRE Source $M$, suspect $\widehat{M}$, reference $R$, calibrator $C$, prompt set $D$, layers $\mathcal{L}_{\mathrm{even4}}$, $\sigma = 2\!\times\!10^{-3}$, $N = 128$, PCA rank $d = 8$, seeds $\{k_0, k_1, k_2\}$.
-\ENSURE Binary decision $\operatorname{Verify}(\widehat{M}, F_M, \mathcal{K}; x, k)$ and calibrated margin $\Delta_{x,k}$.
-\STATE \textbf{// Stage 1: Generate$(M, D; \Omega, R, C)$ Descriptor Extraction}
-\FOR{each $A \in \{M, R, C\}$, prompt $x \in D$, seed $k$}
-    \STATE Form paired batch $\{\tilde{E}_{A,j}\}_{j=0}^{N-1}$ via~\eqref{eq:bg_perturb} ($1$ clean + $127$ $\mathcal{N}(0, 1)$ noise)
-    \STATE Run \texttt{inputs\_embeds} forward pass; mean-pool~\eqref{eq:mean_pool} across $\mathcal{L}_{\mathrm{even4}}$ via~\eqref{eq:even4} to collect $\{H_\ell^{(A)}\}$
-    \STATE Pool $K$ layers, fit SVD basis $V^{(A)} \in \mathbb{R}^{m\times d}$, project $Z_\ell^{(A)} \in \mathbb{R}^{N \times d}$ via~\eqref{eq:pca_proj} ($32\text{ KB}$ in \texttt{float64})
+\REQUIRE Prompt corpus $D$, source $M$ (or archived $F_M$), anchor $R$, calibrator $C$, suspect $\widehat{M}$, prompt $x \in D$, perturbation draws $k_0$ and $k \neq k_0$, hyperparameters $(K, N, \sigma, d, T_{\max}, \delta, \varepsilon)$.
+\ENSURE Threshold $\tau$ and verdict $\operatorname{Verify}(\widehat{M}, F_M, \mathcal{K}; x, k)$.
+\STATE \textbf{// Stage 1: Perturbation Probing}
+\STATE Define $\mathrm{Probe}(B, x', \kappa)$: construct $\{\tilde{E}_{B,j}\}_{j=0}^{N-1}$ via~\eqref{eq:perturb}, run forward inference, and mean-pool via~\eqref{eq:mean_pool}.
+\STATE \textbf{// Stage 2: Subspace Acquisition}
+\STATE Define $\mathrm{Extract}(B, x', \kappa)$: call $\mathrm{Probe}(B, x', \kappa)$, select $\mathcal{L}_{\mathrm{even}}(L_B)$ via~\eqref{eq:even4}, fit top-$d$ SVD basis $V^{(B)}$ on pooled $H^{(B)}$, project $\{Z_\ell^{(B)}\}_{\ell=1}^K$ via~\eqref{eq:pca_proj}, and discard $V^{(B)}$.
+\STATE \textbf{// Stage 3: Subspace Reversion}
+\STATE Define $\mathrm{Score}(F_A, F_M)$: for $\ell = 1,\dots,K$, center $X_\ell, Y_\ell$ via~\eqref{eq:layer_center}; set $Q_\ell^{(0)} \leftarrow I_d$, $s_\ell^{(0)} \leftarrow \mathbf{1}_d$, $\mathcal{J}^{(0)} \leftarrow +\infty$.
+\FOR{$t = 1$ to $T_{\max}$}
+\STATE Update $Q_\ell^{(t)}$ via~\eqref{eq:procrustes} and $s_\ell^{(t)}$ via~\eqref{eq:diag_scale}.
+\STATE Evaluate $\mathcal{J}^{(t)}$ in~\eqref{eq:als_obj}; set $\mathcal{J}^\star \leftarrow \mathcal{J}^{(t)}$ and stop if $|\mathcal{J}^{(t-1)} - \mathcal{J}^{(t)}| \le \delta$.
 \ENDFOR
-\STATE \textbf{// Stage 2: Verify$(\widehat{M}, F_M, \mathcal{K}; x, k)$ ALS Alignment \& Calibration}
-\FOR{each $A \in \{R, C, \widehat{M}\}$ and layer $\ell \in \{1,\dots,K\}$}
-    \STATE Initialize $Q_\ell^{(0)} \leftarrow I_d$, $s_\ell^{(0)} \leftarrow \mathbf{1}_d$; center $X_\ell, Y_\ell \in \mathbb{R}^{d \times N}$
-    \FOR{$t = 1$ to $T_{\max} = 100$}
-        \STATE Update orthogonal $Q_\ell^{(t)}$ via Procrustes SVD~\eqref{eq:procrustes_step}
-        \STATE Update diagonal scale $s_\ell^{(t)}$ via coordinate rule~\eqref{eq:scale_step}
-        \STATE \textbf{break} if $|\mathcal{J}^{(t-1)} - \mathcal{J}^{(t)}| \le 10^{-8}$
-    \ENDFOR
-    \STATE Set $d_\ell \leftarrow \mathcal{J}^\star / N$; compute $S_{x,k}(A, M)$ via~\eqref{eq:bg_sim} or $S_{x,k}^{\mathrm{norm}}$ via~\eqref{eq:norm_sim}
+\STATE Set $d_\ell \leftarrow \mathcal{J}^\star / N$; compute $S$ via~\eqref{eq:base_sim} or $S^{\mathrm{norm}}$ via~\eqref{eq:norm_resid}--\eqref{eq:norm_sim}, and obtain $\Delta_{x',\kappa}(A; R, M)$ via~\eqref{eq:rel_margin}.
+\STATE \textbf{// Stage 4: Copyright Detection}
+\FOR{each $x' \in D$}
+\STATE Compute $\Delta_{x',k_0}(C; R, M)$ using $\mathrm{Extract}(B, x', k_0)$ for $B \in \{M, R, C\}$ and $\mathrm{Score}$.
 \ENDFOR
-\STATE Set threshold $\tau \leftarrow \max_{x \in D} \Delta_{x,k_0}(C; R, M)$ via~\eqref{eq:bg_delta}--\eqref{eq:bg_tau}
-\FOR{each unseen seed $k \in \{k_1, k_2\}$ and prompt $x \in D$}
-    \STATE Evaluate $\Delta_{x,k}(\widehat{M}; R, M)$ and output $\operatorname{Verify} \in \{0, 1\}$ via~\eqref{eq:bg_verify}
-\ENDFOR
+\STATE Set $\tau \leftarrow \max_{x' \in D} \Delta_{x',k_0}(C; R, M)$ via~\eqref{eq:calib_tau}.
+\STATE On fresh draw $k \neq k_0$, compute $\Delta_{x,k}(\widehat{M}; R, M)$ and return $\operatorname{Verify}$ via~\eqref{eq:verify_rule}.
 \end{algorithmic}
 \end{algorithm}
 
@@ -219,7 +266,7 @@ Following adaptive threat analyses in robust fingerprinting~\cite{Yan2025TIFS}, 
     \item \emph{General orthogonal rotations with gain folding:} For an arbitrary orthogonal matrix $Q \in O(m)$, invariance holds once non-constant RMSNorm gains ($\gamma'$) are folded into downstream read matrices (replacing gains by $\mathbf{1}$) prior to applying $WQ$ and $Q^\top W$.
     \item \emph{Aligned-probe / representation-space premise:} Input embeddings and perturbation vectors must both undergo the same right action $Q$, i.e., $(e + \sigma\varepsilon)Q$ rather than $EQ + \sigma\varepsilon$ (or equivalently, the transform acts directly on hidden feature representations).
 \end{enumerate}
-Under these three premises in exact arithmetic, every decoder output transforms as $h' = hQ$; per-model PCA rotates equivariantly up to $O(d)$, and Step~1~\eqref{eq:procrustes_step} absorbs the orthogonal factor identically in $O(d)$ (while Step~2~\eqref{eq:scale_step} tracks dominant per-mode scaling under anisotropic feature distortion without claiming general $GL(d)$ affine invariance). Conversely, scrambling perturbation sample pairing destroys cross-covariance in~\eqref{eq:scale_step} and collapses scores directly to the negative floor (Section~\ref{sec:mechanism}), whereas adding noise strong enough to mask $\mathbf{J}_{x,\ell}$ degrades token logits. Notably, because coordinate-wise $\tanh$ is nearly identity at $\sigma = 2\times 10^{-3}$, we do not claim that smooth coordinate warps establish robustness against adaptive Jacobian-smoothing defenses.
+Under these three premises in exact arithmetic, every decoder output transforms as $h' = hQ$; per-model PCA rotates equivariantly up to $O(d)$, and Step~1~\eqref{eq:procrustes} absorbs the orthogonal factor identically in $O(d)$ (while Step~2~\eqref{eq:diag_scale} tracks dominant per-mode scaling under anisotropic feature distortion without claiming general $GL(d)$ affine invariance). Conversely, scrambling perturbation sample pairing destroys cross-covariance in~\eqref{eq:diag_scale} and collapses scores directly to the negative floor (Section~\ref{sec:mechanism}), whereas adding noise strong enough to mask $\mathbf{J}_{x,\ell}$ degrades token logits. Notably, because coordinate-wise $\tanh$ is nearly identity at $\sigma = 2\times 10^{-3}$, we do not claim that smooth coordinate warps establish robustness against adaptive Jacobian-smoothing defenses.
 
 \section{Experimental Design and Implementation}\label{sec:exp_design}
 
@@ -329,7 +376,7 @@ Table~\ref{tab:matched_rule} and Fig.~\ref{fig:main_lineage} (bottom-left) evalu
 By contrast, single-scalar baselines expose a sharp gap between closed-set ranking and open-set thresholding: \texttt{HuRef} and \texttt{AWM} reach $100\%$ recall ($1.000$ AUC) yet suffer \textbf{50.00\% FPR} ($\mathrm{FP}=20, \mathrm{TN}=20$, passing only $7/20$ and $9/20$ directions); native \texttt{REEF} falls to $81.67\%$ accuracy, $88.00\%$ recall ($0.874$ AUC), $50.00\%$ FPR, and $2/20$ pass (improving to $6/20$ at $78.31\%$ recall under $32\times 3$ prompting). Without a multi-prompt distribution, $\tau = S(C, M) - S(R, M)$ reduces to a zero-buffer ordering check between $C$ and $R$, failing on half of unordered pairs. On a pre-registered 100/100 even--odd split of \texttt{TruthfulQA-200} (layer~18), native \texttt{REEF} fails even-to-odd calibration ($t=0.9741$; $4/4$ core recall, $1/5$ FPR on \texttt{Llama-1-7B} at $0.9776$) and passes odd-to-even ($t=0.9776$, $4/4$ recall, $0/5$ FPR) by only $+0.0002$ on \texttt{Llama-2-7b-chat} ($0.9778$), while CPT checkpoints fall $-0.0043$ to $-0.0219$ below $\tau$. Meanwhile, Fig.~\ref{fig:main_lineage} (bottom-right) confirms that \textbf{LLMIP} maintains $\mathrm{AUC} \approx 1.000$, high recall, and low held-out $\mathrm{FPR}$ ($0.012\text{--}0.055$) regardless of which reference family serves as $R$.
 
 \subsubsection{Extended 17-Model Pool and Resolution of Clean-CKA Crowding}
-Fig.~\ref{fig:main_lineage} (top) and Table~\ref{tab:extended_pool} break down scores across all Base-A derivation classes and six hard negatives. \textbf{LLMIP} maintains clear positive separation across unstructured pruning (\texttt{SparseGPT} $0.559$, \texttt{GBLM} $0.538$, \texttt{Wanda} $0.528$), quantization (\texttt{INT4} $0.383$, \texttt{INT8} $0.366$), SFT (\texttt{Llama-2-7b-chat} $0.363 \pm 0.006$, \texttt{Vicuna-7B} $0.324$), deep block deletion (\texttt{LayerDrop-2/4/8/12}: $0.3604, 0.3574, 0.3492, 0.3425$; $96/96$ prompt wins over five negatives at every depth), and domain CPT (\texttt{WizardMath} $0.353$, \texttt{Chinese-LLaMA-2} $0.311$, \texttt{CodeLlama} $0.268$, \texttt{Llemma} $0.263$) above all six independent models clustered tightly within $\mathbf{0.2525\text{--}0.2537}$. Conversely, \texttt{REEF} (layer-18 \texttt{TruthfulQA} linear CKA) yields $0.9681$ positive mean yet hits $\mathrm{neg\_max} = 0.9720$ (\texttt{Llama-1-7B} $0.9701$ on bootstrap, $0.9688$ exceeding all three CPT models on full-$200$ standardized CKA), limiting \texttt{REEF} to $\mathrm{AUC}=0.8704$ and $\mathrm{TPR}@5\%\mathrm{FPR}=0.4333$ ($\mathbf{0.000}$ on CPT). While raw cosine magnitudes of weight-space digests decline under heavy Base-A CPT (\texttt{HuRef} $0.3619\text{--}0.5049$; \texttt{AWM} $0.7040\text{--}0.7068$, dropping to $0.9420$ on \texttt{Drop-4}), both still preserve $1.000$ clean AUC on unmodified checkpoints (Table~\ref{tab:main_comparison}); their practical limitations instead stem from weight-tensor access, high open-set FPR, storage/runtime cost, and vulnerability to channel reparameterizations. Width-pruned \texttt{Sheared-LLaMA-1.3B/2.7B} ($0.253$) defines a geometric boundary analyzed in Section~\ref{sec:boundaries}. Expanding the independent negative pool from $6$ to $15$ models with nine additional heterogeneous $7\text{B}$ families (\texttt{OpenLLaMA-v2}, \texttt{OLMo-2-7B}, \texttt{BLOOM-7B1}, \texttt{Pythia-6.9B}, \texttt{OPT-6.7B}, \texttt{RedPajama-7B}, \texttt{ChatGLM2-6B}, \texttt{OpenChat-3.5}, and \texttt{Starling-7B}, excluding \texttt{internlm2-base-7b} whose forward pass produced non-finite values; we note transparently that \texttt{OpenChat-3.5} and \texttt{Starling-7B} exhibit bitwise identical \texttt{REEF} full-$200$ CKA at $0.953086$ pending activation re-collection, while yielding distinct \textbf{LLMIP} scores of $0.3779$ and $0.3778$ normalized) confirms that every new unrelated model falls tightly inside the same rejection band ($0.2529\text{--}0.2540$ raw; $0.3774\text{--}0.3793$ normalized) and yields a zero-leakage mean held-out $\mathrm{FPR}$ of $\mathbf{2.82\%}$ under the frozen $20$-direction $\tau$ gates without refitting (worst-direction FPR $0.094\text{--}0.188$ on isolated single-seed \texttt{MPT-7B} holdouts).
+Fig.~\ref{fig:main_lineage} (top) and Table~\ref{tab:extended_pool} break down scores across all Base-A derivation classes and six hard negatives. \textbf{LLMIP} maintains clear positive separation across unstructured pruning (\texttt{SparseGPT} $0.559$, \texttt{GBLM} $0.538$, \texttt{Wanda} $0.528$), quantization (\texttt{INT4} $0.383$, \texttt{INT8} $0.366$), SFT (\texttt{Llama-2-7b-chat} $0.363 \pm 0.006$, \texttt{Vicuna-7B} $0.324$), deep block deletion (\texttt{LayerDrop-2/4/8/12}: $0.3604, 0.3574, 0.3492, 0.3425$; $96/96$ prompt wins over five negatives at every depth), and domain CPT (\texttt{WizardMath} $0.353$, \texttt{Chinese-LLaMA-2} $0.311$, \texttt{CodeLlama} $0.268$, \texttt{Llemma} $0.263$) above all six independent models clustered tightly within $\mathbf{0.2525\text{--}0.2537}$. Conversely, \texttt{REEF} (layer-18 \texttt{TruthfulQA} linear CKA) yields $0.9681$ positive mean yet hits $\mathrm{neg\_max} = 0.9720$ (\texttt{Llama-1-7B} $0.9701$ on bootstrap, $0.9688$ exceeding all three CPT models on full-$200$ standardized CKA), limiting \texttt{REEF} to $\mathrm{AUC}=0.8704$ and $\mathrm{TPR}@5\%\mathrm{FPR}=0.4333$ ($\mathbf{0.000}$ on CPT). While raw cosine magnitudes of weight-space digests decline under heavy Base-A CPT (\texttt{HuRef} $0.3619\text{--}0.5049$; \texttt{AWM} $0.7040\text{--}0.7068$, dropping to $0.9420$ on \texttt{Drop-4}), both still preserve $1.000$ clean AUC on unmodified checkpoints (Table~\ref{tab:main_comparison}); their practical limitations instead stem from weight-tensor access, high open-set FPR, storage/runtime cost, and vulnerability to channel reparameterizations. Width-pruned \texttt{Sheared-LLaMA-1.3B/2.7B} ($0.253$) defines a geometric boundary analyzed in Section~\ref{sec:boundaries}. Expanding the independent negative pool from $6$ to $15$ models with nine additional heterogeneous $7\text{B}$ families (\texttt{OpenLLaMA-v2}, \texttt{OLMo-2-7B}, \texttt{BLOOM-7B1}, \texttt{Pythia-6.9B}, \texttt{OPT-6.7B}, \texttt{RedPajama-7B}, \texttt{ChatGLM2-6B}, \texttt{OpenChat-3.5}, and \texttt{Starling-7B}, excluding \texttt{internlm2-base-7b} whose forward pass produced non-finite values; we note transparently that \texttt{OpenChat-3.5} and \texttt{Starling-7B} exhibit bitwise identical \texttt{REEF} layer-18 full-$200$ CKA at $0.953086$---verified by fresh activation re-collection to stem from \texttt{Starling-LM-7B-alpha} freezing layers $0\text{--}29$ identically to \texttt{OpenChat-3.5} and updating only layers $30\text{--}31$---while \textbf{LLMIP}'s \texttt{even4} probe captures layer~31 and yields distinct normalized scores of $0.3779$ and $0.3778$) confirms that every new unrelated model falls tightly inside the same rejection band ($0.2529\text{--}0.2540$ raw; $0.3774\text{--}0.3793$ normalized) and yields a zero-leakage mean held-out $\mathrm{FPR}$ of $\mathbf{2.82\%}$ under the frozen $20$-direction $\tau$ gates without refitting (worst-direction FPR $0.094\text{--}0.188$ on isolated single-seed \texttt{MPT-7B} holdouts).
 
 \begin{table*}[!t]
 \centering
@@ -497,7 +544,7 @@ Table~\ref{tab:efficiency} and Fig.~\ref{fig:eff_ablation} (top-left and top-mid
 In Fig.~\ref{fig:eff_ablation} (top-right, bottom-left, bottom-middle), positive and negative ordering stabilizes from $N=8$ and tightens into a $+0.109$ gap over \texttt{Qwen2.5-7B} at $N=128$; AUC stays virtually constant across $d \in \{8, 10, 15, 20, 30, 40\}$ ($0.9997\text{--}1.0000$, margin $0.0919\text{--}0.0980$), confirming $d=8$; and sparse full-depth \texttt{Even-4} ($0.987$ SFT recall, $0.0919$ margin) outperforms $2\times$-storage \texttt{Uniform-8} ($0.958$), whereas \texttt{Mid-2} ($0.864$), \texttt{All-32} ($0.826$), and \texttt{Last-4} ($0.708$) fail held-out gating due to mid-block redundancy or terminal output-head noise. A depth-reduced \texttt{Even-3} probe ($\{0,16,31\}$) reaches $1.000$ held-out SFT recall with the widest positive--negative separation of the grid ($+0.1285$ vs.\ $+0.1150$ at $d=8$) but higher cross-direction variance ($0.0935$ vs.\ $0.0799$), so \texttt{Even-4} is retained under the pre-registered replacement rule ($\ge 0.02$ margin gain with $\le 0.01$ std regression); a joint $K\!\times\!d$ sweep over $K\in\{2,3,4,5,6,8\}$, $d\in\{4,8,12,20,32\}$ confirms $d=4$ collapses discrimination ($\mathrm{AUC}$ $0.959\text{--}0.985$) while $d\ge 8$ saturates, and probe depth peaks at $K\in\{3,4\}$.
 
 \subsubsection{Layer-Drop Resilience and Empirical Scope Boundaries}\label{sec:boundaries}
-In Fig.~\ref{fig:eff_ablation} (bottom-right), dropping up to $12$ interior layers on \texttt{Llama-2-7B} changes raw similarity only slightly from $0.363$ to $0.342$ ($96/96$ prompt wins at every depth), while a compact $0.5\text{B}$ model retains high separability through \texttt{Drop-8} ($0.611$) and remains above its $0.237$ negative floor even at $50\%$ block deletion (\texttt{Drop-12}: $0.305$). Conversely, four controlled boundary findings align strictly with our assumptions in Section~\ref{sec:background}: (1)~\emph{pure output-level distillation} from scratch without parameter inheritance ($3\text{B}\to 1\text{B}$) decouples local response Jacobians ($0.620$ distilled vs.\ $0.623$ control, $\mathrm{AUC}=0.493$); (2)~\emph{aggressive width truncation} (\texttt{Sheared-LLaMA-1.3B/2.7B} at $0.253$, half-width $0.5\text{B}$ at $0.235\text{--}0.237$, $\mathrm{AUC}=0.50$) disrupts coordinate geometry, reflecting an intentional design trade-off in which \textbf{LLMIP} prioritizes strict false-positive suppression over cross-width tolerance; (3)~\emph{tokenizer vocabulary substitution} preserves $57/57$ and $24/24$ pass rates when subword segmentation matches but drops to $11/39$ and $11/72$ on prompts whose token count $T_x$ changes; and (4)~\emph{cross-model distribution fusion}: on \texttt{FuseLLM-7B} (where the reported \texttt{v5} table reflects the frozen \texttt{v5} cache at $0.3767$ normalized / $0.2528$ raw), weight-space \texttt{HuRef} ($0.9991$), \texttt{AWM} ($0.9999$), and clean-text \texttt{REEF} ($0.9961$, passing both even/odd splits) strongly detect lineage, whereas \textbf{LLMIP} falls onto the unrelated floor across all four \texttt{even4} layers ($0.2528$ raw, $0.3767$ normalized; per-layer normalized $0.3742\text{--}0.3795$ inside the $9$-negative band $0.3748\text{--}0.3812$; expanded-pool $\mathrm{AUC}=0.498$ raw / $0.388$ normalized, $0/20$ directions at recall $\ge 0.90$), showing that multi-teacher probability fusion rewrites local paired perturbation Jacobians despite retaining macroscopic weights (while \texttt{Abel-7B-002} scores at the unrelated band across all four methods---\textbf{LLMIP} $0.2527/0.3778$, \texttt{REEF} $0.9555$, \texttt{HuRef} $0.2772$, \texttt{AWM} $0.0288$, matching \texttt{OpenChat-3.5}/\texttt{Starling-7B} at \texttt{HuRef} $0.2776$ and \texttt{AWM} $0.0286$).
+In Fig.~\ref{fig:eff_ablation} (bottom-right), dropping up to $12$ interior layers on \texttt{Llama-2-7B} changes raw similarity only slightly from $0.363$ to $0.342$ ($96/96$ prompt wins at every depth), while a compact $0.5\text{B}$ model retains high separability through \texttt{Drop-8} ($0.611$) and remains above its $0.237$ negative floor even at $50\%$ block deletion (\texttt{Drop-12}: $0.305$). Conversely, four controlled boundary findings align strictly with our assumptions in Section~\ref{sec:background}: (1)~\emph{pure output-level distillation} from scratch without parameter inheritance ($3\text{B}\to 1\text{B}$) decouples local response Jacobians ($0.620$ distilled vs.\ $0.623$ control, $\mathrm{AUC}=0.493$); (2)~\emph{aggressive width truncation} (\texttt{Sheared-LLaMA-1.3B/2.7B} at $0.253$, half-width $0.5\text{B}$ at $0.235\text{--}0.237$, $\mathrm{AUC}=0.50$) disrupts coordinate geometry, reflecting an intentional design trade-off in which \textbf{LLMIP} prioritizes strict false-positive suppression over cross-width tolerance; (3)~\emph{tokenizer vocabulary substitution} preserves $57/57$ and $24/24$ pass rates when subword segmentation matches but drops to $11/39$ and $11/72$ on prompts whose token count $T_x$ changes; and (4)~\emph{cross-model distribution fusion}: on \texttt{FuseLLM-7B} (where the reported \texttt{v5} table reflects the frozen \texttt{v5} cache at $0.3767$ normalized / $0.2528$ raw), weight-space \texttt{HuRef} ($0.9991$), \texttt{AWM} ($0.9999$), and clean-text \texttt{REEF} ($0.9961$, passing both even/odd splits) strongly detect lineage, whereas \textbf{LLMIP} falls onto the unrelated floor across all four \texttt{even4} layers ($0.2528$ raw, $0.3767$ normalized; per-layer normalized $0.3742\text{--}0.3795$ inside the $9$-negative band $0.3748\text{--}0.3812$; expanded-pool $\mathrm{AUC}=0.498$ raw / $0.388$ normalized, $0/20$ directions at recall $\ge 0.90$), showing that multi-teacher probability fusion rewrites local paired perturbation Jacobians despite retaining macroscopic weights (while \texttt{Abel-7B-002} scores in the unrelated band across all four methods---\textbf{LLMIP} $0.2527/0.3778$, \texttt{REEF} $0.9555$, \texttt{HuRef} $0.2772$, \texttt{AWM} $0.0288$, matching \texttt{OpenChat-3.5}/\texttt{Starling-7B} at \texttt{HuRef} $0.2776$ and \texttt{AWM} $0.0286$---consistent with its local \texttt{config.json} confirming a \texttt{MistralForCausalLM} backbone with $\mathrm{vocab}=32{,}032$ rather than \texttt{Llama-2}).
 
 \section{Related Work}\label{sec:related}
 

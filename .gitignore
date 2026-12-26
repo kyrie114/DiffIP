@@ -82,6 +82,7 @@ experiments/v7/results/blocks/
 experiments/v7/results/*/blocks/
 experiments/v7/results/*/feats/
 experiments/v7/results/*/qcache/
+experiments/v8/results/proj_cache/
 
 # Editor backups
 *~

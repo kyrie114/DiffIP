@@ -153,15 +153,23 @@ def locate_p0_ours(key: str) -> Path | None:
 
 
 def locate_p0_reef(key: str) -> Path | None:
-    p = REEF_DIR / f"p0_{key}.npz"
-    if not p.exists():
-        return None
-    try:
-        z = np.load(p)
-        if z["last"].ndim == 3 and z["last"].shape[1] == 200 and np.isfinite(z["last"]).all():
-            return p
-    except Exception:
-        return None
+    candidates = [REEF_DIR]
+    data_dir = S._resolve_data_dir()
+    if data_dir is not None:
+        candidates.extend([
+            data_dir / "feats_v5_reef" / "reef_acts",
+            data_dir / "reef_acts",
+        ])
+    for d in candidates:
+        p = d / f"p0_{key}.npz"
+        if not p.exists():
+            continue
+        try:
+            z = np.load(p)
+            if z["last"].ndim == 3 and z["last"].shape[1] == 200 and np.isfinite(z["last"]).all():
+                return p
+        except Exception:
+            continue
     return None
 
 
