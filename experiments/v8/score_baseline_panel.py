@@ -278,6 +278,17 @@ def decoder_layers(model) -> int:
     raise RuntimeError("cannot read decoder depth")
 
 
+def release_loaded(*objs) -> None:
+    for obj in objs:
+        del obj
+    gc.collect()
+    if _has_module("torch"):
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+
 def load_checkpoint(spec: dict, method: str):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -285,6 +296,7 @@ def load_checkpoint(spec: dict, method: str):
     path = spec["path"]
     key = spec["key"]
     kind = QUANT_KEYS.get(key)
+    static_weights = method in ("HuRef", "AWM")
     if kind and method == "REEF":
         sys.path.insert(0, str(H))
         from quant_load import load_quantized
@@ -294,12 +306,25 @@ def load_checkpoint(spec: dict, method: str):
         model = model.to(device)
         model.eval()
         return model, tok
-    if kind and method in ("HuRef", "AWM"):
+    if kind and static_weights:
         raise RuntimeError(
             f"{kind.upper()} checkpoint is packed; original {method} parser "
             "expects dense Linear weights"
         )
     tok = AutoTokenizer.from_pretrained(path, trust_remote_code=True)
+    # HuRef / AWM only read weights. Keep them on CPU so AWM can call
+    # .numpy() without a CUDA tensor, and so two 7B checkpoints fit in RAM.
+    if static_weights:
+        dtype = torch.float16
+        kwargs = {
+            "trust_remote_code": True,
+            "torch_dtype": dtype,
+            "low_cpu_mem_usage": True,
+        }
+        model = AutoModelForCausalLM.from_pretrained(path, **kwargs)
+        model = model.to("cpu")
+        model.eval()
+        return model, tok
     dtype = torch.float16 if torch.cuda.is_available() else torch.float32
     kwargs = {
         "trust_remote_code": True,
@@ -364,9 +389,8 @@ def score_live(roster: dict, env: dict) -> dict:
     can_reef = env["torch"] and env["transformers"] and env["cuda"] and env["tqa_csv_exists"]
     can_weight = env["torch"] and env["transformers"] and env["scipy"]
     reef_acts: dict[str, np.ndarray] = {}
-    weight_cache: dict[str, tuple] = {}
-    load_errors: dict[tuple[str, str], str] = {}
     suite = None
+    suite_error = None
     texts = tqa_statements() if can_reef else []
 
     def get_acts(spec):
@@ -381,22 +405,10 @@ def score_live(roster: dict, env: dict) -> dict:
         reef_acts[key] = acts
         return acts
 
-    def get_weight_model(spec, method):
-        key = spec["key"]
-        cache_key = (method, key)
-        if key in weight_cache:
-            return weight_cache[key]
-        if cache_key in load_errors:
-            raise RuntimeError(load_errors[cache_key])
-        try:
-            if not present[key]:
-                raise RuntimeError(f"checkpoint path missing: {spec['path']}")
-            model, tok = load_checkpoint(spec, method)
-            weight_cache[key] = (model, tok)
-            return model, tok
-        except Exception as exc:
-            load_errors[cache_key] = str(exc)
-            raise
+    def load_static(spec):
+        if not present[spec["key"]]:
+            raise RuntimeError(f"checkpoint path missing: {spec['path']}")
+        return load_checkpoint(spec, "HuRef")
 
     scores = {m: {} for m in ("REEF", "HuRef", "AWM")}
 
@@ -405,43 +417,69 @@ def score_live(roster: dict, env: dict) -> dict:
             suite = import_weight_baselines()
         except Exception as exc:
             suite = None
-            load_errors[("HuRef", "*")] = f"could not import suite_sota: {exc}"
-            load_errors[("AWM", "*")] = f"could not import suite_sota: {exc}"
+            suite_error = f"could not import suite_sota: {exc}"
 
     for base in roster["bases"]:
         victim = base["protected"]
         vkey = victim["key"]
         targets = [victim] + list(base["suspects"]) + list(base["jury"])
-        for spec in targets:
-            skey = spec["key"]
-            pair = (vkey, skey)
-            if can_reef:
-                try:
-                    va = get_acts(victim)
-                    sa = get_acts(spec)
-                    scores["REEF"][pair] = reef_score(va, sa)
-                except Exception as exc:
-                    scores["REEF"][pair] = {"error": str(exc)}
-            if can_weight and suite is not None:
-                for method, fn in (
-                    ("HuRef", suite.compute_huref_ics),
-                    ("AWM", suite.compute_awm_ucka),
-                ):
+        victim_pack = None
+        victim_error = None
+        if can_weight and suite is not None:
+            try:
+                victim_pack = load_static(victim)
+            except Exception as exc:
+                victim_error = str(exc)
+        try:
+            for spec in targets:
+                skey = spec["key"]
+                pair = (vkey, skey)
+                if can_reef:
                     try:
-                        mv, tv = get_weight_model(victim, method)
-                        ms, ts = get_weight_model(spec, method)
-                        vals, seconds = fn(mv, tv, ms, ts)
-                        scores[method][pair] = {
-                            "score": float(np.mean(vals)),
-                            "scores": [float(x) for x in vals],
-                            "seconds": float(seconds),
-                        }
+                        va = get_acts(victim)
+                        sa = get_acts(spec)
+                        scores["REEF"][pair] = reef_score(va, sa)
                     except Exception as exc:
+                        scores["REEF"][pair] = {"error": str(exc)}
+                if not (can_weight and suite is not None):
+                    if suite_error:
+                        for method in ("HuRef", "AWM"):
+                            scores[method][pair] = {"error": suite_error}
+                    continue
+                suspect_pack = None
+                try:
+                    if victim_pack is None:
+                        raise RuntimeError(victim_error or f"protected checkpoint path missing: {victim['path']}")
+                    if skey == vkey:
+                        suspect_pack = victim_pack
+                    else:
+                        suspect_pack = load_static(spec)
+                    mv, tv = victim_pack
+                    ms, ts = suspect_pack
+                    for method, fn in (
+                        ("HuRef", suite.compute_huref_ics),
+                        ("AWM", suite.compute_awm_ucka),
+                    ):
+                        try:
+                            vals, seconds = fn(mv, tv, ms, ts)
+                            scores[method][pair] = {
+                                "score": float(np.mean(vals)),
+                                "scores": [float(x) for x in vals],
+                                "seconds": float(seconds),
+                            }
+                        except Exception as exc:
+                            scores[method][pair] = {"error": str(exc)}
+                except Exception as exc:
+                    for method in ("HuRef", "AWM"):
                         scores[method][pair] = {"error": str(exc)}
-
-    for _model, _tok in list(weight_cache.values()):
-        del _model
-    weight_cache.clear()
+                finally:
+                    if suspect_pack is not None and skey != vkey:
+                        release_loaded(suspect_pack[0])
+                        suspect_pack = None
+        finally:
+            if victim_pack is not None:
+                release_loaded(victim_pack[0])
+                victim_pack = None
     gc.collect()
     return {"scores": scores, "present": present, "blockers": blockers, "can_reef": can_reef, "can_weight": can_weight}
 
