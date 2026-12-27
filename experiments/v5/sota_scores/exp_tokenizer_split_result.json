@@ -1,0 +1,122 @@
+{
+  "win_rule": "prompt-seed ALS similarity strictly above the max of unrelated 0.5B negatives",
+  "preserved_rule_swap": "identical tokenizer.tokenize(prompt) strings",
+  "preserved_rule_ext": "identical encoded token ids",
+  "vocab_swap": {
+    "source": "/home/lushunxin/work/LLMIP/experiments/v4/results/mechanism_small_cache/vocab_swap.json",
+    "mean": 0.30683828848932065,
+    "split": {
+      "preserved": {
+        "n_prompt": 8,
+        "n_pair": 24,
+        "wins": 24,
+        "prompt_idx": [
+          0,
+          2,
+          3,
+          5,
+          18,
+          19,
+          22,
+          23
+        ]
+      },
+      "changed": {
+        "n_prompt": 24,
+        "n_pair": 72,
+        "wins": 11,
+        "prompt_idx": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          20,
+          21,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ]
+      }
+    }
+  },
+  "vocab_ext": {
+    "note": "rescored from newly collected Qwen2-0.5B victim/vocab_ext caches; vocab_ext appends 2000 unused tokens and leaves all 32 prompt encodings unchanged",
+    "mean": 1.0,
+    "negative_means": {
+      "neg_smollm2_135m": 0.13565066677109697,
+      "neg_smollm2_360m": 0.1340548932406169,
+      "neg_gpt2": 0.13405942001751162,
+      "neg_pythia_160m": 0.13617922780436212,
+      "neg_qwen25_0.5b": 0.1358818721435875
+    },
+    "missing_negatives": [],
+    "split": {
+      "preserved": {
+        "n_prompt": 32,
+        "n_pair": 96,
+        "wins": 96,
+        "prompt_idx": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ]
+      },
+      "changed": {
+        "n_prompt": 0,
+        "n_pair": 0,
+        "wins": 0,
+        "prompt_idx": []
+      }
+    }
+  },
+  "paper_reference": {
+    "vocab_ext_preserved": "57/57",
+    "vocab_swap_preserved": "24/24",
+    "vocab_ext_changed": "11/39",
+    "vocab_swap_changed": "11/72"
+  }
+}

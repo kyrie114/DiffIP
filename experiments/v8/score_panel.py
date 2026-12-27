@@ -104,7 +104,11 @@ def main() -> None:
             }
             if vic not in z or key not in z:
                 row["verdict"] = "接口失败"
-                row["reason"] = status.get(key, {}).get("error") or status.get(vic, {}).get("error") or "missing features"
+                row["reason"] = (
+                    status.get(key, {}).get("error")
+                    or status.get(vic, {}).get("error")
+                    or "missing features"
+                )
                 rows.append(row)
                 continue
             refs = [r for r in jury_keys if r != key]

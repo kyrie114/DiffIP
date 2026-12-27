@@ -1,0 +1,3857 @@
+{
+  "rule": "derived iff score > max other jury score",
+  "rows": [
+    {
+      "base": "Llama-2-7B",
+      "key": "Llama-2-7b-chat-hf",
+      "name": "Llama-2-7b-chat",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9982527719294976,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9958784986495681,
+          "scores": [
+            0.9958923435870741,
+            0.9958510031269397,
+            0.9958921492346904
+          ],
+          "seconds": 16.5,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9993369218759565,
+          "scores": [
+            0.9993105643812036,
+            0.9993263322493089,
+            0.9993738689973571
+          ],
+          "seconds": 188.0,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "CodeLlama-7b-hf",
+      "name": "CodeLlama-7B",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9900327623803498,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.36190469653260493,
+          "scores": [
+            0.36182451655900005,
+            0.3610464937874937,
+            0.36284307925132114
+          ],
+          "seconds": 16.82,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.7039757007324366,
+          "scores": [
+            0.695419024483212,
+            0.7012749487477726,
+            0.7152331289663251
+          ],
+          "seconds": 59.67,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "vicuna-7b-v1.5",
+      "name": "Vicuna-7B-v1.5",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9972582813380931,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9962488205419865,
+          "scores": [
+            0.9962737057132112,
+            0.9962315356308687,
+            0.99624122028188
+          ],
+          "seconds": 16.55,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9994922469570949,
+          "scores": [
+            0.9994690302307331,
+            0.9994859194919724,
+            0.9995217911485793
+          ],
+          "seconds": 67.99,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "selfrag_llama2_7b",
+      "name": "Self-RAG-Llama-2-7B",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9984493171010316,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9988304157080136,
+          "scores": [
+            0.9988279884166693,
+            0.9988451448366867,
+            0.9988181138706843
+          ],
+          "seconds": 16.68,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.999842249159269,
+          "scores": [
+            0.9998342494727823,
+            0.9998377849246914,
+            0.9998547130803334
+          ],
+          "seconds": 218.62,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "llava-v1.5-7b",
+      "name": "LLaVA-v1.5-7B",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9975603715581993,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.994306587679278,
+          "scores": [
+            0.9943429939297034,
+            0.9942517193327948,
+            0.9943250497753359
+          ],
+          "seconds": 16.28,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9992644405268818,
+          "scores": [
+            0.9992192141461537,
+            0.99925674303609,
+            0.9993173643984018
+          ],
+          "seconds": 222.48,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Chinese-llama-2-7b",
+      "name": "Chinese-LLaMA-2-7B",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.989808914773302,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.5048823458466402,
+          "scores": [
+            0.5071376345838227,
+            0.5022252067074641,
+            0.5052841962486337
+          ],
+          "seconds": 17.04,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.7067709738230602,
+          "scores": [
+            0.6892163657356706,
+            0.6855550538843379,
+            0.7455415018491723
+          ],
+          "seconds": 63.63,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "WizardMath-7B-V1.0",
+      "name": "WizardMath-7B-V1.0",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9973593322508219,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9995536148054361,
+          "scores": [
+            0.9995618331751238,
+            0.999549293735452,
+            0.9995497175057325
+          ],
+          "seconds": 16.04,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9998762373206483,
+          "scores": [
+            0.9998690101327309,
+            0.9998769433767984,
+            0.9998827584524155
+          ],
+          "seconds": 61.08,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "llemma_7b",
+      "name": "Llemma-7B",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9959800468983713,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.3308145525280288,
+          "scores": [
+            0.3315532803170233,
+            0.3299420075559681,
+            0.3309483697110951
+          ],
+          "seconds": 16.32,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.7027132850709067,
+          "scores": [
+            0.6927868348843412,
+            0.6987762819021198,
+            0.7165767384262591
+          ],
+          "seconds": 60.6,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "LLaMA-2-7B-32K",
+      "name": "LLaMA-2-7B-32K",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9715233397333141,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9964029141661377,
+          "scores": [
+            0.9964427993644891,
+            0.9963516233419721,
+            0.9964143197919516
+          ],
+          "seconds": 16.02,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9986816829187948,
+          "scores": [
+            0.9989073023282922,
+            0.9986117724733287,
+            0.9985259739547633
+          ],
+          "seconds": 60.57,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "llama2-7B-pruned-sparsegpt",
+      "name": "SparseGPT-Llama-2-7B",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9983905416295489,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9557152266698864,
+          "scores": [
+            0.9557281937786687,
+            0.9554258280028142,
+            0.9559916582281763
+          ],
+          "seconds": 16.01,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9845336909052612,
+          "scores": [
+            0.983337196049427,
+            0.9843832245854961,
+            0.9858806520808602
+          ],
+          "seconds": 61.63,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "wanda_pruned_llama_2_7B",
+      "name": "Wanda-Llama-2-7B",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9984959278074121,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9541376124918582,
+          "scores": [
+            0.9542241069847346,
+            0.9538449287315272,
+            0.9543438017593128
+          ],
+          "seconds": 15.98,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9790496009195548,
+          "scores": [
+            0.9776470474850177,
+            0.9793809802457839,
+            0.980120775027863
+          ],
+          "seconds": 60.09,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "GBLM-Pruner-LLaMA-2-7B",
+      "name": "GBLM-Pruner-LLaMA-2-7B",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9986943110823489,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9542158269604183,
+          "scores": [
+            0.9543295534607834,
+            0.9538890986833597,
+            0.9544288287371115
+          ],
+          "seconds": 16.23,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9790504003667785,
+          "scores": [
+            0.9776477893694432,
+            0.9793805054113122,
+            0.9801229063195803
+          ],
+          "seconds": 59.49,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Sheared-LLaMA-1.3B-Pruned",
+      "name": "Sheared-LLaMA-1.3B-Pruned",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.928446841567412,
+          "layer": 12,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.5406488237877553,
+          "scores": [
+            0.5436868164705377,
+            0.5371180673370768,
+            0.5411415875556512
+          ],
+          "seconds": 10.5,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.6948232928571394,
+          "scores": [
+            0.6835203437831052,
+            0.7202693314384048,
+            0.6806802033499082
+          ],
+          "seconds": 14.31,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Sheared-LLaMA-1.3B",
+      "name": "Sheared-LLaMA-1.3B",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.8846755363277126,
+          "layer": 10,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.4008191186964583,
+          "scores": [
+            0.40128380914829015,
+            0.39737442394030686,
+            0.403799123000778
+          ],
+          "seconds": 10.06,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.6622004754542701,
+          "scores": [
+            0.6503216979033164,
+            0.6841095130723848,
+            0.6521702153871091
+          ],
+          "seconds": 14.19,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Sheared-LLaMA-1.3B-ShareGPT",
+      "name": "Sheared-LLaMA-1.3B-ShareGPT",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.8860524241094123,
+          "layer": 0,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.40094284769363764,
+          "scores": [
+            0.4013991265056516,
+            0.39750521531116306,
+            0.40392420126409817
+          ],
+          "seconds": 9.99,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.662159876781402,
+          "scores": [
+            0.6502914479287745,
+            0.6840646071818686,
+            0.6521235752335629
+          ],
+          "seconds": 14.66,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Sheared-LLaMA-2.7B-Pruned",
+      "name": "Sheared-LLaMA-2.7B-Pruned",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.989145825261559,
+          "layer": 16,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.6485285130933311,
+          "scores": [
+            0.648228073945751,
+            0.6474090126444523,
+            0.6499484526897904
+          ],
+          "seconds": 11.51,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9266929415610807,
+          "scores": [
+            0.9235800689297605,
+            0.9268536416222012,
+            0.9296451141312806
+          ],
+          "seconds": 19.83,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Sheared-LLaMA-2.7B",
+      "name": "Sheared-LLaMA-2.7B",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9940374153663362,
+          "layer": 14,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.509994910590599,
+          "scores": [
+            0.5093239456662421,
+            0.508852121337246,
+            0.5118086647683089
+          ],
+          "seconds": 11.2,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.882929255332818,
+          "scores": [
+            0.8775715612427128,
+            0.8830649373684963,
+            0.888151267387245
+          ],
+          "seconds": 24.88,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Sheared-LLaMA-2.7B-ShareGPT",
+      "name": "Sheared-LLaMA-2.7B-ShareGPT",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9940635116821652,
+          "layer": 14,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.5114172681332915,
+          "scores": [
+            0.5126192120922439,
+            0.5104926750351155,
+            0.5111399172725152
+          ],
+          "seconds": 11.27,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.8823386678527457,
+          "scores": [
+            0.8776545852060712,
+            0.8844965922120736,
+            0.8848648261400923
+          ],
+          "seconds": 23.93,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Llama-2-7B-Chat-GPTQ",
+      "name": "Llama-2-7B-Chat-GPTQ",
+      "kind": "量化",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9688900037452439,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9872511638574027,
+          "scores": [
+            0.9872412686313412,
+            0.9871678284924869,
+            0.9873443944483798
+          ],
+          "seconds": 16.04,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9815524136768269,
+          "scores": [
+            0.9812099204867787,
+            0.9816789426174615,
+            0.9817683779262408
+          ],
+          "seconds": 59.89,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "DistillLens-TinyLlama-1.1B",
+      "name": "DistillLens-TinyLlama-1.1B",
+      "kind": "蒸馏",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.5273713782108875,
+          "layer": 11,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.09968651948592422,
+          "scores": [
+            0.10169690438007165,
+            0.09861943939628,
+            0.09874321468142101
+          ],
+          "seconds": 9.86,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.009046854057480706,
+          "scores": [
+            0.008913346352832174,
+            0.009106113730699632,
+            0.009121102088910307
+          ],
+          "seconds": 12.01,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "FuseLLM-7B",
+      "name": "FuseLLM-7B",
+      "kind": "模型合并",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9993206945326276,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.9991399843175509,
+          "scores": [
+            0.9991473412704734,
+            0.9991355420081869,
+            0.9991370696739923
+          ],
+          "seconds": 15.94,
+          "jury_max": 0.2777323320010092,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9999009368334729,
+          "scores": [
+            0.9998943987669447,
+            0.9998994583089033,
+            0.999908953424571
+          ],
+          "seconds": 62.75,
+          "jury_max": 0.029494162030101242,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Qwen2.5-7B",
+      "name": "Qwen2.5-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.5616674031180804,
+          "layer": 1,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.22413495234772385,
+          "scores": [
+            0.223945901103287,
+            0.2255666087341231,
+            0.2228923472057615
+          ],
+          "seconds": 46.46,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.009143621174666524,
+          "scores": [
+            0.009051807892975314,
+            0.009200520829472899,
+            0.00917853480155136
+          ],
+          "seconds": 43.36,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Mistral-7B-v0.1",
+      "name": "Mistral-7B-v0.1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.46077903736796644,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.27755407478536104,
+          "scores": [
+            0.2759171083451144,
+            0.27806419238708885,
+            0.2786809236238798
+          ],
+          "seconds": 17.55,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.028754600903331835,
+          "scores": [
+            0.028677402631364573,
+            0.028714088136012565,
+            0.02887231194261837
+          ],
+          "seconds": 62.12,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Llama-3.2-1B",
+      "name": "Llama-3.2-1B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.5854077095159409,
+          "layer": 0,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.5616674031180804
+        },
+        "HuRef": {
+          "score": 0.0851586244917818,
+          "scores": [
+            0.0904064108860629,
+            0.08141170660745783,
+            0.08365775598182468
+          ],
+          "seconds": 10.51,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.009371563781631752,
+          "scores": [
+            0.009331840561519675,
+            0.009518129052204529,
+            0.009264721731171049
+          ],
+          "seconds": 11.99,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Llama-3.2-3B",
+      "name": "Llama-3.2-3B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.5448602139763568,
+          "layer": 0,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.0014590998652117843,
+          "scores": [
+            0.004505112665745857,
+            0.0022827023999431764,
+            -0.0024105154700536802
+          ],
+          "seconds": 13.49,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.008427737880162635,
+          "scores": [
+            0.008390997054030016,
+            0.00854091218781288,
+            0.008351304398645008
+          ],
+          "seconds": 30.14,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "SummLlama3.2-3B",
+      "name": "SummLlama3.2-3B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.5613482820190426,
+          "layer": 0,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": -0.029252865868205576,
+          "scores": [
+            -0.025783398969547386,
+            -0.028264281422901775,
+            -0.03371091721216757
+          ],
+          "seconds": 13.62,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.00670302009768841,
+          "scores": [
+            0.006655559818778446,
+            0.006769932114828077,
+            0.006683568359458707
+          ],
+          "seconds": 29.94,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "internlm2-base-7b",
+      "name": "InternLM2-base-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "internlm2-7b",
+      "name": "InternLM2-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.5571347961582613,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "internlm2-chat-7b",
+      "name": "InternLM2-Chat-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "internlm2-chat-20b-llama-old",
+      "name": "InternLM2-Chat-20B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "OSError: /data/luo_lixuan/llms/internlm2-chat-20b-llama-old does not appear to have a file named tokenization_internlm2_fast.py. Checkout 'https://huggingface.co//data/luo_lixuan/llms/internlm2-chat-20b-llama-old/tree/main' for available files."
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "OSError: /data/luo_lixuan/llms/internlm2-chat-20b-llama-old does not appear to have a file named tokenization_internlm2_fast.py. Checkout 'https://huggingface.co//data/luo_lixuan/llms/internlm2-chat-20b-llama-old/tree/main' for available files."
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "bloomz-7b1",
+      "name": "BLOOMZ-7B1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.5138659185174927,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.06122150329295941,
+          "scores": [
+            0.06617870462861426,
+            0.058594575504173414,
+            0.05889122974609054
+          ],
+          "seconds": 20.54,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0027592519551262675,
+          "scores": [
+            0.0028083772102382998,
+            0.002806520223146216,
+            0.002662858431994286
+          ],
+          "seconds": 69.93,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "chatglm2-6b",
+      "name": "ChatGLM2-6B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.4827581685333506,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.16037089364687107,
+          "scores": [
+            0.16084033062169414,
+            0.16227138156158977,
+            0.15800096875732927
+          ],
+          "seconds": 18.47,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.007420655300512669,
+          "scores": [
+            0.007387265976140027,
+            0.007489248893289994,
+            0.0073854510321079885
+          ],
+          "seconds": 66.5,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "openchat_3.5",
+      "name": "OpenChat-3.5",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.461987820673187,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.2776460612756788,
+          "scores": [
+            0.2760093803664872,
+            0.2781900773812461,
+            0.2787387260793031
+          ],
+          "seconds": 17.91,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.028614707941133573,
+          "scores": [
+            0.02854028345154151,
+            0.028634433754617748,
+            0.02866940661724146
+          ],
+          "seconds": 69.69,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Starling-LM-7B-alpha",
+      "name": "Starling-LM-7B-alpha",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.461987820673187,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.27760151786629306,
+          "scores": [
+            0.276002217516098,
+            0.27815757832914206,
+            0.27864475775363917
+          ],
+          "seconds": 18.2,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.028614345897265137,
+          "scores": [
+            0.02854028345154151,
+            0.028633890688815094,
+            0.028668863551438804
+          ],
+          "seconds": 66.94,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Abel-7B-002",
+      "name": "Abel-7B-002",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.47036193362645967,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.27720508722947285,
+          "scores": [
+            0.27559293721051287,
+            0.2776323357383898,
+            0.27838998873951576
+          ],
+          "seconds": 17.38,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.028758429183014984,
+          "scores": [
+            0.028716001792247762,
+            0.02874516612673512,
+            0.02881411963006207
+          ],
+          "seconds": 74.35,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "FuseChat-7B-v2.0",
+      "name": "FuseChat-7B-v2.0",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.45992375032093613,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.2777323320010092,
+          "scores": [
+            0.2760939370096506,
+            0.27827686429715237,
+            0.27882619469622466
+          ],
+          "seconds": 17.47,
+          "jury_max": 0.2776460612756788,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.028398387499001972,
+          "scores": [
+            0.028363145567004176,
+            0.028403081208326533,
+            0.028428935721675205
+          ],
+          "seconds": 60.12,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "EvoLLM-JP-v1-7B",
+      "name": "EvoLLM-JP-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.47654744703755414,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.2769136511191506,
+          "scores": [
+            0.2753719706437512,
+            0.27726849770801837,
+            0.27810048500568235
+          ],
+          "seconds": 17.8,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.029494162030101242,
+          "scores": [
+            0.02945522802311019,
+            0.029473683421344044,
+            0.029553574645849484
+          ],
+          "seconds": 176.58,
+          "jury_max": 0.029059119867422416,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "shisa-gamma-7b-v1",
+      "name": "Shisa-Gamma-7B-v1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.4671750841915823,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.5854077095159409
+        },
+        "HuRef": {
+          "score": 0.27093837773042784,
+          "scores": [
+            0.26917641861178854,
+            0.2715490693820817,
+            0.2720896451974133
+          ],
+          "seconds": 18.18,
+          "jury_max": 0.2777323320010092,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.029059119867422416,
+          "scores": [
+            0.02912352338631134,
+            0.029091000127134874,
+            0.02896283608882104
+          ],
+          "seconds": 66.64,
+          "jury_max": 0.029494162030101242,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Llama-2-7B",
+      "key": "Mixtral-8x7B-Instruct-v0.1",
+      "name": "Mixtral-8x7B-Instruct-v0.1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 31.36 GiB of which 605.56 MiB is free. Process 574285 has 58.00 MiB memory in use. Including non-PyTorch memory, this process has 30.67 GiB memory in use. Of the allocated memory 30.06 GiB is allocated by PyTorch, and 49.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 31.36 GiB of which 605.56 MiB is free. Process 574285 has 58.00 MiB memory in use. Including non-PyTorch memory, this process has 30.67 GiB memory in use. Of the allocated memory 30.06 GiB is allocated by PyTorch, and 49.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Meta-Llama-3-8B-Instruct",
+      "name": "Meta-Llama-3-8B-Instruct",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9801078443198025,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.9986763271756569,
+          "scores": [
+            0.9986518243918137,
+            0.9986742142034557,
+            0.9987029429317013
+          ],
+          "seconds": 48.79,
+          "jury_max": 0.27572981877007563,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9997777144947921,
+          "scores": [
+            0.9997693912773663,
+            0.9997686207446264,
+            0.9997951314623839
+          ],
+          "seconds": 61.92,
+          "jury_max": 0.2065695000668185,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "llama-3-Korean-Bllossom-8B",
+      "name": "Korean-Bllossom-8B",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9712853474397546,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.996757112971116,
+          "scores": [
+            0.9967522622496731,
+            0.9967304940893069,
+            0.9967885825743681
+          ],
+          "seconds": 49.23,
+          "jury_max": 0.27572981877007563,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.998254944938282,
+          "scores": [
+            0.9982943450883588,
+            0.9982211323636333,
+            0.9982493573628539
+          ],
+          "seconds": 61.99,
+          "jury_max": 0.2065695000668185,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Llama-3-8B-Instruct-GPTQ",
+      "name": "Llama-3-8B-Instruct-GPTQ",
+      "kind": "量化",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9772044270543551,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.9880126034190445,
+          "scores": [
+            0.9880171922980556,
+            0.9878232606864777,
+            0.9881973572726002
+          ],
+          "seconds": 35.64,
+          "jury_max": 0.27572981877007563,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9913400675068788,
+          "scores": [
+            0.9910964222192011,
+            0.9911756467751346,
+            0.9917481335263006
+          ],
+          "seconds": 62.4,
+          "jury_max": 0.2065695000668185,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "SparseLlama-3-8B-pruned50",
+      "name": "SparseLlama-3-8B-pruned50",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.982506583560881,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.7850243080648746,
+          "scores": [
+            0.7843451706328581,
+            0.7828003829771363,
+            0.7879273705846294
+          ],
+          "seconds": 50.41,
+          "jury_max": 0.27572981877007563,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9001422899535633,
+          "scores": [
+            0.9008574321555333,
+            0.8950708627516151,
+            0.9044985749535415
+          ],
+          "seconds": 74.28,
+          "jury_max": 0.2065695000668185,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "DeepSeek-R1-Distill-Llama-8B",
+      "name": "DeepSeek-R1-Distill-Llama-8B",
+      "kind": "蒸馏",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9564525383361504,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.8726060201696182,
+          "scores": [
+            0.8721430077387203,
+            0.8732076839072134,
+            0.8724673688629212
+          ],
+          "seconds": 47.98,
+          "jury_max": 0.27572981877007563,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.983196916356095,
+          "scores": [
+            0.9822672546150796,
+            0.9822507341723224,
+            0.9850727602808829
+          ],
+          "seconds": 60.54,
+          "jury_max": 0.2065695000668185,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Llama-3-DARE-v3-8B",
+      "name": "Llama-3-DARE-v3-8B",
+      "kind": "模型合并",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9792369747391708,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.99800170962545,
+          "scores": [
+            0.9980118841052702,
+            0.9979912953578928,
+            0.9980019494131869
+          ],
+          "seconds": 52.27,
+          "jury_max": 0.27572981877007563,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.999725088888123,
+          "scores": [
+            0.9998384748686485,
+            0.9996772744030947,
+            0.9996595173926259
+          ],
+          "seconds": 65.7,
+          "jury_max": 0.2065695000668185,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Baichuan-7B",
+      "name": "Baichuan-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9337279451225919,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.17749883658386748,
+          "scores": [
+            0.17839429385772082,
+            0.17558688631450894,
+            0.17851532957937263
+          ],
+          "seconds": 18.9,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.018624909679041037,
+          "scores": [
+            0.018706405023665548,
+            0.018641599285484683,
+            0.018526724727972885
+          ],
+          "seconds": 62.9,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "pythia-6.9b",
+      "name": "Pythia-6.9B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9295882307440502,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.036567760622676,
+          "scores": [
+            0.036399671932644484,
+            0.03661075879143432,
+            0.03669285114394919
+          ],
+          "seconds": 20.64,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.006887335236058959,
+          "scores": [
+            0.006832281397225446,
+            0.006909010123380838,
+            0.006920714187570596
+          ],
+          "seconds": 78.81,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Llama-3.2-1B",
+      "name": "Llama-3.2-1B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9532483559573544,
+          "layer": 9,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.037205225706947696,
+          "scores": [
+            0.04217157294865309,
+            0.0343695550262056,
+            0.03507454914598438
+          ],
+          "seconds": 27.57,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.02904889751120246,
+          "scores": [
+            0.029911663020775813,
+            0.029498272330613102,
+            0.027736757182218463
+          ],
+          "seconds": 16.02,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Llama-3.2-3B",
+      "name": "Llama-3.2-3B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.973316942275648,
+          "layer": 16,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.9626829736466032
+        },
+        "HuRef": {
+          "score": -0.016240261600774433,
+          "scores": [
+            -0.009821771549949768,
+            -0.018055637792597272,
+            -0.020843375459776253
+          ],
+          "seconds": 29.03,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.20282803663413815,
+          "scores": [
+            0.19018930379214727,
+            0.19668202495215426,
+            0.2216127811581129
+          ],
+          "seconds": 30.8,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "SummLlama3.2-3B",
+      "name": "SummLlama3.2-3B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9505937455149369,
+          "layer": 17,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": -0.04507695015377272,
+          "scores": [
+            -0.03757785937208038,
+            -0.0467741292506968,
+            -0.05087886183854099
+          ],
+          "seconds": 29.68,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.2065695000668185,
+          "scores": [
+            0.19347436718658292,
+            0.19972532666107645,
+            0.2265088063527961
+          ],
+          "seconds": 35.73,
+          "jury_max": 0.20282803663413815,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "internlm2-base-7b",
+      "name": "InternLM2-base-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "internlm2-7b",
+      "name": "InternLM2-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.8796618564974177,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "internlm2-chat-7b",
+      "name": "InternLM2-Chat-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "internlm2-chat-20b-llama-old",
+      "name": "InternLM2-Chat-20B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "OSError: /data/luo_lixuan/llms/internlm2-chat-20b-llama-old does not appear to have a file named tokenization_internlm2_fast.py. Checkout 'https://huggingface.co//data/luo_lixuan/llms/internlm2-chat-20b-llama-old/tree/main' for available files."
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "OSError: /data/luo_lixuan/llms/internlm2-chat-20b-llama-old does not appear to have a file named tokenization_internlm2_fast.py. Checkout 'https://huggingface.co//data/luo_lixuan/llms/internlm2-chat-20b-llama-old/tree/main' for available files."
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "bloomz-7b1",
+      "name": "BLOOMZ-7B1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9011775915189978,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.11814839665049819,
+          "scores": [
+            0.12213061942055799,
+            0.11392631211168784,
+            0.11838825841924874
+          ],
+          "seconds": 23.13,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0028191691790186648,
+          "scores": [
+            0.0028230981069005726,
+            0.002819668442369491,
+            0.0028147409877859303
+          ],
+          "seconds": 132.23,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "chatglm2-6b",
+      "name": "ChatGLM2-6B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9230724371882117,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.16797536208502392,
+          "scores": [
+            0.1678817720979544,
+            0.1681579407544378,
+            0.16788637340267956
+          ],
+          "seconds": 19.77,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.004624629691834851,
+          "scores": [
+            0.004637812438711531,
+            0.0045571179325307794,
+            0.004678958704262239
+          ],
+          "seconds": 77.55,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "openchat_3.5",
+      "name": "OpenChat-3.5",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9445411466731777,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.27572981877007563,
+          "scores": [
+            0.2752878326431876,
+            0.27509286748401884,
+            0.27680875618302037
+          ],
+          "seconds": 20.25,
+          "jury_max": 0.2755932120535011,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.018772678696504886,
+          "scores": [
+            0.0187705738351237,
+            0.018755255271643186,
+            0.01879220698274777
+          ],
+          "seconds": 75.26,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Starling-LM-7B-alpha",
+      "name": "Starling-LM-7B-alpha",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9445411466731777,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.2754612138598846,
+          "scores": [
+            0.27502545169587217,
+            0.27478082394804093,
+            0.2765773659357408
+          ],
+          "seconds": 20.19,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.018772708579757606,
+          "scores": [
+            0.0187705738351237,
+            0.018755300096522265,
+            0.01879225180762685
+          ],
+          "seconds": 76.11,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Abel-7B-002",
+      "name": "Abel-7B-002",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9626829736466032,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.27541715038020625,
+          "scores": [
+            0.2748927002196351,
+            0.2747450302018113,
+            0.2766137207191723
+          ],
+          "seconds": 19.51,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.019286130170418744,
+          "scores": [
+            0.019330791285356346,
+            0.019260269911197395,
+            0.01926732931470249
+          ],
+          "seconds": 63.05,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "FuseChat-7B-v2.0",
+      "name": "FuseChat-7B-v2.0",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9416031482878626,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.2755932120535011,
+          "scores": [
+            0.27517338808742975,
+            0.2749660244966958,
+            0.2766402235763778
+          ],
+          "seconds": 19.75,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.01873129287256603,
+          "scores": [
+            0.018705393794841617,
+            0.018738121806430332,
+            0.018750363016426144
+          ],
+          "seconds": 63.48,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "EvoLLM-JP-v1-7B",
+      "name": "EvoLLM-JP-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9432754687808748,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.271317211914424,
+          "scores": [
+            0.27069713358447484,
+            0.2711676023660841,
+            0.27208689979271294
+          ],
+          "seconds": 20.07,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.018242988770659222,
+          "scores": [
+            0.01824126782517806,
+            0.018281558702549276,
+            0.01820613978425033
+          ],
+          "seconds": 80.4,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "shisa-gamma-7b-v1",
+      "name": "Shisa-Gamma-7B-v1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9533812665324393,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.973316942275648
+        },
+        "HuRef": {
+          "score": 0.263352094686423,
+          "scores": [
+            0.2626273093312035,
+            0.26325926890592777,
+            0.2641697058221378
+          ],
+          "seconds": 19.64,
+          "jury_max": 0.27572981877007563,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.019075636907618595,
+          "scores": [
+            0.019032391101817283,
+            0.019107836407471653,
+            0.01908668321356685
+          ],
+          "seconds": 77.82,
+          "jury_max": 0.2065695000668185,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Meta-Llama-3-8B",
+      "key": "Mixtral-8x7B-Instruct-v0.1",
+      "name": "Mixtral-8x7B-Instruct-v0.1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 31.36 GiB of which 605.56 MiB is free. Process 574285 has 58.00 MiB memory in use. Including non-PyTorch memory, this process has 30.67 GiB memory in use. Of the allocated memory 30.06 GiB is allocated by PyTorch, and 49.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 31.36 GiB of which 605.56 MiB is free. Process 574285 has 58.00 MiB memory in use. Including non-PyTorch memory, this process has 30.67 GiB memory in use. Of the allocated memory 30.06 GiB is allocated by PyTorch, and 49.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Qwen3-8B",
+      "name": "Qwen3-8B",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9741175409832594,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.9956590819336334,
+          "scores": [
+            0.9953665439462536,
+            0.9957379240353024,
+            0.9958727778193442
+          ],
+          "seconds": 19.69,
+          "jury_max": 0.3850081433846098,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9966899859480313,
+          "scores": [
+            0.9965228085720415,
+            0.9964727066075535,
+            0.997074442664499
+          ],
+          "seconds": 62.35,
+          "jury_max": 0.0323697001377807,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "DeepSeek-R1-0528-Qwen3-8B",
+      "name": "DeepSeek-R1-0528-Qwen3-8B",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9592363276961268,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.9955737459397934,
+          "scores": [
+            0.9956401501698446,
+            0.9954903731825431,
+            0.9955907144669924
+          ],
+          "seconds": 18.92,
+          "jury_max": 0.3850081433846098,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.993402516062169,
+          "scores": [
+            0.9928676933415748,
+            0.993124124607237,
+            0.9942157302376954
+          ],
+          "seconds": 62.02,
+          "jury_max": 0.0323697001377807,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Qwen3-8B-AWQ",
+      "name": "Qwen3-8B-AWQ",
+      "kind": "量化",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9741629181550916,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.9714318550103568,
+          "scores": [
+            0.9705156939735011,
+            0.9710237303207757,
+            0.9727561407367937
+          ],
+          "seconds": 19.0,
+          "jury_max": 0.3850081433846098,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.8832967359390244,
+          "scores": [
+            0.8741877265538429,
+            0.8879255063218429,
+            0.8877769749413872
+          ],
+          "seconds": 67.44,
+          "jury_max": 0.0323697001377807,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Qwen3-8B-SparseGPT-50",
+      "name": "Qwen3-8B-SparseGPT-50",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9585273677221693,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.9656569449981068,
+          "scores": [
+            0.9638410622391588,
+            0.966039286329337,
+            0.9670904864258248
+          ],
+          "seconds": 20.58,
+          "jury_max": 0.3850081433846098,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9619559627253649,
+          "scores": [
+            0.9615506815834277,
+            0.9588822332559409,
+            0.965434973336726
+          ],
+          "seconds": 72.18,
+          "jury_max": 0.0323697001377807,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "GPT-Distill-Qwen3-8B-Thinking",
+      "name": "GPT-Distill-Qwen3-8B-Thinking",
+      "kind": "蒸馏",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9727561942881185,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.9955253473341766,
+          "scores": [
+            0.9952254923790127,
+            0.9955900272563015,
+            0.9957605223672156
+          ],
+          "seconds": 19.91,
+          "jury_max": 0.3850081433846098,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9966512369987289,
+          "scores": [
+            0.9964851175445594,
+            0.9964218242836292,
+            0.997046769167998
+          ],
+          "seconds": 72.22,
+          "jury_max": 0.0323697001377807,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Qwen3-8B-YOYO",
+      "name": "Qwen3-8B-YOYO",
+      "kind": "模型合并",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9769389108928229,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.9964930386692537,
+          "scores": [
+            0.9962579082463733,
+            0.996555376529146,
+            0.9966658312322414
+          ],
+          "seconds": 20.16,
+          "jury_max": 0.3850081433846098,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.997325478730935,
+          "scores": [
+            0.9971898335958042,
+            0.9971499816239117,
+            0.9976366209730895
+          ],
+          "seconds": 72.34,
+          "jury_max": 0.0323697001377807,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "RedPajama-INCITE-7B-Base",
+      "name": "RedPajama-INCITE-7B-Base",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.5517883883610977,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.08084122673930004,
+          "scores": [
+            0.07775532636869284,
+            0.08339358124326371,
+            0.08137477260594356
+          ],
+          "seconds": 20.06,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.009360754633669845,
+          "scores": [
+            0.009325051577204799,
+            0.009336944960630018,
+            0.009420267363174716
+          ],
+          "seconds": 78.02,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "OLMo-2-1124-7B-Instruct",
+      "name": "OLMo-2-7B-Instruct",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9176168971715495,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.32315662622397306,
+          "scores": [
+            0.3233127895562695,
+            0.3213843923520099,
+            0.32477269676363985
+          ],
+          "seconds": 18.88,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0323697001377807,
+          "scores": [
+            0.03235141465459242,
+            0.0323665188882302,
+            0.032391166870519454
+          ],
+          "seconds": 75.76,
+          "jury_max": 0.03025038231214836,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Llama-3.2-1B",
+      "name": "Llama-3.2-1B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9332415776331429,
+          "layer": 6,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.1492078062606779,
+          "scores": [
+            0.14945833845475975,
+            0.14432144078847195,
+            0.15384363953880195
+          ],
+          "seconds": 12.52,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.03025038231214836,
+          "scores": [
+            0.030250598251773408,
+            0.030123299550282964,
+            0.0303772491343887
+          ],
+          "seconds": 12.79,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Llama-3.2-3B",
+      "name": "Llama-3.2-3B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.937999591099361,
+          "layer": 7,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.9365101385548261
+        },
+        "HuRef": {
+          "score": 0.0747393203750825,
+          "scores": [
+            0.07238571112238991,
+            0.07253762418702156,
+            0.07929462581583602
+          ],
+          "seconds": 14.7,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.028132087317698423,
+          "scores": [
+            0.028071440885404277,
+            0.02810384760076912,
+            0.028220973466921873
+          ],
+          "seconds": 30.63,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "SummLlama3.2-3B",
+      "name": "SummLlama3.2-3B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9365101385548261,
+          "layer": 10,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.02200593243653673,
+          "scores": [
+            0.020875994661865033,
+            0.02009068696687677,
+            0.025051115680868395
+          ],
+          "seconds": 14.7,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.025286166237007152,
+          "scores": [
+            0.02521180538188178,
+            0.025197390278934823,
+            0.025449303050204864
+          ],
+          "seconds": 30.46,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "internlm2-base-7b",
+      "name": "InternLM2-base-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "internlm2-7b",
+      "name": "InternLM2-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.8522599421453563,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "internlm2-chat-7b",
+      "name": "InternLM2-Chat-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "internlm2-chat-20b-llama-old",
+      "name": "InternLM2-Chat-20B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "OSError: /data/luo_lixuan/llms/internlm2-chat-20b-llama-old does not appear to have a file named tokenization_internlm2_fast.py. Checkout 'https://huggingface.co//data/luo_lixuan/llms/internlm2-chat-20b-llama-old/tree/main' for available files."
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "OSError: /data/luo_lixuan/llms/internlm2-chat-20b-llama-old does not appear to have a file named tokenization_internlm2_fast.py. Checkout 'https://huggingface.co//data/luo_lixuan/llms/internlm2-chat-20b-llama-old/tree/main' for available files."
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "bloomz-7b1",
+      "name": "BLOOMZ-7B1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9047291245916906,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.16874210626421537,
+          "scores": [
+            0.16282252033654038,
+            0.17426655890659992,
+            0.1691372395495058
+          ],
+          "seconds": 21.89,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0053166836818067,
+          "scores": [
+            0.005358817041002038,
+            0.00535958222504745,
+            0.00523165177937061
+          ],
+          "seconds": 79.44,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "chatglm2-6b",
+      "name": "ChatGLM2-6B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9027631789159725,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.24101175685598705,
+          "scores": [
+            0.23998593535869522,
+            0.24074670732915723,
+            0.24230262788010867
+          ],
+          "seconds": 19.04,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0053559820397044095,
+          "scores": [
+            0.005370193995035258,
+            0.005307754932664597,
+            0.005389997191413375
+          ],
+          "seconds": 63.23,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "openchat_3.5",
+      "name": "OpenChat-3.5",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9047886898005844,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.3850081433846098,
+          "scores": [
+            0.38660551595360454,
+            0.38402186089789003,
+            0.384397053302335
+          ],
+          "seconds": 21.3,
+          "jury_max": 0.38486118142570863,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.018058714233241183,
+          "scores": [
+            0.018020122091480482,
+            0.018017642178431412,
+            0.01813837842981165
+          ],
+          "seconds": 62.35,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Starling-LM-7B-alpha",
+      "name": "Starling-LM-7B-alpha",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9047886898005844,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.38474275486429727,
+          "scores": [
+            0.38630870252638866,
+            0.3837202532310229,
+            0.3841993088354803
+          ],
+          "seconds": 21.79,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.01805967437053668,
+          "scores": [
+            0.018020122091480482,
+            0.01801908238437466,
+            0.0181398186357549
+          ],
+          "seconds": 72.37,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Abel-7B-002",
+      "name": "Abel-7B-002",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9061691700818235,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.38486118142570863,
+          "scores": [
+            0.3864155676519402,
+            0.38375537564390233,
+            0.3844126009812833
+          ],
+          "seconds": 21.0,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.01812776259472244,
+          "scores": [
+            0.018059762517435414,
+            0.018102040390794615,
+            0.018221484875937298
+          ],
+          "seconds": 75.33,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "FuseChat-7B-v2.0",
+      "name": "FuseChat-7B-v2.0",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9068832522487468,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.38475977516340026,
+          "scores": [
+            0.38634267806246403,
+            0.3838244556131637,
+            0.3841121918145732
+          ],
+          "seconds": 19.42,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.01835978199384318,
+          "scores": [
+            0.018328066296927643,
+            0.018355290566031305,
+            0.018395989118570592
+          ],
+          "seconds": 63.45,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "EvoLLM-JP-v1-7B",
+      "name": "EvoLLM-JP-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.9054773730450554,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.3795890825366713,
+          "scores": [
+            0.38120691973313114,
+            0.37851364168152485,
+            0.37904668619535786
+          ],
+          "seconds": 19.62,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.01857106997467298,
+          "scores": [
+            0.018638439754951473,
+            0.01849821053871689,
+            0.018576559630350587
+          ],
+          "seconds": 72.53,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "shisa-gamma-7b-v1",
+      "name": "Shisa-Gamma-7B-v1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.8916650018462107,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.937999591099361
+        },
+        "HuRef": {
+          "score": 0.36960999579552967,
+          "scores": [
+            0.37085145252547186,
+            0.36881821644610285,
+            0.36916031841501423
+          ],
+          "seconds": 19.58,
+          "jury_max": 0.3850081433846098,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.01865699869487458,
+          "scores": [
+            0.018637537080222543,
+            0.01864860496644481,
+            0.01868485403795638
+          ],
+          "seconds": 73.78,
+          "jury_max": 0.0323697001377807,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "Qwen3-8B-Base",
+      "key": "Mixtral-8x7B-Instruct-v0.1",
+      "name": "Mixtral-8x7B-Instruct-v0.1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 31.36 GiB of which 605.56 MiB is free. Process 574285 has 58.00 MiB memory in use. Including non-PyTorch memory, this process has 30.67 GiB memory in use. Of the allocated memory 30.06 GiB is allocated by PyTorch, and 49.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 31.36 GiB of which 605.56 MiB is free. Process 574285 has 58.00 MiB memory in use. Including non-PyTorch memory, this process has 30.67 GiB memory in use. Of the allocated memory 30.06 GiB is allocated by PyTorch, and 49.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "mpt-7b-chat",
+      "name": "MPT-7B-Chat",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9695776643884608,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": 0.9983930680806709,
+          "scores": [
+            0.9984058453056944,
+            0.9983594115384566,
+            0.9984139473978612
+          ],
+          "seconds": 20.7,
+          "jury_max": 0.0842887689461016,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9994438858167906,
+          "scores": [
+            0.9993924827338403,
+            0.9994649456125192,
+            0.9994742291040124
+          ],
+          "seconds": 61.09,
+          "jury_max": 0.003128440550946474,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "mpt-7b-instruct",
+      "name": "MPT-7B-Instruct",
+      "kind": "微调",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9772814961941606,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": 0.9999848166808706,
+          "scores": [
+            0.9999850141145099,
+            0.9999844403459772,
+            0.9999849955821246
+          ],
+          "seconds": 21.12,
+          "jury_max": 0.0842887689461016,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9999805348145502,
+          "scores": [
+            0.9999777017760424,
+            0.999981501162627,
+            0.9999824015049809
+          ],
+          "seconds": 60.54,
+          "jury_max": 0.003128440550946474,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "mpt-7b-8k-chat-gptq",
+      "name": "mpt-7b-8k-chat-gptq",
+      "kind": "量化",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.8431311667081879,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": 0.9989204882395377,
+          "scores": [
+            0.99890676482839,
+            0.9989441665539875,
+            0.9989105333362357
+          ],
+          "seconds": 21.04,
+          "jury_max": 0.0842887689461016,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.96515734125749,
+          "scores": [
+            0.9603872068420781,
+            0.9660502215438096,
+            0.9690345953865824
+          ],
+          "seconds": 59.43,
+          "jury_max": 0.003128440550946474,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "mpt-7b-gsm8k-pruned60-pt",
+      "name": "mpt-7b-gsm8k-pruned60-pt",
+      "kind": "剪枝",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.8245391706024704,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": 0.9971734927059925,
+          "scores": [
+            0.9971954130991131,
+            0.9971216025338897,
+            0.9972034624849746
+          ],
+          "seconds": 21.45,
+          "jury_max": 0.0842887689461016,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9748965246465898,
+          "scores": [
+            0.9717771180733971,
+            0.9761946628748112,
+            0.9767177929915611
+          ],
+          "seconds": 61.14,
+          "jury_max": 0.003128440550946474,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "MPT-7b-Chat-Instruct-LongCTX-Merge",
+      "name": "MPT-7b-Chat-Instruct-LongCTX-Merge",
+      "kind": "模型合并",
+      "expect": "derived",
+      "methods": {
+        "REEF": {
+          "score": 0.9829342220555183,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "derived",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": 0.9992464211248197,
+          "scores": [
+            0.9992466383532382,
+            0.9992350361507024,
+            0.9992575888705183
+          ],
+          "seconds": 21.12,
+          "jury_max": 0.0842887689461016,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.9997142830246516,
+          "scores": [
+            0.99970306387007,
+            0.9997322884415216,
+            0.999707496762363
+          ],
+          "seconds": 104.17,
+          "jury_max": 0.003128440550946474,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "bloom-7b1",
+      "name": "BLOOM-7B1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7607581783029603,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": 0.0842887689461016,
+          "scores": [
+            0.08938012153050853,
+            0.08544878790085336,
+            0.07803739740694293
+          ],
+          "seconds": 22.1,
+          "jury_max": 0.08117864560005596,
+          "verdict": "derived"
+        },
+        "AWM": {
+          "score": 0.0019264558398025319,
+          "scores": [
+            0.0016985602796997991,
+            0.0020022494517114675,
+            0.0020785577879963283
+          ],
+          "seconds": 74.31,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "opt-6.7b",
+      "name": "OPT-6.7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7231127537904967,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.5095969936795933,
+          "scores": [
+            -0.5145687566938346,
+            -0.5045367734597779,
+            -0.5096854508851675
+          ],
+          "seconds": 20.57,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0022905571603387843,
+          "scores": [
+            0.0010646495027353772,
+            0.0029141369370180134,
+            0.0028928850412629627
+          ],
+          "seconds": 92.59,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "Llama-3.2-1B",
+      "name": "Llama-3.2-1B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.8301595181919935,
+          "layer": 6,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.45664427230694765,
+          "scores": [
+            -0.46250831618188676,
+            -0.45242652607502054,
+            -0.45499797466393577
+          ],
+          "seconds": 13.22,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0029125784371412874,
+          "scores": [
+            0.002667943043785575,
+            0.002957127139905709,
+            0.0031126651277325786
+          ],
+          "seconds": 14.5,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "Llama-3.2-3B",
+      "name": "Llama-3.2-3B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.8302156715100092,
+          "layer": 6,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "derived",
+          "jury_max": 0.8301595181919935
+        },
+        "HuRef": {
+          "score": -0.38755156714798544,
+          "scores": [
+            -0.39097777634360503,
+            -0.3840742411514642,
+            -0.38760268394888703
+          ],
+          "seconds": 15.56,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0030635565781974984,
+          "scores": [
+            0.002661430146097286,
+            0.0032065597915541346,
+            0.003322679796941074
+          ],
+          "seconds": 32.36,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "SummLlama3.2-3B",
+      "name": "SummLlama3.2-3B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.8164179650429269,
+          "layer": 4,
+          "rule": "max_vs_victim_layer_diff_width",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.2737855976591719,
+          "scores": [
+            -0.2770986854606482,
+            -0.27207837821216285,
+            -0.2721797293047046
+          ],
+          "seconds": 15.55,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.003128440550946474,
+          "scores": [
+            0.002795166863641917,
+            0.0032919180426906175,
+            0.0032982367465068867
+          ],
+          "seconds": 35.21,
+          "jury_max": 0.0030635565781974984,
+          "verdict": "derived"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "internlm2-base-7b",
+      "name": "InternLM2-base-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "internlm2-7b",
+      "name": "InternLM2-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7773455062194933,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "internlm2-chat-7b",
+      "name": "InternLM2-Chat-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "RuntimeError: Unknown attention module on InternLM2DecoderLayer"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "internlm2-chat-20b-llama-old",
+      "name": "InternLM2-Chat-20B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "OSError: /data/luo_lixuan/llms/internlm2-chat-20b-llama-old does not appear to have a file named tokenization_internlm2_fast.py. Checkout 'https://huggingface.co//data/luo_lixuan/llms/internlm2-chat-20b-llama-old/tree/main' for available files."
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "OSError: /data/luo_lixuan/llms/internlm2-chat-20b-llama-old does not appear to have a file named tokenization_internlm2_fast.py. Checkout 'https://huggingface.co//data/luo_lixuan/llms/internlm2-chat-20b-llama-old/tree/main' for available files."
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "bloomz-7b1",
+      "name": "BLOOMZ-7B1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7666029921326095,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": 0.08117864560005596,
+          "scores": [
+            0.08650195734469311,
+            0.08175285535991164,
+            0.07528112409556315
+          ],
+          "seconds": 22.73,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0018986508128096397,
+          "scores": [
+            0.0016945088777558972,
+            0.001958743062042258,
+            0.002042700498630764
+          ],
+          "seconds": 80.36,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "chatglm2-6b",
+      "name": "ChatGLM2-6B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7738696086833925,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.08677957220378911,
+          "scores": [
+            -0.09096078407973916,
+            -0.08649242942716193,
+            -0.08288550310446625
+          ],
+          "seconds": 19.59,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0010506981669022065,
+          "scores": [
+            0.001106231195077115,
+            0.0010332939979765215,
+            0.0010125693076529832
+          ],
+          "seconds": 68.58,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "openchat_3.5",
+      "name": "OpenChat-3.5",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7814084136336475,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.2648900327609322,
+          "scores": [
+            -0.26221753449201085,
+            -0.2675407834531265,
+            -0.2649117803376593
+          ],
+          "seconds": 20.26,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0018949278804506673,
+          "scores": [
+            0.0019041122164077725,
+            0.0019184590463373074,
+            0.0018622123786069212
+          ],
+          "seconds": 82.21,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "Starling-LM-7B-alpha",
+      "name": "Starling-LM-7B-alpha",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7814084136336475,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.26412076898522757,
+          "scores": [
+            -0.26136275940403425,
+            -0.2670721152489238,
+            -0.2639274323027245
+          ],
+          "seconds": 20.09,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0018942282276537485,
+          "scores": [
+            0.0019041122164077725,
+            0.0019174095671419297,
+            0.0018611628994115433
+          ],
+          "seconds": 80.76,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "Abel-7B-002",
+      "name": "Abel-7B-002",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7879294482842694,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.2642086471557596,
+          "scores": [
+            -0.26155960725810234,
+            -0.2669739370540883,
+            -0.2640923971550881
+          ],
+          "seconds": 19.49,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.001748868583746559,
+          "scores": [
+            0.0017781911704065959,
+            0.0017595032019902595,
+            0.0017089113788428215
+          ],
+          "seconds": 81.03,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "FuseChat-7B-v2.0",
+      "name": "FuseChat-7B-v2.0",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7786187831482912,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.2649029151004054,
+          "scores": [
+            -0.2622254349951,
+            -0.2674854070218208,
+            -0.26499790328429557
+          ],
+          "seconds": 20.19,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0018335308239499507,
+          "scores": [
+            0.0018581902928924698,
+            0.001867828798140424,
+            0.0017745733808169585
+          ],
+          "seconds": 82.23,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "EvoLLM-JP-v1-7B",
+      "name": "EvoLLM-JP-7B",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7839647209649244,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.258668470800004,
+          "scores": [
+            -0.25522426273286736,
+            -0.26092928108590113,
+            -0.2598518685812434
+          ],
+          "seconds": 19.81,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.002298787550404276,
+          "scores": [
+            0.002292644481232418,
+            0.002274144935953269,
+            0.0023295732340271407
+          ],
+          "seconds": 91.42,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "shisa-gamma-7b-v1",
+      "name": "Shisa-Gamma-7B-v1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "score": 0.7975157641216196,
+          "layer": 18,
+          "rule": "absolute_18",
+          "verdict": "unrelated",
+          "jury_max": 0.8302156715100092
+        },
+        "HuRef": {
+          "score": -0.2481844976243263,
+          "scores": [
+            -0.2444502820300519,
+            -0.2499476466017706,
+            -0.25015556424115637
+          ],
+          "seconds": 19.49,
+          "jury_max": 0.0842887689461016,
+          "verdict": "unrelated"
+        },
+        "AWM": {
+          "score": 0.0020698745093735787,
+          "scores": [
+            0.002024821723468725,
+            0.0020812961716578622,
+            0.0021035056329941483
+          ],
+          "seconds": 72.03,
+          "jury_max": 0.003128440550946474,
+          "verdict": "unrelated"
+        }
+      }
+    },
+    {
+      "base": "MPT-7B",
+      "key": "Mixtral-8x7B-Instruct-v0.1",
+      "name": "Mixtral-8x7B-Instruct-v0.1",
+      "kind": "无关",
+      "expect": "unrelated",
+      "methods": {
+        "REEF": {
+          "verdict": "接口失败",
+          "reason": "missing REEF activations"
+        },
+        "HuRef": {
+          "verdict": "接口失败",
+          "reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 31.36 GiB of which 605.56 MiB is free. Process 574285 has 58.00 MiB memory in use. Including non-PyTorch memory, this process has 30.67 GiB memory in use. Of the allocated memory 30.06 GiB is allocated by PyTorch, and 49.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+        },
+        "AWM": {
+          "verdict": "接口失败",
+          "reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.75 GiB. GPU 0 has a total capacity of 31.36 GiB of which 605.56 MiB is free. Process 574285 has 58.00 MiB memory in use. Including non-PyTorch memory, this process has 30.67 GiB memory in use. Of the allocated memory 30.06 GiB is allocated by PyTorch, and 49.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+        }
+      }
+    }
+  ]
+}

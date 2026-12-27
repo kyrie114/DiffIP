@@ -14,6 +14,7 @@ website/
 
 # Allow tracked final paper figures while ignoring build/other PDFs
 !paper_overleaf/figures/*.pdf
+!paper_overleaf/figures/by_purpose/**/*.pdf
 
 # Server/local heavy data & model caches (e.g. symlink `data/` -> /data/lushunxin_data/outputs/diffip)
 /data/
@@ -59,6 +60,7 @@ llm_migration_v5/**/__pycache__/
 experiments/v4/feats
 experiments/v4/feats_all
 experiments/v4/feats_even4
+experiments/v4/feats_small/
 experiments/v4/acts_reef_tqa
 experiments/v4/ckpt
 experiments/v4/scores_break

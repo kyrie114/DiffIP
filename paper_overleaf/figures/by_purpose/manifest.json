@@ -1,0 +1,38 @@
+[
+  {
+    "folder": "VA_benign_robustness",
+    "stem": "fig_VA_overview",
+    "pdf": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VA_benign_robustness/fig_VA_overview.pdf",
+    "png": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VA_benign_robustness/fig_VA_overview.png"
+  },
+  {
+    "folder": "VB_openset_fpr",
+    "stem": "fig_VB_overview",
+    "pdf": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VB_openset_fpr/fig_VB_overview.pdf",
+    "png": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VB_openset_fpr/fig_VB_overview.png"
+  },
+  {
+    "folder": "VC_camouflage",
+    "stem": "fig_VC_overview",
+    "pdf": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VC_camouflage/fig_VC_overview.pdf",
+    "png": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VC_camouflage/fig_VC_overview.png"
+  },
+  {
+    "folder": "VD_mechanism_ablation",
+    "stem": "fig_VD_overview",
+    "pdf": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VD_mechanism_ablation/fig_VD_overview.pdf",
+    "png": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VD_mechanism_ablation/fig_VD_overview.png"
+  },
+  {
+    "folder": "VE_efficiency",
+    "stem": "fig_VE_overview",
+    "pdf": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VE_efficiency/fig_VE_overview.pdf",
+    "png": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VE_efficiency/fig_VE_overview.png"
+  },
+  {
+    "folder": "VI_boundaries",
+    "stem": "fig_VI_overview",
+    "pdf": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VI_boundaries/fig_VI_overview.pdf",
+    "png": "/home/lushunxin/work/LLMIP/paper_overleaf/figures/by_purpose/VI_boundaries/fig_VI_overview.png"
+  }
+]

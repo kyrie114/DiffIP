@@ -1,0 +1,322 @@
+[
+  {
+    "key": "Baichuan-7B",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 190.1
+  },
+  {
+    "key": "CodeLlama-7b-hf",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 307.9
+  },
+  {
+    "key": "DeepSeek-R1-Distill-Llama-8B",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 169.1
+  },
+  {
+    "key": "EvoLLM-JP-v1-7B",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 367.5
+  },
+  {
+    "key": "FuseLLM-7B",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 53.9
+  },
+  {
+    "key": "GPT-Distill-Qwen3-8B-Thinking",
+    "status": "ok",
+    "shape": [
+      32,
+      36,
+      4096
+    ],
+    "seconds": 149.5
+  },
+  {
+    "key": "Llama-2-7B-Chat-GPTQ",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 195.5
+  },
+  {
+    "key": "Llama-2-7b-hf",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 70.6
+  },
+  {
+    "key": "Llama-3-DARE-v3-8B",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 578.9
+  },
+  {
+    "key": "Llama-3.2-3B",
+    "status": "ok",
+    "shape": [
+      32,
+      28,
+      3072
+    ],
+    "seconds": 124.2
+  },
+  {
+    "key": "Meta-Llama-3-8B",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 221.4
+  },
+  {
+    "key": "Mistral-7B-v0.1",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 508.1
+  },
+  {
+    "key": "Qwen2.5-7B",
+    "status": "ok",
+    "shape": [
+      32,
+      28,
+      3584
+    ],
+    "seconds": 141.3
+  },
+  {
+    "key": "Qwen3-8B-AWQ",
+    "status": "ok",
+    "shape": [
+      32,
+      36,
+      4096
+    ],
+    "seconds": 598.1
+  },
+  {
+    "key": "Qwen3-8B-SparseGPT-50",
+    "status": "ok",
+    "shape": [
+      32,
+      36,
+      4096
+    ],
+    "seconds": 371.9
+  },
+  {
+    "key": "RedPajama-INCITE-7B-Base",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 72.7
+  },
+  {
+    "key": "Sheared-LLaMA-1.3B-Pruned",
+    "status": "ok",
+    "shape": [
+      32,
+      24,
+      2048
+    ],
+    "seconds": 97.7
+  },
+  {
+    "key": "Sheared-LLaMA-2.7B",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      2560
+    ],
+    "seconds": 54.5
+  },
+  {
+    "key": "Sheared-LLaMA-2.7B-ShareGPT",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      2560
+    ],
+    "seconds": 64.2
+  },
+  {
+    "key": "Starling-LM-7B-alpha",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 97.3
+  },
+  {
+    "key": "WizardMath-7B-V1.0",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 144.2
+  },
+  {
+    "key": "bloomz-7b1",
+    "status": "ok",
+    "shape": [
+      32,
+      30,
+      4096
+    ],
+    "seconds": 90.5
+  },
+  {
+    "key": "internlm2-7b",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 61.9
+  },
+  {
+    "key": "internlm2-base-7b",
+    "status": "fail",
+    "error": "RuntimeError: internlm2-base-7b prompt 0 non-finite"
+  },
+  {
+    "key": "internlm2-chat-7b",
+    "status": "fail",
+    "error": "RuntimeError: internlm2-chat-7b prompt 0 non-finite"
+  },
+  {
+    "key": "llama2-7B-pruned-sparsegpt",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 73.4
+  },
+  {
+    "key": "llemma_7b",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 128.9
+  },
+  {
+    "key": "mpt-7b-8k-chat-gptq",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 151.7
+  },
+  {
+    "key": "mpt-7b-gsm8k-pruned60-pt",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 267.3
+  },
+  {
+    "key": "openchat_3.5",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 120.5
+  },
+  {
+    "key": "pythia-6.9b",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 63.7
+  },
+  {
+    "key": "shisa-gamma-7b-v1",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 57.6
+  },
+  {
+    "key": "wanda_pruned_llama_2_7B",
+    "status": "ok",
+    "shape": [
+      32,
+      32,
+      4096
+    ],
+    "seconds": 74.6
+  }
+]

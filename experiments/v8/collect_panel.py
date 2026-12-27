@@ -31,7 +31,7 @@ from common import (  # noqa: E402
     load,
     perturb_batch,
 )
-from collect_missing import _load_gptq, n_decoder_layers, pooled  # noqa: E402
+from collect_missing import _load_gptq, _load_llava_language, n_decoder_layers as _n_layers, pooled  # noqa: E402
 
 ROSTER = Path(__file__).resolve().parent / "theft_roster.json"
 OUT = Path("/data/lushunxin_data/outputs/diffip/feats_v8_panel")
@@ -67,6 +67,104 @@ def _shim_expand_mask() -> None:
             mod._make_causal_mask = _make_causal_mask
 
 
+def n_decoder_layers(model) -> int:
+    candidates = [
+        getattr(model, "layers", None),
+        getattr(getattr(model, "model", None), "layers", None),
+        getattr(getattr(model, "transformer", None), "blocks", None),
+        getattr(getattr(model, "transformer", None), "h", None),
+        getattr(getattr(model, "transformer", None), "layers", None),
+        getattr(getattr(getattr(model, "gpt_neox", None), "layers", None), "__len__", None) and model.gpt_neox.layers,
+        getattr(getattr(getattr(model, "model", None), "decoder", None), "layers", None),
+        getattr(getattr(getattr(model, "transformer", None), "encoder", None), "layers", None),
+    ]
+    for stack in candidates:
+        if stack is not None and not callable(stack):
+            return len(stack)
+    cfg = model.config
+    for attr in ("num_hidden_layers", "n_layer", "n_layers", "num_layers"):
+        if hasattr(cfg, attr):
+            return int(getattr(cfg, attr))
+    raise RuntimeError(f"no decoder stack on {type(model).__name__}")
+
+
+def _shim_tied_keys(path: str) -> None:
+    from transformers import AutoConfig
+    from transformers.dynamic_module_utils import get_class_from_dynamic_module
+
+    cfg = AutoConfig.from_pretrained(path, trust_remote_code=True)
+    auto_map = getattr(cfg, "auto_map", None) or {}
+    target = auto_map.get("AutoModelForCausalLM") or auto_map.get("AutoModel")
+    if not target:
+        return
+    cls = get_class_from_dynamic_module(target, path)
+    if not hasattr(cls, "all_tied_weights_keys"):
+        cls.all_tied_weights_keys = {}
+
+
+def _patch_legacy_config() -> None:
+    """Fill config fields that old remote checkpoints omit and transformers 5 no longer defaults."""
+    import common
+
+    if getattr(common.AutoConfig.from_pretrained, "_v8_patched", False):
+        return
+    orig = common.AutoConfig.from_pretrained
+
+    def wrapped(*args, **kwargs):
+        cfg = orig(*args, **kwargs)
+        if not hasattr(cfg, "max_length") and hasattr(cfg, "seq_length"):
+            cfg.max_length = cfg.seq_length
+        if not hasattr(cfg, "tie_word_embeddings"):
+            cfg.tie_word_embeddings = True
+        return cfg
+
+    wrapped._v8_patched = True
+    common.AutoConfig.from_pretrained = wrapped
+
+
+def load_mpt_gptq(path: str):
+    """Dequantize the MPT GPTQ checkpoint into the checkpoint's own MPT class."""
+    from quant_load import dequant_gptq
+    from transformers import AutoConfig, AutoTokenizer
+    from transformers.dynamic_module_utils import get_class_from_dynamic_module
+
+    _shim_expand_mask()
+    _patch_legacy_config()
+    cfg = AutoConfig.from_pretrained(path, trust_remote_code=True)
+    if not hasattr(cfg, "tie_word_embeddings"):
+        cfg.tie_word_embeddings = True
+    cls = get_class_from_dynamic_module("modeling_mpt.MPTForCausalLM", path)
+    if not hasattr(cls, "all_tied_weights_keys"):
+        cls.all_tied_weights_keys = {}
+    model = cls(cfg)
+    model = model.half()
+    state = torch.load(Path(path) / "gptq_model-4bit-128g.bin", map_location="cpu", weights_only=True)
+    params = dict(model.named_parameters())
+    buffers = dict(model.named_buffers())
+    for name, tensor in state.items():
+        if name.endswith((".qweight", ".qzeros", ".scales", ".g_idx")):
+            continue
+        target = params.get(name, buffers.get(name))
+        if target is None:
+            continue
+        target.data.copy_(tensor.to(dtype=target.dtype))
+    modules = dict(model.named_modules())
+    for name in [k for k in state if k.endswith(".qweight")]:
+        prefix = name[: -len(".qweight")]
+        module = modules[prefix]
+        weight = dequant_gptq(
+            state[name],
+            state[prefix + ".qzeros"],
+            state[prefix + ".scales"],
+            state.get(prefix + ".g_idx"),
+        )
+        module.weight.data.copy_(weight.to(module.weight.dtype))
+        del weight
+    del state
+    tok = AutoTokenizer.from_pretrained(path, trust_remote_code=True)
+    return model, tok
+
+
 def load_model(path: str):
     name = Path(path).name
     if name == "Llama-2-7B-Chat-GPTQ":
@@ -82,11 +180,36 @@ def load_model(path: str):
 
         model, tok = load_quantized(path, "awq")
         return model.cuda().eval(), tok
+    if name.startswith("llava"):
+        model, tok = _load_llava_language(path)
+        return model.cuda().eval(), tok
+    if name == "mpt-7b-8k-chat-gptq":
+        model, tok = load_mpt_gptq(path)
+        return model.cuda().eval(), tok
     _shim_expand_mask()
+    _patch_legacy_config()
+    _shim_tied_keys(path)
     model, tok = load(path)
-    if Path(path).name == "Baichuan-7B":
+    if not hasattr(model, "all_tied_weights_keys"):
+        model.all_tied_weights_keys = {}
+    if name == "Baichuan-7B":
         _rebuild_baichuan_rotary(model)
-    return model.cuda().eval(), tok
+    model = model.cuda().eval()
+    if name.startswith("internlm2"):
+        _rebuild_internlm_rope(model)
+    return model, tok
+
+
+def _rebuild_internlm_rope(model) -> None:
+    """transformers 5 can leave InternLM2 non-persistent inv_freq uninitialized."""
+    for layer in model.model.layers:
+        rot = layer.attention.rotary_emb
+        if torch.isfinite(rot.inv_freq).all():
+            continue
+        dim = int(rot.dim)
+        base = float(rot.base)
+        inv = 1.0 / (base ** (torch.arange(0, dim, 2, dtype=torch.int64).float() / dim))
+        rot.inv_freq = inv.to(device=rot.inv_freq.device, dtype=rot.inv_freq.dtype)
 
 
 def _rebuild_baichuan_rotary(model) -> None:
@@ -99,6 +222,96 @@ def _rebuild_baichuan_rotary(model) -> None:
         emb = torch.cat((freqs, freqs), dim=-1)
         rot.cos_cached = emb.cos()[None, None, :, :]
         rot.sin_cached = emb.sin()[None, None, :, :]
+
+
+def encode_prompt(tok, prompt: str) -> torch.Tensor:
+    try:
+        return tok(prompt, return_tensors="pt").input_ids
+    except TypeError:
+        pieces = tok.convert_tokens_to_ids(tok.tokenize(prompt))
+        if hasattr(tok, "build_inputs_with_special_tokens"):
+            pieces = tok.build_inputs_with_special_tokens(pieces)
+        return torch.tensor([pieces], dtype=torch.long)
+
+
+@torch.no_grad()
+def forward_pooled(model, ids, embeds, layers, n_samples: int) -> np.ndarray:
+    """Pooled even-layer states. Falls back to an embedding hook if inputs_embeds is rejected."""
+    try:
+        return _pool_hidden(pooled_output(model, embeds), layers, n_samples)
+    except (TypeError, AttributeError):
+        pass
+    ids_b = ids.expand(n_samples, -1).contiguous()
+    mask = torch.ones(ids_b.shape, dtype=torch.long, device=ids_b.device)
+    try:
+        out = model(
+            input_ids=ids_b,
+            inputs_embeds=embeds,
+            attention_mask=mask,
+            use_cache=False,
+            output_hidden_states=True,
+        )
+        return _pool_hidden(out, layers, n_samples)
+    except (TypeError, AttributeError):
+        pass
+    holder = {}
+
+    def hook(_module, _inp, out):
+        holder["seen"] = True
+        return embeds.to(device=out.device, dtype=out.dtype)
+
+    handle = model.get_input_embeddings().register_forward_hook(hook)
+    try:
+        out = model(
+            input_ids=ids_b,
+            attention_mask=mask,
+            use_cache=False,
+            output_hidden_states=True,
+        )
+    finally:
+        handle.remove()
+    if not holder.get("seen"):
+        raise RuntimeError("embedding hook did not run")
+    return _pool_hidden(out, layers, n_samples)
+
+
+def pooled_output(model, embeds):
+    mask = torch.ones(embeds.shape[:2], dtype=torch.long, device=embeds.device)
+    return model(
+        inputs_embeds=embeds,
+        attention_mask=mask,
+        use_cache=False,
+        output_hidden_states=True,
+    )
+
+
+def _pool_hidden(out, layers, n_samples: int) -> np.ndarray:
+    hs = out.hidden_states
+    if hs is None:
+        raise RuntimeError("model returned no hidden_states")
+    picked = []
+    for i in layers:
+        if i + 1 < len(hs):
+            tensor = hs[i + 1]
+        else:
+            tensor = getattr(out, "last_hidden_state", None)
+            if tensor is None:
+                tensor = hs[-1]
+        if tensor.ndim != 3:
+            raise RuntimeError(f"unexpected hidden shape {tuple(tensor.shape)}")
+        if tensor.shape[0] == n_samples:
+            pooled = tensor.mean(dim=1)
+        elif tensor.shape[1] == n_samples:
+            pooled = tensor.mean(dim=0)
+        else:
+            raise RuntimeError(
+                f"cannot find batch dim {n_samples} in hidden shape {tuple(tensor.shape)}"
+            )
+        picked.append(pooled)
+    stacked = torch.stack(picked, 0)
+    if stacked.shape[1] != n_samples:
+        raise RuntimeError(f"pooled sample count {stacked.shape[1]} != {n_samples}")
+    return stacked.to(torch.float32).cpu().numpy()
 
 
 def collect_one(key: str, path: str) -> dict:
@@ -117,13 +330,16 @@ def collect_one(key: str, path: str) -> dict:
     )
     embed = model.get_input_embeddings()
     for p, prompt in enumerate(PROMPTS):
-        ids = tok(prompt, return_tensors="pt").input_ids.to(embed.weight.device)
+        ids = encode_prompt(tok, prompt).to(embed.weight.device)
         if ids.numel() == 0:
             raise RuntimeError(f"{key} prompt {p} tokenized to empty ids")
         base = embed(ids).detach().cpu()
         for k, seed in enumerate(SEED_SETS):
             batch = perturb_batch(base, N_MAX, seed).cuda()
-            feats[p, k] = pooled(model, batch, layers)
+            if type(model).__name__.startswith("ChatGLM"):
+                # ChatGLM attention expects [seq, batch, hidden].
+                batch = batch.transpose(0, 1).contiguous()
+            feats[p, k] = forward_pooled(model, ids, batch, layers, N_MAX)
             if not np.isfinite(feats[p, k]).all():
                 raise RuntimeError(f"{key} prompt {p} seed {k} non-finite")
         print(f"  {key} prompt {p + 1}/{len(PROMPTS)} ({time.time() - t0:.0f}s)", flush=True)

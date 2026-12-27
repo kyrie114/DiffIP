@@ -8,6 +8,7 @@ __pycache__/
 feats/
 feats_all/
 feats_even4/
+feats_small/
 acts_reef_tqa/
 reef_acts/
 ckpt/

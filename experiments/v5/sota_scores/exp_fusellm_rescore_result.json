@@ -1,0 +1,147 @@
+{
+  "protocol": "even4 PCA-8 ALS, N=128, paper S and S_norm",
+  "frozen_v5_norm_mean": 0.3767095567295898,
+  "frozen_v5_raw_mean": 0.25283431112974103,
+  "rows": [
+    {
+      "raw_mean": 0.5556310878651658,
+      "raw_std": 0.20830978285464535,
+      "norm_mean": 0.7646717944763498,
+      "norm_std": 0.08443320080658306,
+      "seed_means_raw": [
+        0.5566856366595438,
+        0.560836118261554,
+        0.5493715086743995
+      ],
+      "seed_means_norm": [
+        0.7673550680299347,
+        0.7614899848572465,
+        0.765170330541868
+      ],
+      "nmse_layer_mean": [
+        0.07575103177927528,
+        0.23806331759026314,
+        0.2636191984638278,
+        0.5200415247282356
+      ],
+      "online_sec_raw": 90.04078006744385,
+      "online_sec_norm": 94.5719952583313,
+      "shape": [
+        32,
+        3,
+        4,
+        128,
+        4096
+      ],
+      "suspect": "v8_panel_fusellm",
+      "victim": "v8_panel_llama2",
+      "suspect_path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/FuseLLM-7B.npz",
+      "victim_path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Llama-2-7b-hf.npz"
+    },
+    {
+      "raw_mean": 0.5561339614592286,
+      "raw_std": 0.20702212403882736,
+      "norm_mean": 0.7646965166693184,
+      "norm_std": 0.08396207863451696,
+      "seed_means_raw": [
+        0.5560104352974302,
+        0.5617390312544885,
+        0.550652417825767
+      ],
+      "seed_means_norm": [
+        0.7678212986587791,
+        0.7606026051854466,
+        0.7656656461637297
+      ],
+      "nmse_layer_mean": [
+        0.0761688585830156,
+        0.23794869336931937,
+        0.2616848466056331,
+        0.521189723277489
+      ],
+      "online_sec_raw": 94.00352215766907,
+      "online_sec_norm": 90.48131942749023,
+      "shape": [
+        32,
+        3,
+        4,
+        128,
+        4096
+      ],
+      "suspect": "v8_panel_fusellm",
+      "victim": "v4_main_victim",
+      "suspect_path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/FuseLLM-7B.npz",
+      "victim_path": "/home/lushunxin/work/LLMIP/experiments/v4/feats/main_victim.npz"
+    },
+    {
+      "raw_mean": 0.5556310878651658,
+      "raw_std": 0.20830978285464535,
+      "norm_mean": 0.7646717944763498,
+      "norm_std": 0.08443320080658306,
+      "seed_means_raw": [
+        0.5566856366595438,
+        0.560836118261554,
+        0.5493715086743995
+      ],
+      "seed_means_norm": [
+        0.7673550680299347,
+        0.7614899848572465,
+        0.765170330541868
+      ],
+      "nmse_layer_mean": [
+        0.07575103177927528,
+        0.23806331759026314,
+        0.2636191984638278,
+        0.5200415247282356
+      ],
+      "online_sec_raw": 90.52788782119751,
+      "online_sec_norm": 88.86838030815125,
+      "shape": [
+        32,
+        3,
+        4,
+        128,
+        4096
+      ],
+      "suspect": "v8_deepjudge_fusellm",
+      "victim": "v8_panel_llama2",
+      "suspect_path": "/data/lushunxin_data/outputs/diffip/feats_v8_deepjudge/feats_FuseLLM-7B.npz",
+      "victim_path": "/data/lushunxin_data/outputs/diffip/feats_v8_panel/Llama-2-7b-hf.npz"
+    },
+    {
+      "raw_mean": 0.5561339614592286,
+      "raw_std": 0.20702212403882736,
+      "norm_mean": 0.7646965166693184,
+      "norm_std": 0.08396207863451696,
+      "seed_means_raw": [
+        0.5560104352974302,
+        0.5617390312544885,
+        0.550652417825767
+      ],
+      "seed_means_norm": [
+        0.7678212986587791,
+        0.7606026051854466,
+        0.7656656461637297
+      ],
+      "nmse_layer_mean": [
+        0.0761688585830156,
+        0.23794869336931937,
+        0.2616848466056331,
+        0.521189723277489
+      ],
+      "online_sec_raw": 87.48927450180054,
+      "online_sec_norm": 87.78066992759705,
+      "shape": [
+        32,
+        3,
+        4,
+        128,
+        4096
+      ],
+      "suspect": "v8_deepjudge_fusellm",
+      "victim": "v4_main_victim",
+      "suspect_path": "/data/lushunxin_data/outputs/diffip/feats_v8_deepjudge/feats_FuseLLM-7B.npz",
+      "victim_path": "/home/lushunxin/work/LLMIP/experiments/v4/feats/main_victim.npz"
+    }
+  ]
+}
