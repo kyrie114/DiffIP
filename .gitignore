@@ -93,3 +93,13 @@ experiments/v8/results/proj_cache/
 # Regenerable figure build outputs (final figures live in paper_overleaf/figures/)
 /DiffIP-LLM_方法总览图*
 llm_migration_v5/paper_figures/*.png
+experiments/v5/paper_figures/*.png
+
+# LaTeX build artifacts and local snapshots
+paper_overleaf/*.aux
+paper_overleaf/*.bbl
+paper_overleaf/*.blg
+paper_overleaf/drafts/
+
+# Proto audit process files
+experiments/v8/proto_audit/*.pid

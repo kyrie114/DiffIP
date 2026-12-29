@@ -484,6 +484,42 @@ def iut_verdict(
     return "inconclusive"
 
 
+def iut_effect_verdict(
+    p_std: float,
+    p_corr: float,
+    effect_std: float,
+    effect_corr: float,
+    *,
+    alpha: float = 0.01,
+) -> Verdict:
+    """Dual-view IUT verdict with the zero-parameter effect-sign fix (ESF).
+
+    Any non-positive effect returns ``"unrelated"`` even when permutation
+    p-values are small; ``alpha``, ``p_std``, and ``p_corr`` are always
+    validated first via :func:`iut_verdict`.
+    """
+    verdict = iut_verdict(p_std, p_corr, alpha=alpha)
+    if effect_std <= 0.0 or effect_corr <= 0.0:
+        return "unrelated"
+    return verdict
+
+
+def single_view_verdict(
+    p_val: float,
+    effect: float,
+    *,
+    alpha: float = 0.01,
+) -> Verdict:
+    """Single-view verdict requiring ``p_val <= alpha`` and ``effect > 0``."""
+    if not (0.0 < alpha < 1.0):
+        raise ValueError("alpha must lie in (0, 1)")
+    if not (0.0 <= p_val <= 1.0):
+        raise ValueError("p_val must lie in [0, 1]")
+    if p_val <= alpha and effect > 0.0:
+        return "derived"
+    return "unrelated"
+
+
 def evidence_tensor(
     delta_by_view: dict[str, npt.ArrayLike],
 ) -> FloatArray:

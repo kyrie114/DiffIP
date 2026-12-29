@@ -23,6 +23,10 @@ from llmip.stats.decision import (  # noqa: E402
     decide,
     threshold_from_control,
 )
+from llmip.stats.eapt import (  # noqa: E402
+    iut_effect_verdict,
+    single_view_verdict,
+)
 
 
 class ScoringTest(unittest.TestCase):
@@ -264,6 +268,74 @@ class AlignedFlipDistanceTest(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             aligned_flip_distance(vic[:3], vic, n_components=8)
+
+
+class EffectSignFixVerdictTest(unittest.TestCase):
+    def test_iut_effect_verdict_basic_cases(self):
+        self.assertEqual(
+            iut_effect_verdict(0.001, 0.005, 0.05, 0.02, alpha=0.01), "derived"
+        )
+        self.assertEqual(
+            iut_effect_verdict(0.01, 0.01, 1e-9, 1e-9, alpha=0.01), "derived"
+        )
+        self.assertEqual(
+            iut_effect_verdict(0.05, 0.20, 0.05, 0.02, alpha=0.01), "unrelated"
+        )
+        self.assertEqual(
+            iut_effect_verdict(0.001, 0.05, 0.05, 0.02, alpha=0.01),
+            "inconclusive",
+        )
+        self.assertEqual(
+            iut_effect_verdict(0.05, 0.001, 0.05, 0.02, alpha=0.01),
+            "inconclusive",
+        )
+
+    def test_iut_effect_verdict_rejects_non_positive_effects(self):
+        self.assertEqual(
+            iut_effect_verdict(0.001, 0.001, -0.01, 0.05, alpha=0.01),
+            "unrelated",
+        )
+        self.assertEqual(
+            iut_effect_verdict(0.001, 0.001, 0.05, -0.01, alpha=0.01),
+            "unrelated",
+        )
+        self.assertEqual(
+            iut_effect_verdict(0.001, 0.001, 0.0, 0.05, alpha=0.01),
+            "unrelated",
+        )
+        self.assertEqual(
+            iut_effect_verdict(0.001, 0.05, -0.02, 0.05, alpha=0.01),
+            "unrelated",
+        )
+        self.assertEqual(
+            iut_effect_verdict(0.05, 0.001, 0.05, -0.02, alpha=0.01),
+            "unrelated",
+        )
+
+    def test_iut_effect_verdict_validates_inputs_even_on_negative_effects(self):
+        for bad_alpha in (0.0, 1.0, -0.1, 1.5, float("nan")):
+            with self.assertRaises(ValueError):
+                iut_effect_verdict(0.001, 0.001, -0.1, -0.1, alpha=bad_alpha)
+        for bad_p in (-0.01, 1.01, float("nan")):
+            with self.assertRaises(ValueError):
+                iut_effect_verdict(bad_p, 0.001, -0.1, 0.1, alpha=0.01)
+            with self.assertRaises(ValueError):
+                iut_effect_verdict(0.001, bad_p, 0.1, -0.1, alpha=0.01)
+
+    def test_single_view_verdict_cases_and_validation(self):
+        self.assertEqual(single_view_verdict(0.001, 0.05, alpha=0.01), "derived")
+        self.assertEqual(single_view_verdict(0.01, 1e-9, alpha=0.01), "derived")
+        self.assertEqual(single_view_verdict(0.001, 0.0, alpha=0.01), "unrelated")
+        self.assertEqual(
+            single_view_verdict(0.001, -0.02, alpha=0.01), "unrelated"
+        )
+        self.assertEqual(single_view_verdict(0.02, 0.05, alpha=0.01), "unrelated")
+        for bad_alpha in (0.0, 1.0, -0.2, 1.2, float("nan")):
+            with self.assertRaises(ValueError):
+                single_view_verdict(0.001, -0.1, alpha=bad_alpha)
+        for bad_p in (-0.01, 1.01, float("nan")):
+            with self.assertRaises(ValueError):
+                single_view_verdict(bad_p, -0.1, alpha=0.01)
 
 
 if __name__ == "__main__":

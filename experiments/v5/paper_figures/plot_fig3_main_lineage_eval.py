@@ -61,7 +61,7 @@ def build_fig3():
     awm_m = meas["table3_static"]["AWM"]["per_model_mean"]
 
     cols_spec = [
-        ("Ours (DiffIP-LLM)", ours_m, PALETTE["ours"], (0.18, 0.72), [0.2, 0.4, 0.6], "Max Neg = 0.254"),
+        ("LLMIP (Ours)", ours_m, PALETTE["ours"], (0.18, 0.72), [0.2, 0.4, 0.6], "Max Neg = 0.254"),
         ("REEF", reef_m, PALETTE["reef"], (-0.04, 1.24), [0.0, 0.4, 0.8, 1.0], "Max Neg = 0.970"),
         ("HuRef", huref_m, PALETTE["huref"], (-0.18, 1.28), [0.0, 0.4, 0.8, 1.0], "Max Neg = 0.279"),
         ("AWM", awm_m, PALETTE["awm"], (-0.08, 1.28), [0.0, 0.4, 0.8, 1.0], "Max Neg = 0.040"),

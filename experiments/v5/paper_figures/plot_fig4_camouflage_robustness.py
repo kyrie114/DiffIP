@@ -20,7 +20,7 @@ def build_fig4():
 
     fig, (ax1, ax2, ax3) = plt.subplots(
         1, 3, figsize=(9.0, 3.70), dpi=300,
-        gridspec_kw={"width_ratios": [1.05, 1.02, 1.05], "wspace": 0.58},
+        gridspec_kw={"width_ratios": [1.01, 0.95, 1.28], "wspace": 0.48},
     )
     halo = [pe.withStroke(linewidth=2.2, foreground="#FFFFFF", alpha=0.92)]
 
@@ -132,7 +132,8 @@ def build_fig4():
                  color=PALETTE["neg"] if xi == 5 else PALETTE["ink"], zorder=6)
 
     ax3.set_xticks(x3)
-    ax3.set_xticklabels(c_labels, fontsize=10.0, fontweight="bold")
+    ax3.set_xticklabels(c_labels, fontsize=9.6, fontweight="bold", linespacing=1.06)
+    ax3.set_xlim(-0.58, len(c_labels) - 0.42)
     ax3.tick_params(axis="y", labelsize=10.0)
     ax3.set_ylim(0.20, 0.455)
     ax3.set_yticks([0.20, 0.25, 0.30, 0.35, 0.40, 0.45])
@@ -140,9 +141,13 @@ def build_fig4():
     ax3.set_title("RankGauss & Equal-RMS Mix", fontsize=11.0, fontweight="bold", pad=8)
     ax3.legend(loc="upper right", fontsize=10.0, frameon=True, borderpad=0.3)
 
-    fig.subplots_adjust(bottom=0.25, top=0.90, left=0.065, right=0.985)
-    audit_figure(fig, "fig4_camouflage_robustness", print_width_in=6.44, min_eff_pt=6.8)
-    save_figure(fig, "fig4_camouflage_robustness", tight_pad=0.06)
+    fig.subplots_adjust(bottom=0.25, top=0.90, left=0.065, right=0.988)
+    res = audit_figure(fig, "fig4_camouflage_robustness", print_width_in=6.44, min_eff_pt=6.8)
+    pdf_p, _ = save_figure(fig, "fig4_camouflage_robustness", tight_pad=0.06)
+    import shutil
+    from style_config import ROOT
+    shutil.copyfile(pdf_p, ROOT / "paper_overleaf" / "figures" / pdf_p.name)
+    print("FIG4_PASSED", res["passed"])
 
 
 if __name__ == "__main__":

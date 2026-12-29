@@ -1,6 +1,8 @@
 {
   "B": 999,
   "alpha": 0.01,
+  "decision_rule": "iut_effect_sign_fix_v1",
+  "alt_rule": "single_view_std_v1",
   "missing_features": [
     "Mixtral-8x7B-Instruct-v0.1",
     "internlm2-chat-20b-llama-old"
@@ -36,7 +38,8 @@
       "effect_std": 0.2516146285672681,
       "effect_corr": 0.14505215853483325,
       "score": 0.6351129020794427,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -68,7 +71,8 @@
       "effect_std": 0.059600814160561934,
       "effect_corr": 0.047134406249964116,
       "score": 0.4430990876727366,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -100,7 +104,8 @@
       "effect_std": 0.21683398168404233,
       "effect_corr": 0.13510557664362563,
       "score": 0.600332255196217,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -132,7 +137,8 @@
       "effect_std": 0.3065822920360824,
       "effect_corr": 0.17072908727176542,
       "score": 0.6900805655482571,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -164,7 +170,8 @@
       "effect_std": 0.1479742764893456,
       "effect_corr": 0.0719179564871087,
       "score": 0.5314725500015204,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -196,7 +203,8 @@
       "effect_std": 0.14436637068058314,
       "effect_corr": 0.06272140357416864,
       "score": 0.5278646441927579,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -228,7 +236,8 @@
       "effect_std": 0.25188630584992006,
       "effect_corr": 0.14180247912874866,
       "score": 0.6353845793620948,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -260,7 +269,8 @@
       "effect_std": 0.04792400884985554,
       "effect_corr": 0.02352510019122915,
       "score": 0.4314222823620302,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -292,7 +302,8 @@
       "effect_std": -0.006731587837257916,
       "effect_corr": -0.006391277487360868,
       "score": 0.3767666856749168,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -324,7 +335,8 @@
       "effect_std": 0.35400963911982747,
       "effect_corr": 0.16854274568794889,
       "score": 0.7375079126320022,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -356,7 +368,8 @@
       "effect_std": 0.35787854967195726,
       "effect_corr": 0.17368522405889197,
       "score": 0.7413768231841319,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -388,7 +401,8 @@
       "effect_std": 0.36567393480960186,
       "effect_corr": 0.18289330637472656,
       "score": 0.7491722083217766,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -420,7 +434,8 @@
       "effect_std": -0.005941699558280331,
       "effect_corr": -0.005983664952318364,
       "score": 0.3775565739538944,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -452,7 +467,8 @@
       "effect_std": -0.005232874707833399,
       "effect_corr": -0.0055425439229721775,
       "score": 0.37826539880434124,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -484,7 +500,8 @@
       "effect_std": -0.0058590961844947305,
       "effect_corr": -0.0049393069349680544,
       "score": 0.37763917732767993,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -516,7 +533,8 @@
       "effect_std": -0.006403131425315448,
       "effect_corr": -0.006293177279410575,
       "score": 0.3770951420868592,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -548,7 +566,8 @@
       "effect_std": -0.007069899498545365,
       "effect_corr": -0.00647678363494493,
       "score": 0.37642837401362933,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -580,7 +599,8 @@
       "effect_std": -0.006314911699024432,
       "effect_corr": -0.006076296129810112,
       "score": 0.3771833618131503,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -612,7 +632,8 @@
       "effect_std": 0.27335112021253,
       "effect_corr": 0.0992275768688272,
       "score": 0.6568493937247047,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -644,7 +665,8 @@
       "effect_std": -0.004626452586678522,
       "effect_corr": -0.0053376543082991135,
       "score": 0.37887182092549615,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -676,7 +698,8 @@
       "effect_std": 0.3811735209641718,
       "effect_corr": 0.21571076847955103,
       "score": 0.7646717944763465,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Llama-2-7B",
@@ -707,7 +730,8 @@
       "effect_std": -0.005476643722897548,
       "effect_corr": -0.005531338239255802,
       "score": 0.3778574827721786,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -738,7 +762,8 @@
       "effect_std": -0.006285373445832326,
       "effect_corr": -0.005367277992449748,
       "score": 0.3771930447385979,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -769,7 +794,8 @@
       "effect_std": -0.004922117356066317,
       "effect_corr": -0.004696097097244182,
       "score": 0.3784458991864555,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -800,7 +826,8 @@
       "effect_std": -0.004821969734345926,
       "effect_corr": -0.004900768368125712,
       "score": 0.3785228510935741,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -831,7 +858,8 @@
       "effect_std": -0.0037581050571852703,
       "effect_corr": -0.005221893280961728,
       "score": 0.37929566806570764,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -862,7 +890,8 @@
       "effect_std": -0.0062241559069589475,
       "effect_corr": -0.006629891608655583,
       "score": 0.3770800526681657,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -893,7 +922,8 @@
       "effect_std": -0.006503868346025066,
       "effect_corr": -0.005595449908841347,
       "score": 0.3769190729829281,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -924,7 +954,8 @@
       "effect_std": -0.005989140120101463,
       "effect_corr": -0.006241964837278663,
       "score": 0.3772568527797426,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -934,6 +965,7 @@
       "kind": "无关",
       "expect": "unrelated",
       "verdict": "接口失败",
+      "verdict_single_std": "接口失败",
       "reason": "checkpoint larger than one 32GB GPU; not loaded"
     },
     {
@@ -965,7 +997,8 @@
       "effect_std": -0.006473494210338188,
       "effect_corr": -0.005054596925796931,
       "score": 0.37694005191768687,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -996,7 +1029,8 @@
       "effect_std": -0.006874752105281707,
       "effect_corr": -0.005366368687749539,
       "score": 0.3765697271807227,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -1027,7 +1061,8 @@
       "effect_std": -0.005313946195391225,
       "effect_corr": -0.004821402135493568,
       "score": 0.37814678177504707,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -1058,7 +1093,8 @@
       "effect_std": -0.005235032609172641,
       "effect_corr": -0.00472918405389536,
       "score": 0.3782046796469018,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -1089,7 +1125,8 @@
       "effect_std": -0.006319796719599231,
       "effect_corr": -0.005625499553729767,
       "score": 0.37713245812815227,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -1120,7 +1157,8 @@
       "effect_std": -0.005214814321036297,
       "effect_corr": -0.00478806374364173,
       "score": 0.37820968583902204,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -1151,7 +1189,8 @@
       "effect_std": -0.0066938351602255945,
       "effect_corr": -0.0064189696061803915,
       "score": 0.3767823070232949,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -1182,7 +1221,8 @@
       "effect_std": -0.005811766392537352,
       "effect_corr": -0.005123332192375017,
       "score": 0.37751438624769174,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Llama-2-7B",
@@ -1192,6 +1232,7 @@
       "kind": "无关",
       "expect": "unrelated",
       "verdict": "接口失败",
+      "verdict_single_std": "接口失败",
       "reason": "checkpoint larger than one 32GB GPU; not loaded"
     },
     {
@@ -1224,7 +1265,8 @@
       "effect_std": 0.28505390330398556,
       "effect_corr": 0.08791054660439357,
       "score": 0.6696709506133574,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1256,7 +1298,8 @@
       "effect_std": 0.01086269621211979,
       "effect_corr": -0.00279409242857019,
       "score": 0.39547974352149157,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1288,7 +1331,8 @@
       "effect_std": 0.2307905251958866,
       "effect_corr": 0.061456022453086574,
       "score": 0.6154075725052585,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1320,7 +1364,8 @@
       "effect_std": 0.09375878827726863,
       "effect_corr": 0.007522497322419945,
       "score": 0.4783758355866405,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1352,7 +1397,8 @@
       "effect_std": -0.0041492726882213235,
       "effect_corr": -0.003480131420176082,
       "score": 0.3804677746211505,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1384,7 +1430,8 @@
       "effect_std": -0.005582196726491652,
       "effect_corr": -0.004344448560490435,
       "score": 0.3790348505828802,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1415,7 +1462,8 @@
       "effect_std": -0.0059164672433281535,
       "effect_corr": -0.004790330991061646,
       "score": 0.3785373024473652,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1446,7 +1494,8 @@
       "effect_std": -0.004465643201808313,
       "effect_corr": -0.0037743591510403453,
       "score": 0.3799433079682502,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1477,7 +1526,8 @@
       "effect_std": -0.00441052806933133,
       "effect_corr": -0.0033451160558516796,
       "score": 0.37988941764020806,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1508,7 +1558,8 @@
       "effect_std": -0.004262541424386983,
       "effect_corr": -0.0033412413924536633,
       "score": 0.3802115818761245,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1539,7 +1590,8 @@
       "effect_std": -0.004328042727840733,
       "effect_corr": -0.003266104731041907,
       "score": 0.3800513972775898,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1570,7 +1622,8 @@
       "effect_std": -0.006225749754949639,
       "effect_corr": -0.005531071272308413,
       "score": 0.3783433863769019,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1601,7 +1654,8 @@
       "effect_std": -0.006150876688760497,
       "effect_corr": -0.004979537645626537,
       "score": 0.37835003308750426,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1632,7 +1686,8 @@
       "effect_std": -0.006743425600937737,
       "effect_corr": -0.005173939222353387,
       "score": 0.37774903256199344,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1642,6 +1697,7 @@
       "kind": "无关",
       "expect": "unrelated",
       "verdict": "接口失败",
+      "verdict_single_std": "接口失败",
       "reason": "checkpoint larger than one 32GB GPU; not loaded"
     },
     {
@@ -1673,7 +1729,8 @@
       "effect_std": -0.005995903502589821,
       "effect_corr": -0.004302624154467564,
       "score": 0.3784167525315587,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1704,7 +1761,8 @@
       "effect_std": -0.007889166062424192,
       "effect_corr": -0.004326147236201481,
       "score": 0.37672722303720807,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1735,7 +1793,8 @@
       "effect_std": -0.005431712072939541,
       "effect_corr": -0.003967816871710778,
       "score": 0.37917328389607574,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1766,7 +1825,8 @@
       "effect_std": -0.005406314444792741,
       "effect_corr": -0.003910361715881585,
       "score": 0.3791997250641286,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1797,7 +1857,8 @@
       "effect_std": -0.005968592946886457,
       "effect_corr": -0.0046791911297820645,
       "score": 0.37858042105466055,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1828,7 +1889,8 @@
       "effect_std": -0.004942952793582604,
       "effect_corr": -0.004171269087308354,
       "score": 0.3794603173132578,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1859,7 +1921,8 @@
       "effect_std": -0.006576865198861986,
       "effect_corr": -0.00471817810354913,
       "score": 0.37803661239622494,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1890,7 +1953,8 @@
       "effect_std": -0.006449720970911774,
       "effect_corr": -0.004277428536849289,
       "score": 0.37808598901816803,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Meta-Llama-3-8B",
@@ -1900,6 +1964,7 @@
       "kind": "无关",
       "expect": "unrelated",
       "verdict": "接口失败",
+      "verdict_single_std": "接口失败",
       "reason": "checkpoint larger than one 32GB GPU; not loaded"
     },
     {
@@ -1932,7 +1997,8 @@
       "effect_std": 0.048186336008052194,
       "effect_corr": 0.04298978068531128,
       "score": 0.43160745250753596,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -1964,7 +2030,8 @@
       "effect_std": 0.03590237533169846,
       "effect_corr": 0.033394336047828134,
       "score": 0.4193234918311823,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -1996,7 +2063,8 @@
       "effect_std": 0.04413880715943166,
       "effect_corr": 0.03933849971067869,
       "score": 0.42755992365891543,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2028,7 +2096,8 @@
       "effect_std": 0.035779034116755704,
       "effect_corr": 0.026288444660496253,
       "score": 0.4192001506162395,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2060,7 +2129,8 @@
       "effect_std": 0.04633528302317089,
       "effect_corr": 0.04053975080785424,
       "score": 0.4297563995226546,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2092,7 +2162,8 @@
       "effect_std": 0.05051655290057888,
       "effect_corr": 0.04941486163402394,
       "score": 0.4339376694000627,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2123,7 +2194,8 @@
       "effect_std": -0.006764670691048948,
       "effect_corr": -0.004285018348139756,
       "score": 0.3765621479990431,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2154,7 +2226,8 @@
       "effect_std": -0.004240774078389243,
       "effect_corr": -0.003980805794374477,
       "score": 0.37893283394854027,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2185,7 +2258,8 @@
       "effect_std": -0.004796331332453068,
       "effect_corr": -0.004265786300801035,
       "score": 0.37836617077920326,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2216,7 +2290,8 @@
       "effect_std": -0.005293604671820368,
       "effect_corr": -0.004245274941355874,
       "score": 0.37791620332111936,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2247,7 +2322,8 @@
       "effect_std": -0.005109749900161614,
       "effect_corr": -0.003960498672458578,
       "score": 0.37818196185441416,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2278,7 +2354,8 @@
       "effect_std": -0.006016410814694235,
       "effect_corr": -0.005209530531883164,
       "score": 0.3772401839303168,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2309,7 +2386,8 @@
       "effect_std": -0.006459305509591995,
       "effect_corr": -0.005561266320045041,
       "score": 0.3767901562023508,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2340,7 +2418,8 @@
       "effect_std": -0.0065761389581689466,
       "effect_corr": -0.004940397307808003,
       "score": 0.3767564090963356,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2350,6 +2429,7 @@
       "kind": "无关",
       "expect": "unrelated",
       "verdict": "接口失败",
+      "verdict_single_std": "接口失败",
       "reason": "checkpoint larger than one 32GB GPU; not loaded"
     },
     {
@@ -2381,7 +2461,8 @@
       "effect_std": -0.006420282770694039,
       "effect_corr": -0.004432951674344824,
       "score": 0.37675191425383114,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2412,7 +2493,8 @@
       "effect_std": -0.006596910748630513,
       "effect_corr": -0.0040740967170328525,
       "score": 0.3767437383508354,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2443,7 +2525,8 @@
       "effect_std": -0.005803519216092369,
       "effect_corr": -0.004754577797927443,
       "score": 0.3776083885426898,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2474,7 +2557,8 @@
       "effect_std": -0.005841365331666251,
       "effect_corr": -0.004357381756451843,
       "score": 0.37755815536470877,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2505,7 +2589,8 @@
       "effect_std": -0.006674707922512464,
       "effect_corr": -0.005113663168660121,
       "score": 0.37665830858164995,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2536,7 +2621,8 @@
       "effect_std": -0.005917848893090089,
       "effect_corr": -0.004648069941756879,
       "score": 0.37745860756840965,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2567,7 +2653,8 @@
       "effect_std": -0.006971393912569605,
       "effect_corr": -0.004976265828964417,
       "score": 0.37640074938847484,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2598,7 +2685,8 @@
       "effect_std": -0.0068101371354607225,
       "effect_corr": -0.004566646090259694,
       "score": 0.37654924042362636,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "Qwen3-8B-Base",
@@ -2608,6 +2696,7 @@
       "kind": "无关",
       "expect": "unrelated",
       "verdict": "接口失败",
+      "verdict_single_std": "接口失败",
       "reason": "checkpoint larger than one 32GB GPU; not loaded"
     },
     {
@@ -2640,7 +2729,8 @@
       "effect_std": 0.0645603466249554,
       "effect_corr": 0.12077171272221614,
       "score": 0.44876125055198995,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "MPT-7B",
@@ -2672,7 +2762,8 @@
       "effect_std": 0.07013186784534191,
       "effect_corr": 0.15233493453912017,
       "score": 0.45433277177237646,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "MPT-7B",
@@ -2704,7 +2795,8 @@
       "effect_std": 0.05523740216091052,
       "effect_corr": 0.09642689260751924,
       "score": 0.43943830608794504,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "MPT-7B",
@@ -2736,7 +2828,8 @@
       "effect_std": 0.054756337518330846,
       "effect_corr": 0.0866045315480174,
       "score": 0.43895724144536546,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "MPT-7B",
@@ -2768,7 +2861,8 @@
       "effect_std": 0.059195225180998616,
       "effect_corr": 0.0893363798084903,
       "score": 0.4433961291080332,
-      "verdict": "derived"
+      "verdict": "derived",
+      "verdict_single_std": "derived"
     },
     {
       "base": "MPT-7B",
@@ -2799,7 +2893,8 @@
       "effect_std": -0.005541754468931762,
       "effect_corr": -0.004617763931106902,
       "score": 0.37855878191007725,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -2830,7 +2925,8 @@
       "effect_std": -0.0058858058771705385,
       "effect_corr": -0.00384630287428619,
       "score": 0.3782174534754585,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -2861,7 +2957,8 @@
       "effect_std": -0.0042767273334998095,
       "effect_corr": -0.004227141570802158,
       "score": 0.37983037664998537,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -2892,7 +2989,8 @@
       "effect_std": -0.004316077902862716,
       "effect_corr": -0.003988405018783714,
       "score": 0.37973284662150086,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -2923,7 +3021,8 @@
       "effect_std": -0.003633009501407673,
       "effect_corr": -0.0037515377721070793,
       "score": 0.3803450139210111,
-      "verdict": "inconclusive"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -2954,7 +3053,8 @@
       "effect_std": -0.005865340514351623,
       "effect_corr": -0.0063112977180375465,
       "score": 0.3782220116361043,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -2985,7 +3085,8 @@
       "effect_std": -0.00622927260237741,
       "effect_corr": -0.005903244980288792,
       "score": 0.3779025841834865,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3016,7 +3117,8 @@
       "effect_std": -0.0058894250097560495,
       "effect_corr": -0.0057129481686828895,
       "score": 0.37819250594940385,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3026,6 +3128,7 @@
       "kind": "无关",
       "expect": "unrelated",
       "verdict": "接口失败",
+      "verdict_single_std": "接口失败",
       "reason": "checkpoint larger than one 32GB GPU; not loaded"
     },
     {
@@ -3057,7 +3160,8 @@
       "effect_std": -0.006467259757739922,
       "effect_corr": -0.004486075620472439,
       "score": 0.3777017953512843,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3088,7 +3192,8 @@
       "effect_std": -0.007054773835867736,
       "effect_corr": -0.004825554292829637,
       "score": 0.37702362972183706,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3119,7 +3224,8 @@
       "effect_std": -0.004876314662963712,
       "effect_corr": -0.004489935522484481,
       "score": 0.3792914742850734,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3150,7 +3256,8 @@
       "effect_std": -0.004820366541364972,
       "effect_corr": -0.0043889878666953635,
       "score": 0.3793211295813193,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3181,7 +3288,8 @@
       "effect_std": -0.005744463838544282,
       "effect_corr": -0.005324950072802481,
       "score": 0.37835650660764153,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3212,7 +3320,8 @@
       "effect_std": -0.004976124054215231,
       "effect_corr": -0.00434340250528111,
       "score": 0.3791926971034707,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3243,7 +3352,8 @@
       "effect_std": -0.0054492113338867635,
       "effect_corr": -0.004601899035813418,
       "score": 0.3785626519511287,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3274,7 +3384,8 @@
       "effect_std": -0.0064508691855104565,
       "effect_corr": -0.004780906522426495,
       "score": 0.3777411493300895,
-      "verdict": "unrelated"
+      "verdict": "unrelated",
+      "verdict_single_std": "unrelated"
     },
     {
       "base": "MPT-7B",
@@ -3284,6 +3395,7 @@
       "kind": "无关",
       "expect": "unrelated",
       "verdict": "接口失败",
+      "verdict_single_std": "接口失败",
       "reason": "checkpoint larger than one 32GB GPU; not loaded"
     }
   ]
